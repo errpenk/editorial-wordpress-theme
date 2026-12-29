@@ -75,7 +75,6 @@ html[lang^="en"] body .lux-cookie-banner :is(p,button){font-family:var(--lux-en-
   .lux-footer,.lux-newsletter { background-color: #fff !important; }
   .lux-footer { padding-bottom: 78px !important; }
   .lux-footer-grid { border-top: 1px solid var(--lux-line); padding-top: 40px; }
-  .lux-footer nav a:hover, .lux-footer a:focus-visible { text-decoration: underline !important; text-underline-offset: 4px; }
 }
 @layer lux-studio {
   .lux-footer,.lux-newsletter:not(.lux-home-inline-newsletter) { padding-inline: max(var(--lux-edge),5vw) !important; }

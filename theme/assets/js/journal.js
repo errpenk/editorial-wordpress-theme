@@ -710,6 +710,7 @@ async function initLuxReader() {
     const title = body.querySelector("#lux-reader-title, .lux-reader-archive-head h2");
     const nav = document.createElement("nav");
     nav.className = "lux-breadcrumb";
+    nav.setAttribute("aria-label", lang === "zh" ? "面包屑导航" : "Breadcrumb");
     const link = document.createElement("a");
     link.href = location.pathname;
     link.textContent = document.querySelector('.lux-nav a.active')?.textContent || parent.querySelector("h1")?.textContent || labels().back;
@@ -721,10 +722,14 @@ async function initLuxReader() {
       title.replaceWith(heading);
       const label = document.createElement("span");
       label.textContent = heading.textContent;
-      nav.append(" / ", label);
+      label.setAttribute("aria-current", "page");
+      const separator = document.createElement("span");
+      separator.setAttribute("aria-hidden", "true");
+      separator.textContent = "/";
+      nav.append(separator, label);
       document.title = heading.textContent + " | " + parentTitle;
     }
-    body.prepend(nav);
+    body.append(nav);
     if (!body.isConnected) parent.replaceWith(body);
     if (!body.querySelector(".lux-reader-loading")) {
       window.luxMountTextShare?.(body);

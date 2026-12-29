@@ -2078,69 +2078,69 @@ function luxPageWindow(page, pages, slots) {
   return [1, null, ...range(start, middle), null, pages];
 }
 
+// Each gap is a native picker for just the pages omitted at that position.
+function luxPageJump(first, last, zh) {
+  const label = zh ? `跳转到第 ${first} 至 ${last} 页` : `Go to page ${first}–${last}`;
+  const items = Array.from({ length: last - first + 1 }, (_, i) => `<option>${first + i}</option>`);
+  return `<select data-jump aria-label="${label}" title="${label}"><option value="" selected disabled>…</option>${items.join("")}</select>`;
+}
+
+// Keep room for two 44px arrows and five or seven numbered positions.
+function luxPageSlots(width) {
+  return width < 9 * 44 ? 5 : 7;
+}
+
 function luxCreatePagination(mount, { total, pageCount = size => Math.ceil(total() / size), onChange, pageSize = 20, adjustable = true, responsive = false, scrollTarget = mount }) {
   const zh = document.documentElement.lang?.startsWith("zh");
   let page = 1;
   let size = pageSize;
-  let width = 0;
+  let slots;
+  let showSize;
   mount.classList.add("lux-pagination");
   mount.setAttribute("aria-label", zh ? "翻页" : "Pagination");
   const options = (values, selected) => values.map(value =>
     `<option value="${value}"${selected === value ? " selected" : ""}>${value}</option>`).join("");
-  const controls = () => {
+  const controls = (resize = false) => {
+    const width = mount.clientWidth;
+    const count = luxPageSlots(width);
+    const hasSize = adjustable || (responsive && width < 600) || size !== pageSize;
+    if (resize && (!width || (slots === count && showSize === hasSize))) return;
+    slots = count;
+    showSize = hasSize;
     const pages = Math.max(1, pageCount(size));
-    width = responsive ? mount.clientWidth : 0;
-    const small = responsive && width < 600;
-    const showSize = adjustable || small || size !== pageSize;
     const sizeLabel = zh ? "每页显示" : "Items per page";
     const sizes = [...new Set([pageSize, 10, 20, 50, 100])].sort((a, b) => a - b);
-    const sizeControl = showSize ? `<label>${small ? "" : zh ? "每页显示" : "Per page"}<select data-size aria-label="${sizeLabel}">${options(sizes, size)}</select></label>` : "";
+    const sizeControl = showSize ? `<label>${zh ? "每页显示" : "Per page"}<select data-size aria-label="${sizeLabel}">${options(sizes, size)}</select></label>` : "";
     const arrow = (direction, label, disabled) =>
-      `<button type="button" data-page="${direction}" aria-label="${label}"${disabled ? " disabled" : ""}>${small ? "" : label}</button>`;
+      `<button type="button" data-page="${direction}" aria-label="${label}"${disabled ? " disabled" : ""}></button>`;
     const prev = arrow("prev", zh ? "上一页" : "Previous", page === 1);
     const next = arrow("next", zh ? "下一页" : "Next", page === pages);
-    mount.classList.toggle("lux-pagination-compact", small);
-    mount.innerHTML = `${sizeControl}<div class="lux-pagination-pages">${prev}${next}</div>`;
-    const row = mount.lastElementChild;
-    let numbered;
-    if (small) {
-      const values = Array.from({ length: pages }, (_, i) => i + 1);
-      numbered = `<select data-jump aria-label="${zh ? "跳转到页码" : "Go to page"}">${options(values, page)}</select>`;
-    } else {
-      let slots = pages;
-      if (responsive) {
-        const gap = parseFloat(getComputedStyle(row).columnGap);
-        const available = row.clientWidth - row.firstElementChild.offsetWidth - row.lastElementChild.offsetWidth - gap;
-        slots = Math.floor(available / (40 + gap));
-      }
-      numbered = luxPageWindow(page, pages, slots).map(value => value === null
-        ? '<span class="lux-pagination-ellipsis" aria-hidden="true">…</span>'
-        : `<button type="button" data-page="${value}"${page === value ? ' aria-current="page"' : ""}>${value}</button>`).join("");
-    }
-    row.lastElementChild.insertAdjacentHTML("beforebegin", numbered);
+    const numbered = luxPageWindow(page, pages, slots).map((value, i, range) => value === null
+      ? luxPageJump(range[i - 1] + 1, range[i + 1] - 1, zh)
+      : `<button type="button" data-page="${value}" aria-label="${zh ? `第 ${value} 页` : `Page ${value}`}"${page === value ? ' aria-current="page"' : ""}>${value}</button>`).join("");
+    const refocus = resize && mount.contains(document.activeElement);
+    mount.innerHTML = `<div class="lux-pagination-pages">${prev}${numbered}${next}</div>${sizeControl}`;
+    if (refocus) mount.querySelector('[aria-current="page"]').focus({ preventScroll: true });
   };
   const draw = () => {
-    page = Math.min(page, Math.max(1, pageCount(size)));
+    page = Math.max(1, Math.min(page, pageCount(size)));
     onChange(page, size);
     controls();
   };
-  const change = (value, focus) => {
+  const change = (value, focus, scroll = true) => {
     page = value;
     draw();
-    if (responsive) {
-      const target = mount.querySelector(focus);
-      const active = target?.disabled ? mount.querySelector('[data-jump], [aria-current="page"]') : target;
-      active?.focus({ preventScroll: true });
-    }
-    (typeof scrollTarget === "function" ? scrollTarget() : scrollTarget).scrollIntoView({ block: "start" });
+    const target = mount.querySelector(focus);
+    const active = !target || target.disabled ? mount.querySelector('[aria-current="page"]') : target;
+    active?.focus({ preventScroll: true });
+    if (scroll) (typeof scrollTarget === "function" ? scrollTarget() : scrollTarget).scrollIntoView({ block: "start" });
   };
   mount.addEventListener("change", (event) => {
     const select = event.target;
-    if (select.matches("[data-jump]")) change(Number(select.value), "[data-jump]");
+    if (select.matches("[data-jump]") && select.value) change(Number(select.value), '[aria-current="page"]');
     if (select.matches("[data-size]")) {
       size = Number(select.value);
-      if (responsive) change(1, "[data-size]");
-      else { page = 1; draw(); }
+      change(1, "[data-size]", responsive);
     }
   });
   mount.addEventListener("click", (event) => {
@@ -2150,12 +2150,10 @@ function luxCreatePagination(mount, { total, pageCount = size => Math.ceil(total
     change(value === "prev" ? page - 1 : value === "next" ? page + 1 : Number(value), `[data-page="${value}"]`);
   });
   draw();
-  if (responsive) {
-    // Reflow only the controls. Resizing must not reset results or scroll position.
-    const reflow = () => { if (mount.clientWidth && mount.clientWidth !== width) controls(); };
-    if ("ResizeObserver" in window) new ResizeObserver(reflow).observe(mount);
-    else window.addEventListener("resize", reflow);
-  }
+  // Reflow only the controls. Resizing must not reset results or scroll position.
+  const reflow = () => controls(true);
+  if ("ResizeObserver" in window) new ResizeObserver(reflow).observe(mount);
+  else window.addEventListener("resize", reflow);
   return { reset: () => { page = 1; draw(); }, setPage: (value, perPage = size) => { page = value; size = perPage; draw(); } };
 }
 
@@ -2187,6 +2185,47 @@ function initLuxRecipePagination() {
 // Set the initial recipe page before journal.js fills the second page.
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initLuxRecipePagination);
 else initLuxRecipePagination();
+
+// Reuse the WordPress links, including their query parameters and aria-current.
+document.querySelectorAll(".lux-academy-pagination [data-page-url]").forEach(row => {
+  const page = Number(row.dataset.current);
+  const pages = Number(row.dataset.total);
+  const wide = luxPageWindow(page, pages, 7);
+  const [prev, ...links] = row.children;
+  const next = links.pop();
+  if (pages <= 5 || links.length !== wide.length || !row.dataset.pageUrl.includes("999999999")) return;
+  const pageUrl = value => row.dataset.pageUrl.replace("999999999", value);
+  // Four pages from either end, WordPress uses a gap for one number.
+  // Restore that link so the desktop range has no unselectable page.
+  wide.forEach((value, i) => {
+    if (value === null || !links[i].classList.contains("dots")) return;
+    const link = document.createElement("a");
+    link.className = "page-numbers";
+    link.href = pageUrl(value);
+    link.textContent = value;
+    links[i] = link;
+  });
+  const zh = document.documentElement.lang?.startsWith("zh");
+  let slots;
+  const render = () => {
+    const count = luxPageSlots(row.clientWidth);
+    if (slots === count) return;
+    slots = count;
+    const focused = row.contains(document.activeElement);
+    row.replaceChildren(prev);
+    luxPageWindow(page, pages, slots).forEach((value, i, range) => {
+      if (value === null) row.insertAdjacentHTML("beforeend", luxPageJump(range[i - 1] + 1, range[i + 1] - 1, zh));
+      else row.append(links[wide.indexOf(value)]);
+    });
+    row.append(next);
+    if (focused) row.querySelector("a")?.focus({ preventScroll: true });
+  };
+  row.addEventListener("change", ({ target }) => {
+    if (target.matches("[data-jump]") && target.value) location.assign(pageUrl(target.value));
+  });
+  render();
+  if ("ResizeObserver" in window) new ResizeObserver(render).observe(row);
+});
 
 function initLuxRecipePanels() {
   const buttons = [...document.querySelectorAll("[data-recipe-panel-open]")];

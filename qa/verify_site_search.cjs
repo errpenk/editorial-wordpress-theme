@@ -40,6 +40,30 @@ for (const pages of [1, 2, 6, 9, 15, 25, 50]) {
   }
 }
 assert.equal(api.luxPageWindow(1, 25, 16).filter(Boolean).length, 15);
+assert.deepEqual(Array.from(api.luxPageWindow(1, 48, api.luxPageSlots(720))), [1,2,3,4,5,null,48]);
+assert.deepEqual(Array.from(api.luxPageWindow(24, 48, api.luxPageSlots(720))), [1,null,23,24,25,null,48]);
+assert.deepEqual(Array.from(api.luxPageWindow(48, 48, api.luxPageSlots(720))), [1,null,44,45,46,47,48]);
+assert.deepEqual(Array.from(api.luxPageWindow(24, 48, api.luxPageSlots(320))), [1,null,24,null,48]);
+for (let pages = 6; pages <= 48; pages++) {
+  for (let page = 1; page <= pages; page++) {
+    const wide = api.luxPageWindow(page, pages, 7);
+    for (const width of [320, 640]) {
+      const shown = api.luxPageWindow(page, pages, api.luxPageSlots(width));
+      const reachable = [];
+      shown.forEach((value, i) => {
+        if (value !== null) {
+          assert(wide.includes(value), 'Compact archives must reuse existing WordPress links');
+          reachable.push(value);
+        } else {
+          const jump = api.luxPageJump(shown[i-1]+1, shown[i+1]-1, false);
+          assert.match(jump, /select data-jump aria-label="Go to page /);
+          reachable.push(...Array.from(jump.matchAll(/<option>(\d+)<\/option>/g), m => Number(m[1])));
+        }
+      });
+      assert.deepEqual(reachable, Array.from({length: pages}, (_, j) => j+1));
+    }
+  }
+}
 console.log('PASS responsive page ranges at the start, middle and end of search results.');
 
 const items = [

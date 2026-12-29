@@ -252,7 +252,7 @@ body.lux-menu-open .lux-compare-tray { z-index: 40; }
   min-height: 0; margin: 0; padding: 16px var(--lux-product-rail);
   align-items: center;
 }
-/* The block remains the swap point for category films and breadcrumbs.
+/* The block remains the swap point for category films.
    The overview only has a hidden kicker after its introduction moves. */
 .lux-products-main > .lux-catalogue-intro:not(:has(> :not(.lux-hero-kicker))) { display: none; }
 .lux-products-main > .lux-promo-banner.lux-dark-photo-block {
@@ -274,9 +274,6 @@ body.lux-menu-open .lux-compare-tray { z-index: 40; }
 .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro,.lux-promo-banner)::after { content: none; }
 .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro) > .lux-dark-photo-bg {
   inset-inline-start: 50%; opacity: 1; filter: none;
-}
-.lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro) > .lux-catalogue-trail {
-  margin: 0; color: var(--lux-muted); text-shadow: none; font-size: 12px;
 }
 @layer lux-type {
   html[lang] body .lux-products-main > .lux-promo-banner h3 {
@@ -575,8 +572,6 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   background: var(--lux-paper); opacity: 1;
   border-bottom: 1px solid var(--lux-line);
 }
-.lux-product-panel .lux-catalogue-trail { font-size: 12px; }
-.lux-product-panel .lux-catalogue-trail a { color: var(--lux-ink); }
 .lux-product-panel .lux-product-thumb { border: 1px solid transparent; }
 .lux-product-panel .lux-product-thumb:is(:focus-visible,:hover,.is-active) { border-color: var(--lux-ink); }
 .lux-product-panel .lux-product-stage .lux-product-expand,
@@ -694,7 +689,7 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   }
   .lux-product-panel .lux-product-thumb { flex: 0 0 44px; width: 44px; }
   .lux-product-panel .lux-product-hero .lux-product-gallery:not(.lux-product-stack) :is(.lux-product-stage,.lux-product-image img) { max-height: min(125vw, 58svh); }
-  .lux-product-hero :is(.lux-product-summary,.lux-catalogue-trail) { margin-inline: 16px; }
+  .lux-product-hero .lux-product-summary { margin-inline: 16px; }
   .lux-product-panel .lux-product-summary { gap: 10px; align-self: stretch; }
 }
 
@@ -715,6 +710,9 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   min-height: 0; grid-template-rows: auto;
 }
 [data-product-page-reader] .lux-product-hero .lux-product-stack {
+  --dot-step: 16px;
+  --dot-height: min(var(--dot-count, 0) * var(--dot-step), clamp(24px, 100svh - 264px, 44svh));
+  --nav-clearance: 68px;
   grid-column: 1; grid-row: 1; position: relative; top: auto;
   padding: 0; margin: 0; min-width: 0; align-self: stretch;
   display: grid; grid-template-columns: minmax(0,1fr);
@@ -743,16 +741,16 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 .lux-product-stack .lux-product-frames > video { background: #111; }
 .lux-product-stack .lux-product-frames button:focus-visible { outline: 2px solid var(--lux-tiffany); outline-offset: -2px; }
 .lux-product-panel .lux-product-stack .lux-product-thumbs {
-  position: sticky; grid-area: 1 / 1;
-  bottom: max(56px, var(--lux-corner-bottom, 28px) + var(--lux-corner-size, 48px) + 10px);
-  align-self: end; justify-self: start; display: flex; flex-direction: column;
-  flex-wrap: nowrap; gap: 0; z-index: 2; margin: 0 0 56px 13px;
-  max-height: 44svh; overflow-y: auto; scrollbar-width: none;
+  position: sticky; grid-area: 1 / 1; place-self: start end;
+  top: calc(50svh - var(--dot-height) / 2); margin-bottom: var(--nav-clearance);
+  display: flex; flex-flow: column nowrap; justify-content: flex-start; gap: 0; z-index: 2;
+  max-height: var(--dot-height); overflow-y: auto; scrollbar-width: none;
 }
 .lux-product-stack .lux-product-thumbs:has(> :only-child) { display: none; }
 .lux-product-panel .lux-product-stack .lux-product-thumb {
-  flex: none; display: grid; place-items: center;
-  width: 28px; height: 16px; padding: 0; background: transparent !important; border: 0;
+  /* A 6px dot in a 30px target shares the arrows' 12px right inset. */
+  flex: 0 1 var(--dot-step); min-height: 12px; display: grid; place-items: center;
+  width: 30px; padding: 0; background: transparent !important; border: 0;
 }
 .lux-product-stack .lux-product-thumb img,
 .lux-product-stack .lux-product-thumb.lux-film-thumb::after { display: none; }
@@ -775,14 +773,15 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 }
 .lux-product-stack .lux-product-stage .lux-product-image-nav {
   grid-area: 1 / 1; position: sticky; align-self: start; justify-self: end;
-  top: calc(100svh - 68px); display: flex; gap: 1px; margin: 0 12px 12px;
+  top: calc(100svh - var(--nav-clearance)); display: flex; gap: 1px; margin: 0 12px 12px;
 }
 .lux-product-stack .lux-product-stage .lux-product-image-nav button { position: static; transform: none; }
 .lux-product-stack:has(.lux-film-thumb.is-active) .lux-product-stage .lux-product-image-nav { margin-bottom: 72px; }
 @media (min-width: 1024px) {
-  .lux-product-stack:has(.lux-film-thumb.is-active) .lux-product-stage .lux-product-image-nav { top: calc(100svh - 120px); }
-  .lux-product-panel .lux-product-stack:has(.lux-film-thumb.is-active) .lux-product-thumbs {
-    bottom: 106px; margin-bottom: 106px;
+  [data-product-page-reader] .lux-product-hero .lux-product-stack:has(.lux-film-thumb.is-active) { --nav-clearance: 120px; }
+  /* The expand button leaves the viewport before the dots reach it. */
+  .lux-product-stack .lux-product-stage .lux-product-expand {
+    margin-bottom: calc(var(--nav-clearance) + var(--dot-height) + 8px);
   }
 }
 .lux-product-stack .lux-product-image-nav > span {
@@ -854,7 +853,7 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   }
 }
 .lux-product-panel .lux-product-info .lux-product-wechat {
-  padding: 10px; margin-top: 0; background: var(--lux-panel); border: 0;
+  padding: 10px; margin-top: 0; border: 0;
 }
 .lux-product-info .lux-wx-id { flex-wrap: wrap; }
 @media (min-width: 480px) and (max-height: 580px) {
@@ -913,8 +912,15 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
     scroll-snap-align: start; scroll-margin-top: 0; aspect-ratio: auto;
     height: var(--frame-height);
   }
-  .lux-product-panel .lux-product-stack .lux-product-thumbs { position: relative; bottom: auto; align-self: end; margin: 0 0 8px 5px; }
-  .lux-product-panel .lux-product-stack:has(.lux-film-thumb.is-active) .lux-product-thumbs { margin-bottom: 64px; }
+  .lux-product-panel .lux-product-stack .lux-product-thumbs {
+    position: relative; top: auto; align-self: center;
+    margin: 0; max-height: calc(var(--frame-height) - 120px);
+  }
+  .lux-product-panel .lux-product-stack:has(.lux-film-thumb.is-active) .lux-product-thumbs {
+    /* On short screens center between the expand button and the raised video arrows. */
+    --lift: clamp(0px, 240px + var(--dot-count) * 12px - var(--frame-height), 60px);
+    margin-bottom: var(--lift); max-height: calc(var(--frame-height) - 240px + var(--lift));
+  }
   .lux-product-stack .lux-product-stage .lux-product-expand { position: relative; inset: auto; }
   .lux-product-stack .lux-product-stage :is(.lux-product-expand,.lux-product-image-nav):not(:focus-within) { pointer-events: none; }
   .lux-product-stack .lux-product-stage .lux-product-image-nav { position: relative; top: auto; align-self: end; }
@@ -1067,7 +1073,7 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
   [data-product-page-reader] .lux-product-recent-actions > :is(button,a) {
     padding-inline: 0 !important; background: none !important;
     color: var(--lux-ink) !important; border: 0 !important;
-    text-decoration: underline !important; text-underline-offset: 6px;
+    text-decoration: none !important;
   }
   [data-product-page-reader] .lux-product-recent-actions > :is(button,a):is(:hover,:focus-visible) { color: var(--lux-tiffany) !important; }
 }
@@ -1148,16 +1154,8 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
 }
 
 .lux-products-main > .lux-pagination {
-  gap: 8px 32px; border-top: 1px solid var(--lux-line);
   padding: 24px 0; width: 100vw; margin-inline: calc(50% - 50vw);
 }
-.lux-products-main > .lux-pagination .lux-pagination-pages {
-  justify-content: center; flex-wrap: wrap; gap: 0;
-}
-.lux-products-main > .lux-pagination .lux-pagination-pages button {
-  white-space: nowrap; padding: 0 8px; min-height: 44px;
-}
-.lux-products-main > .lux-pagination select[data-size] { padding: 6px; min-height: 44px; }
 .lux-products-main > .lux-promo-banner > .relative > a {
   align-self: center; padding: 0; min-height: 44px;
 }
@@ -1169,41 +1167,21 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
   html[lang] body #product-catalogue .lux-product-catalog:not(.is-list) [data-caviar-item]:only-child p {
     font: 400 14px/20px var(--lux-sans) !important;
   }
-  html[lang] body .lux-products-main > .lux-pagination :is(label,button,select) {
-    font: 500 12px/18px var(--lux-sans) !important; letter-spacing: .2px !important;
-  }
   html[lang] body .lux-products-main > .lux-promo-banner > .relative > a {
     font: 500 14px/20px var(--lux-sans) !important; letter-spacing: .02em !important;
   }
 }
 @layer lux-actions {
-  .lux-products-main > .lux-pagination :is(button,select),
   .lux-products-main > .lux-promo-banner > .relative > a {
     border: 0 !important; background: transparent !important; color: var(--lux-ink) !important;
+    text-decoration: none !important;
   }
-  .lux-products-main > .lux-promo-banner > .relative > a {
-    text-decoration: underline !important; text-underline-offset: 6px;
-    text-decoration-color: currentColor !important;
-  }
-  .lux-products-main > .lux-pagination button[aria-current="page"] {
-    text-decoration: underline !important; text-underline-offset: 6px;
-    text-decoration-color: var(--lux-tiffany) !important;
-  }
-  .lux-products-main > .lux-pagination :is(button,select):enabled:is(:hover,:focus-visible),
   .lux-products-main > .lux-promo-banner > .relative > a:is(:hover,:focus-visible) {
     color: var(--lux-tiffany) !important;
-    text-decoration: underline !important; text-underline-offset: 6px;
   }
 }
 @media(max-width: 767px) {
-  .lux-products-main > .lux-pagination { flex-direction: column; padding: 12px 0 24px; }
-}
-@media(max-width: 479px) {
-  .lux-products-main > .lux-pagination .lux-pagination-pages:has(button:nth-child(9)) {
-    display: grid; width: min(100%, 340px);
-    grid-template-columns: repeat(5,minmax(0,1fr)); place-items: center;
-  }
-  .lux-products-main > .lux-pagination .lux-pagination-pages:has(button:nth-child(9)) button { padding: 0 4px; }
+  .lux-products-main > .lux-pagination { padding: 12px 0 24px; }
 }
 
 /* Retain original product data, controls, collapsed rows and sticky comparison headers. */

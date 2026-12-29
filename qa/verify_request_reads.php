@@ -141,6 +141,7 @@ foreach (array('zh'=>'返回', 'en'=>'Back to ') as $language=>$back) foreach (a
     $html = ob_get_clean();
     luxureat_static_assets();
     check(str_contains($html, 'data-text-entry="' . $language . '-item"') && str_contains($html, 'fixture-10'), 'Server rendered article');
+    check(substr_count($html, 'class="lux-breadcrumb"') === 1 && str_contains($html, '</article><nav class="lux-breadcrumb"') && str_ends_with($html, '</span></nav></main>'), 'One trail after all article content');
     if ($kind === 'news') check(str_contains($html, 'href="/story/"'), 'News recommendations use public links');
     else check(str_contains($html, 'href="/' . $language . '/' . $kind . '/">' . $back . 'Edited &amp; current'), 'Use the current escaped navigation label and URL');
     check(!array_diff(array('luxureat-reader-share','luxureat-content-links','luxureat-core','luxureat-search'), $scripts), 'Reader, link and search scripts');

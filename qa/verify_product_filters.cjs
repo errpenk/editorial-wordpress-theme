@@ -109,7 +109,7 @@ function catalogue(query = '') {
     querySelector: s => ({'[data-caviar-grid]':grid, '[data-lux-caviar-controls]':controls})[s],
     querySelectorAll: s => s === '[data-caviar-filter]' ? filters : []};
   let switchCategory;
-  const context = {document, location:{search:query}, URLSearchParams, Event, window:{},
+  const context = {document, location:{search:query}, URLSearchParams, Event, window:{addEventListener(){}},
     luxQuoteHref:()=>'', matchMedia:()=>({matches:false}),
     luxCatalogueNavigation(controls, pageNav, links, lang, render) { switchCategory = render; },
     renderLuxProductCatalog() { cards.splice(0,cards.length,...buildCards(15)); }};
@@ -165,7 +165,8 @@ for (const withLinks of [true, false]) for (const withCopy of [true, false]) {
   const nodes = {
     '.lux-products-main > .lux-dark-photo-block':block,
     'a[data-product-category][aria-current="page"]':{dataset:{productCategory:'all'}},
-    '[data-caviar-grid]':{}, '.lux-products-main > .lux-promo-banner':promo
+    '[data-caviar-grid]':{}, '.lux-products-main > .lux-promo-banner':promo,
+    '.lux-products-main > .lux-catalogue-trail':withLinks ? {label:'Category'} : null
   };
   const page = extractPage({
     querySelector:s => nodes[s] || null, querySelectorAll:() => [],
@@ -174,6 +175,7 @@ for (const withLinks of [true, false]) for (const withCopy of [true, false]) {
   assert.deepEqual(lead, [title, withCopy && copy, withLinks && tabs].filter(Boolean));
   if (withLinks) assert.equal(lead.at(-1), tabs);
   assert.equal(page.promo, promo);
+  assert.equal(page.trail, nodes['.lux-products-main > .lux-catalogue-trail']);
 }
 
 // Keep the strip mounted, including during slow and out-of-order responses.
@@ -189,7 +191,12 @@ const switchCode = source.slice(source.indexOf('function luxCatalogueSwitch('), 
   const links = ['truffle','caviar'].map(category => Object.assign(element(), {
     href: location.origin + '/' + category + '/', origin: location.origin, dataset: {cataloguePick:category}
   }));
-  const page = category => ({category, title:category, lead:element(), block:element()});
+  const trails = new Set();
+  const page = category => ({
+    category, title:category, lead:element(),
+    block: {...element(), parentElement:{append:node => trails.add(node.name)}},
+    trail: category === 'all' ? null : {name:category, remove:() => trails.delete(category)}
+  });
   const waiting = new Map();
   let top = 215;
   const nav = Object.assign(element(), {
@@ -222,12 +229,14 @@ const switchCode = source.slice(source.indexOf('function luxCatalogueSwitch('), 
   waiting.get(first.href)(true); await slow;
   assert.deepEqual(visits,[second.href]);
   assert.equal(second['aria-current'], 'page');
+  assert.deepEqual([...trails], ['caviar'], 'Only the current collection owns the bottom trail');
   assert.equal(top,215);
   await click(second);
   assert.equal(visits.length,1, 'The active tab is a no-op');
   location.href = 'https://example.test/product/';
   events.popstate();
   assert.deepEqual(rendered, ['caviar','all']);
+  assert.equal(trails.size, 0, 'Returning to the overview clears the previous trail');
   assert.deepEqual(scrolls, [18,18], 'Compensate only for the change in height above the strip');
   const error = click(first);
   waiting.get(first.href)(false); await error;

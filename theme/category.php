@@ -28,7 +28,27 @@ ob_start();
     <?php endwhile; ?>
     </div>
     <?php if (!$visible): ?><p role="status"><?php esc_html_e('此分类暂无公开内容。', 'luxureat-static'); ?></p><?php endif; ?>
-    <nav class="lux-academy-pagination" aria-label="<?php esc_attr_e('分页导航', 'luxureat-static'); ?>"><?php echo wp_kses_post(paginate_links()); ?></nav>
+    <?php
+    $total_pages = (int) ($GLOBALS['wp_query']->max_num_pages ?? 0);
+    if ($total_pages > 1):
+        $current_page = max(1, (int) get_query_var('paged'));
+        // Keep native archive links usable without scripts. Match the seven-slot desktop range.
+        $page_links = paginate_links(array(
+            'show_all' => $total_pages <= 7,
+            'mid_size' => max(1, 5 - $current_page, $current_page - $total_pages + 4),
+            'prev_text' => esc_html__('上一页', 'luxureat-static'),
+            'next_text' => esc_html__('下一页', 'luxureat-static'),
+        ));
+    ?>
+    <nav class="lux-academy-pagination lux-pagination" aria-label="<?php esc_attr_e('分页导航', 'luxureat-static'); ?>">
+        <div class="lux-pagination-pages" data-current="<?php echo $current_page; ?>" data-total="<?php echo $total_pages; ?>"
+             data-page-url="<?php echo esc_url(get_pagenum_link(999999999, false)); ?>">
+            <?php if ($current_page === 1): ?><span role="link" class="prev page-numbers" aria-disabled="true"><?php esc_html_e('上一页', 'luxureat-static'); ?></span><?php endif; ?>
+            <?php echo wp_kses_post($page_links); ?>
+            <?php if ($current_page === $total_pages): ?><span role="link" class="next page-numbers" aria-disabled="true"><?php esc_html_e('下一页', 'luxureat-static'); ?></span><?php endif; ?>
+        </div>
+    </nav>
+    <?php endif; ?>
 </section>
 </main>
 <?php

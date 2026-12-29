@@ -28,6 +28,8 @@ foreach (array(1=>'one', 2=>'two', 3=>'new') as $id=>$slug) {
 }
 $body = '<h1>Native page introduction</h1><div class="lux-academy-list"><!-- lux:collection-items --></div>';
 $html = luxureat_collection_content($page, $body);
+$trail = '<nav class="lux-breadcrumb" aria-label="Breadcrumb"><a href="/section/">Parent</a><span aria-current="page">Topic</span></nav>';
+check(luxureat_collection_content($page, '<main>'.$trail.$body.'</main>') === '<main>'.$html.$trail.'</main>', 'Existing topic trail follows the last published card');
 check(substr_count($html, '<article') === 3 && strpos($html, 'Current two') < strpos($html, 'Current one') && strpos($html, 'Current one') < strpos($html, 'Current new'), 'Native explicit order plus newly matching articles');
 check(str_contains($html, '/uploads/current-12.webp') && str_contains($html, 'Current summary two') && !str_contains($html, '/assets/'), 'Current cover/title/summary only');
 check(luxureat_collection_content($page, '') === '' && luxureat_collection_content($page, '<p>Native custom body</p>') === '<p>Native custom body</p>', 'Empty and manually changed bodies never refilled');

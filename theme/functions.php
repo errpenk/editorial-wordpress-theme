@@ -435,9 +435,10 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
     $parent = $kind === 'news' ? 'brand' : ($kind === 'recipe' ? 'recipe' : 'blog');
     $url = luxureat_public_page_url($lang, $parent);
     $label = luxureat_public_page_label($lang, $parent);
-    echo '<main class="lux-article-page" data-text-entry="' . esc_attr($source_id) . '" data-text-kind="' . esc_attr($kind) . '"><nav class="lux-breadcrumb">';
-    if ($url && $label !== '') echo '<a href="' . esc_url($url) . '">' . esc_html($label) . '</a><span> / </span>';
-    echo '<span>' . esc_html($title) . '</span></nav>';
+    $trail = '<nav class="lux-breadcrumb" aria-label="' . ($lang === 'zh' ? '面包屑导航' : 'Breadcrumb') . '">';
+    if ($url && $label !== '') $trail .= '<a href="' . esc_url($url) . '">' . esc_html($label) . '</a><span aria-hidden="true">/</span>';
+    $trail .= '<span aria-current="page">' . esc_html($title) . '</span></nav>';
+    echo '<main class="lux-article-page" data-text-entry="' . esc_attr($source_id) . '" data-text-kind="' . esc_attr($kind) . '">';
     if ($kind === 'news') {
         $brand = luxureat_copy($lang, 'brand');
         $category = get_post_meta($post->ID, '_luxureat_news_category', true);
@@ -445,7 +446,7 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
         if ($image) echo '<figure class="lux-brand-news-hero">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, array('alt' => get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: $title, 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 760px) 100vw, 1100px'))) . '</figure>';
         echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(luxureat_news_date($post, $lang)) . '</span><span>' . esc_html($category) . '</span>' . ($brand !== '' ? '<span>' . esc_html($brand) . '</span>' : '') . '</p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_detail_content($post, $lang);
         luxureat_news_suggestions($source_id, $lang);
-        echo '</div></div></article></main>';
+        echo '</div></div></article>' . $trail . '</main>';
         return true;
     }
     echo '<article class="lux-reader-layout lux-academy-reader"><section class="lux-reader-hero"><div class="lux-reader-hero-copy"><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-reader-summary">' . esc_html(get_the_excerpt($post)) . '</p></div>';
@@ -460,7 +461,7 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
     if ($kind === 'recipe') $content = luxureat_cms_recipe_content($content, $source_id, $image);
     echo '</section><section class="lux-reader-content"><aside class="lux-reader-aside">';
     if ($url && $label !== '') echo '<a href="' . esc_url($url) . '">' . esc_html(($lang === 'zh' ? '返回' : 'Back to ') . $label) . '</a>';
-    echo '</aside><div class="lux-reader-copy lux-cms-prose">' . $content . '</div></section></article></main>';
+    echo '</aside><div class="lux-reader-copy lux-cms-prose">' . $content . '</div></section></article>' . $trail . '</main>';
     return true;
 }
 

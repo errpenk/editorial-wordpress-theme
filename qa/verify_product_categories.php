@@ -153,6 +153,7 @@ check(luxureat_category_text($c['en/caviar'])['description']==='', 'A missing En
 $patterns[] = $english;
 check(strpos($html,'test-3/')!==false && strpos($html,'test-5/')===false && strpos($html,'Stale')===false,'Filtered server links');
 check(substr_count($html,'class="lux-catalogue-trail"')===1 && strpos($html,'<span aria-current="page">Label caviar</span>')!==false,'Visible collection trail');
+check(str_ends_with($html,'<span aria-current="page">Label caviar</span></nav></main>'), 'Trail follows category features and cards');
 check(count(luxureat_catalogue_trail('en/caviar'))===3 && !luxureat_catalogue_trail('zh/product'),'Only collection and detail pages get the trail');
 $trail=luxureat_catalogue_trail('en/product/test-4');
 check(array_column($trail,'position')===array(1,2,3,4) && array_column($trail,'name')===array('Test Start','Latest Index','Label caviar','Fixture 4'),'Localized product hierarchy');

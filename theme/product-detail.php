@@ -139,7 +139,6 @@ function luxureat_render_product_detail($id, $lang) {
     <div class="lux-product-body">
     <article>
     <section class="lux-product-hero">
-    <?php echo $product['trailHtml']; ?>
     <div class="lux-product-gallery<?php echo $elixir ? ' is-elixir' : (($product['category'] ?? '') === 'caviar' ? ' is-caviar' : ''); ?>">
         <?php if ($gallery): ?>
         <?php if (!empty($product['collectionFilm'])): ?>
@@ -225,7 +224,9 @@ function luxureat_render_product_detail($id, $lang) {
     <section class="lux-product-summary-block"><?php echo $product['bodySlots'][$slot]; ?></section>
     <?php endif; ?>
     <?php endforeach; ?>
-    </article></div></section></main>
+    </article>
+    <?php echo $product['trailHtml']; ?>
+    </div></section></main>
     <?php
     echo luxureat_cms_responsive_images(ob_get_clean());
     return true;

@@ -212,18 +212,6 @@ html[lang^="zh"] .lux-brand-news-reader .lux-brand-news-copy .lux-news-services 
     & :is(h2,h3,h4,section)[id] { scroll-margin-top: calc(var(--lux-bar) + 20px); }
     display: flex;
     flex-direction: column;
-    & .lux-breadcrumb {
-      order: 1;
-      width: auto !important;
-      margin: 0 var(--lux-edge) !important;
-      gap: 8px;
-      min-height: 40px;
-      padding: 0 !important;
-      color: #555;
-      font: 400 12px/16px var(--lux-sans) !important;
-      & a { display: inline-flex; align-items: center; flex: none; min-height: 40px; color: #111 !important; }
-      & span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    }
   }
   [data-text-kind] a.lux-recipe-product-link { color: var(--lux-tiffany) !important; }
   [data-text-kind] a.lux-recipe-product-link:is(:hover,:focus-visible) { color: #111 !important; }
@@ -357,7 +345,7 @@ html[lang^="zh"] .lux-brand-news-reader .lux-brand-news-copy .lux-news-services 
     text-align: left;
     text-decoration: none !important;
     & > span:not(.lux-reader-related-media) { font: 400 12px/16px var(--lux-sans) !important; color: #555; }
-    &:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: 4px; }
+    &:is(:hover,:focus-visible) strong { color: var(--lux-tiffany); }
   }
   .lux-reader-related-grid strong, .lux-event-reader-index a strong {
     font: 500 16px/1.4 var(--lux-sans) !important;
@@ -421,7 +409,6 @@ html[lang^="zh"] .lux-brand-news-reader .lux-brand-news-copy .lux-news-services 
       --reading-type: 400 14px/20px var(--lux-sans);
       --reading-align: left;
       --reading-justify: flex-start;
-      & > .lux-breadcrumb { justify-content: center; }
     }
     /* Story metadata becomes two horizontal rows on phones. */
     :is(.lux-article-page[data-text-kind="story"],.lux-reader-body .lux-seasonal-reader)

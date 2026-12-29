@@ -19,9 +19,19 @@ const styleLuxEditorialLinks = (root = document) => {
   if (paragraph) styleLuxReference(paragraph);
   root.querySelectorAll(referenceParagraphs).forEach(styleLuxReference);
   const links = [...(root.matches?.(luxEditorialLinkSelector) ? [root] : []), ...root.querySelectorAll(luxEditorialLinkSelector)];
+  styleLuxInlineLinks(links);
+};
+const styleLuxInlineLinks = links => {
   links.forEach((link) => {
     if (link.classList.contains('lux-content-link') || link.closest('#wpadminbar, footer, .lux-header, .lux-footer, .lux-product-purchase, .lux-home-process-card-link, .lux-academy-card, .lux-product-recent-card, .lux-home-core-brand-nav') || link.querySelector('img, picture, video, figure') || !/^https?:$/.test(link.protocol)) return;
-    if (link.closest('nav') && !link.closest('.lux-reader-article-links, .lux-product-downloads')) return;
+    // Recipe tables can group inline references in a nav. Framed actions keep their own borders.
+    const nav = link.closest('nav');
+    const action = link.closest('.lux-reader-article-links, .lux-product-downloads');
+    if (link.origin === location.origin && !action && (!nav || link.matches('.lux-recipe-data .lux-recipe-product-link'))
+        && !link.closest('.lux-service-detail-list, .wp-block-button__link, .lux-button, .button, [role="button"], [download], p:is(.lux-product-reference,.lux-editorial-reference):not(.has-multiple-links)')) {
+      link.classList.add('lux-internal-link');
+    }
+    if (nav && !action) return;
     link.classList.add('lux-content-link');
     link.querySelectorAll('svg').forEach((icon) => icon.remove());
     for (const text of link.childNodes) if (text.nodeType === 3) text.textContent = text.textContent.replace(/\s*↗\s*$/, '');

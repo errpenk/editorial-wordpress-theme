@@ -162,6 +162,7 @@ function luxCataloguePage(doc) {
   block.classList.add("lux-catalogue-intro");
   return {
     category: selected.dataset.productCategory, lead, cover, block,
+    trail: doc.querySelector(".lux-products-main > .lux-catalogue-trail"),
     promo: doc.querySelector(".lux-products-main > .lux-promo-banner"),
     title: doc.title,
     headLinks: Array.from(doc.querySelectorAll('link[rel="canonical"],link[hreflang]')),
@@ -190,6 +191,8 @@ function luxCatalogueSwitch(nav, links, initial, render) {
     previous.promo?.remove();
     previous.block.replaceWith(page.block);
     if (page.promo) page.block.after(page.promo);
+    previous.trail?.remove();
+    if (page.trail) page.block.parentElement.append(page.trail);
     window.luxMountTextShare?.(page.lead);
     const film = page.block.querySelector(".lux-collection-film:not(:has(.lux-film-controls))");
     if (film) luxCollectionPlayer(film, document.documentElement.lang.startsWith("zh") ? "zh" : "en");
@@ -1089,7 +1092,7 @@ function luxProductPurchasePanel(panel, lang) {
 function luxProductStack(gallery, main, thumbs, filmThumb, clip, lightbox, lang) {
   luxProductHeader();
   const hero = gallery.parentElement;
-  // Limit sticky positioning to the gallery row, above the breadcrumb.
+  // Limit sticky positioning to the gallery row.
   const column = document.createElement("div");
   column.className = "lux-product-info-column";
   gallery.after(column);
@@ -1150,16 +1153,22 @@ function luxProductStack(gallery, main, thumbs, filmThumb, clip, lightbox, lang)
     } else slide.click();
   });
   if (slides.length === 1) return;
+  gallery.style.setProperty("--dot-count", thumbs.length);
+  const rail = thumbs[0].parentElement;
+  const reveal = () => luxRevealProductThumb(rail, thumbs[index]);
+  new ResizeObserver(reveal).observe(rail);
   const nav = luxImageNavigation(lang);
   stage.append(nav);
   const count = nav.querySelector("span");
   const mark = i => {
+    if (i === index && count.textContent) return;
     index = i;
     count.textContent = (i + 1) + "/" + slides.length;
     thumbs.forEach((thumb, n) => {
       thumb.setAttribute("aria-current", String(n === i));
       thumb.classList.toggle("is-active", n === i);
     });
+    reveal();
   };
   mark(0);
   // Intersection rectangles account for both the mobile viewport and its
@@ -1328,10 +1337,7 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
       thumb.setAttribute("aria-current", String(i === index));
       thumb.classList.toggle("is-active", i === index);
     });
-    // Scroll only the thumbnail rail, never the reader behind the preview.
-    const box = rail.getBoundingClientRect();
-    const item = thumbs[index].getBoundingClientRect();
-    rail.scrollTop += Math.min(0, item.top - box.top) || Math.max(0, item.bottom - box.bottom);
+    luxRevealProductThumb(rail, thumbs[index]);
     if (lightbox.open && !isFilm) {
       const enlarged = lightbox.querySelector("img");
       enlarged.src = photo.src;
@@ -1371,6 +1377,14 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
       if (thumbs[index] === filmThumb) showFilm(true);
     }, { once: true });
   });
+}
+
+// Scroll only the thumbnail rail, never the reader behind the preview.
+function luxRevealProductThumb(rail, thumb) {
+  if (rail.scrollHeight <= rail.clientHeight) return;
+  const box = rail.getBoundingClientRect();
+  const item = thumb.getBoundingClientRect();
+  rail.scrollTop += Math.min(0, item.top - box.top) || Math.max(0, item.bottom - box.bottom);
 }
 
 function luxCenterProductGallery(body) {
@@ -1798,7 +1812,6 @@ function initLuxProductDetails() {
     template.innerHTML = `
       <article data-inquiry-product="${luxEscapeProductHtml(product.id)}">
         <section class="lux-product-hero">
-          ${product.trailHtml || ""}
           <div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
             ${product.collectionFilm ? `<span hidden data-collection-clip="${luxEscapeProductHtml(product.collectionFilm.src)}" data-cover="${luxEscapeProductHtml(product.collectionFilm.poster)}"></span>` : ""}
             <div class="lux-product-thumbs" aria-label="${luxEscapeProductHtml(product.title)} gallery">
@@ -1840,7 +1853,8 @@ function initLuxProductDetails() {
         </section>
         ${summaryBlock}
         ${luxProductRecommendations(products, id, product, lang, labels, false)}
-      </article>`;
+      </article>
+      ${product.trailHtml || ""}`;
     // Keep the photo pair between sections, outside the next heading and its divider.
     if (caviar && product.storyMedia?.length === 2 && product.storyMedia.every(item => item.type === "image")) {
       const sections = template.content.querySelectorAll(".lux-product-story > .lux-caviar-description > section");

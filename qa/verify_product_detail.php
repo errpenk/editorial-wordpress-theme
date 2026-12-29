@@ -58,7 +58,7 @@ foreach (array('zh', 'en') as $lang) {
     check($dialog->query('//main[@data-product-page-reader]/section[@aria-labelledby="lux-product-title"]/div[@class="lux-product-body"]/article')->length === 1);
     check($dialog->query('//main[@data-product-page-reader and @data-product-source="' . $lang . '-current"]')->length === 1);
     $hero = '//main[contains(@class,"lux-product-detail")]//section[contains(@class,"lux-product-panel")]/div[contains(@class,"lux-product-body")]/article/section[@class="lux-product-hero"]';
-    check($dialog->query('//div[contains(@class,"lux-product-body")]//nav[@class="lux-catalogue-trail" and text()="Fixture trail"]')->length === 1);
+    check($dialog->query('//div[@class="lux-product-body"]/article/following-sibling::*[1][self::nav and @class="lux-catalogue-trail" and text()="Fixture trail" and not(following-sibling::*)]')->length === 1);
     $gallery = $hero . '/div[contains(@class,"lux-product-gallery")]';
     check($dialog->evaluate('string(' . $gallery . '//img[@data-product-main-image]/@sizes)') === '(max-width: 1023px) 100vw, 50vw');
     check($dialog->query($gallery . '//*[@data-collection-clip="https://example.test/series.mp4" and @data-cover="https://example.test/series.jpg"]')->length === 1);

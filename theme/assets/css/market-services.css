@@ -192,15 +192,14 @@ html[lang="en"] .lux-ms-cta p { font-family: var(--lux-en-body); }
   align-items: center;
   gap: 12px;
   padding: 12px 0 8px;
-  border-bottom: 1px solid rgba(223, 193, 141, 0.72);
   color: var(--lux-gold);
   font: 600 13px/1.4 var(--lux-page-heading);
   letter-spacing: .12em;
   text-decoration: none;
   text-transform: uppercase;
-  transition: color .2s ease, border-color .2s ease, transform .2s ease;
+  transition: color .2s ease, transform .2s ease;
 }
-.lux-ms-cta .lux-ms-shell > a:hover { color: var(--lux-tiffany); border-color: var(--lux-aqua); transform: translateY(-2px); }
+.lux-ms-cta .lux-ms-shell > a:is(:hover,:focus-visible) { color: var(--lux-tiffany); transform: translateY(-2px); }
 @media (max-width: 900px) {
   .lux-ms-heading { grid-template-columns: 1fr; gap: 28px; }
   .lux-ms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1009,7 +1008,7 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
 .lux-service-group > a strong { font-size: 20px; line-height: 1.2; }
 .lux-service-group > a small { margin: 12px auto 0; padding-inline: 12px; }
 .lux-service-group > a:is(:hover,:focus-visible) strong,
-.lux-service-detail-list a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+.lux-service-detail-list a:is(:hover,:focus-visible) { color: var(--lux-tiffany); }
 .lux-service-group a:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
 .lux-service-directory {
   align-self: start;
