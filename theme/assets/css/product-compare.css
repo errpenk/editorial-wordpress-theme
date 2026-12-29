@@ -248,16 +248,24 @@ body.lux-menu-open .lux-compare-tray { z-index: 40; }
   min-height: 0; margin: 0; padding: 16px var(--lux-product-rail);
   align-items: center;
 }
+/* The block remains the swap point for category films and breadcrumbs.
+   The overview only has a hidden kicker after its introduction moves. */
+.lux-products-main > .lux-catalogue-intro:not(:has(> :not(.lux-hero-kicker))) { display: none; }
 .lux-products-main > .lux-promo-banner.lux-dark-photo-block {
-  min-height: clamp(340px,31vw,560px);
-  padding: 48px 5vw 48px 55vw;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  justify-items: center; padding: 0; margin-top: 0; min-height: 0;
   background: var(--lux-paper);
 }
 .lux-products-main > .lux-promo-banner > .lux-dark-photo-bg {
-  inset-inline-end: 50%; opacity: 1; filter: none;
+  position: relative; inset: auto; width: 100%; height: clamp(300px, 41vw, 680px);
+  background-position: center 87%; opacity: 1; filter: none;
 }
 .lux-products-main > .lux-promo-banner > .relative {
-  align-items: flex-start; text-align: left; gap: 20px;
+  width: 100%; max-width: 700px; padding: clamp(36px, 4vw, 64px) 24px;
+  align-items: center; gap: 18px; text-align: center;
+}
+.lux-products-main > .lux-promo-banner .lux-promo-support-copy > i {
+  display: inline-block; max-width: 100%;
 }
 .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro,.lux-promo-banner)::after { content: none; }
 .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro) > .lux-dark-photo-bg {
@@ -267,31 +275,26 @@ body.lux-menu-open .lux-compare-tray { z-index: 40; }
   margin: 0; color: var(--lux-muted); text-shadow: none; font-size: 12px;
 }
 @layer lux-type {
-  .lux-products-main > .lux-promo-banner h3 {
+  html[lang] body .lux-products-main > .lux-promo-banner h3 {
     margin: 0 !important; color: var(--lux-ink) !important;
-    font: 500 20px/24px var(--lux-sans) !important;
+    font: 600 clamp(20px, 1.8vw, 26px)/1.3 var(--lux-sans) !important;
+    text-align: center !important; letter-spacing: 0 !important; text-wrap: balance;
+  }
+  html[lang] body .lux-products-main > .lux-promo-banner p.lux-page-hero-subtitle {
+    max-width: 42em !important; margin: 0 !important;
+    font: 400 14px/1.8 var(--lux-sans) !important; color: #414141 !important;
+    text-align: center !important; text-wrap: balance; overflow-wrap: anywhere;
   }
   .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro) h1 {
     margin: 0 !important; color: var(--lux-ink) !important;
     font: 500 16px/20px var(--lux-sans) !important; letter-spacing: .2px !important;
   }
-  .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro,.lux-promo-banner) p.lux-page-hero-subtitle {
+  .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro) p.lux-page-hero-subtitle {
     max-width: min(100%, 540px) !important; margin: 0 !important;
     font: 400 14px/1.7 var(--lux-sans) !important;
     text-align: left !important; color: var(--lux-muted) !important;
   }
 }
-.lux-products-main .lux-catalogue-switch {
-  margin: 0; padding: 0; gap: 28px; background: none; border: 0;
-}
-.lux-products-main .lux-catalogue-switch a {
-  padding: 0; font-size: 13px; color: var(--lux-muted); background: none;
-}
-.lux-products-main .lux-catalogue-switch a:is([aria-current],:hover,:focus-visible) {
-  color: var(--lux-ink); text-decoration: underline; text-underline-offset: 7px;
-  text-decoration-color: var(--lux-tiffany); background: none;
-}
-.lux-products-main .lux-catalogue-switch a[aria-current]:hover { color: var(--lux-tiffany); background: none; }
 .lux-products-main [data-lux-caviar-controls] .lux-view-icon {
   --lux-action-link: var(--lux-muted);
   --lux-action-ink: var(--lux-tiffany);
@@ -489,16 +492,17 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   #product-catalogue [data-caviar-item] > div:last-child { padding: 16px 12px 20px; }
 }
 @media (max-width: 767px) {
-  .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro,.lux-promo-banner) {
-    --photo-height: 53vw;
+  .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro) {
+    --photo-height: clamp(124px, 35vw, 212px);
     min-height: 0;
     padding: calc(var(--photo-height) + 20px) 20px 16px;
     gap: 10px;
   }
-  .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro) { --photo-height: clamp(124px, 35vw, 212px); }
-  .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro,.lux-promo-banner) > .lux-dark-photo-bg {
+  .lux-products-main > .lux-dark-photo-block:is(:first-child,.lux-catalogue-intro) > .lux-dark-photo-bg {
     inset: 0 0 auto; height: var(--photo-height);
   }
+  .lux-products-main > .lux-promo-banner > .lux-dark-photo-bg { height: auto; aspect-ratio: 3/2; }
+  .lux-products-main > .lux-promo-banner > .relative { padding: 32px 20px 36px; gap: 16px; }
   .lux-products-main [data-lux-caviar-controls] { gap: 14px; }
   .lux-products-main [data-lux-caviar-controls] > div:first-child {
     width: 100% !important; min-width: 0 !important; max-width: 100% !important;
@@ -1135,9 +1139,8 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
   white-space: nowrap; padding: 0 8px; min-height: 44px;
 }
 .lux-products-main > .lux-pagination select[data-size] { padding: 6px; min-height: 44px; }
-.lux-products-main > .lux-promo-banner.lux-dark-photo-block { margin-top: 0; }
 .lux-products-main > .lux-promo-banner > .relative > a {
-  align-self: flex-start; padding: 0 0 4px; min-height: 36px;
+  align-self: center; padding: 0; min-height: 44px;
 }
 @layer lux-type {
   html[lang] body #product-catalogue .lux-caviar-empty strong,
@@ -1147,9 +1150,11 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
   html[lang] body #product-catalogue .lux-product-catalog:not(.is-list) [data-caviar-item]:only-child p {
     font: 400 14px/20px var(--lux-sans) !important;
   }
-  html[lang] body .lux-products-main > .lux-pagination :is(label,button,select),
-  html[lang] body .lux-products-main > .lux-promo-banner > .relative > a {
+  html[lang] body .lux-products-main > .lux-pagination :is(label,button,select) {
     font: 500 12px/18px var(--lux-sans) !important; letter-spacing: .2px !important;
+  }
+  html[lang] body .lux-products-main > .lux-promo-banner > .relative > a {
+    font: 500 14px/20px var(--lux-sans) !important; letter-spacing: .02em !important;
   }
 }
 @layer lux-actions {
@@ -1157,8 +1162,11 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
   .lux-products-main > .lux-promo-banner > .relative > a {
     border: 0 !important; background: transparent !important; color: var(--lux-ink) !important;
   }
-  .lux-products-main > .lux-pagination button[aria-current="page"],
   .lux-products-main > .lux-promo-banner > .relative > a {
+    text-decoration: underline !important; text-underline-offset: 6px;
+    text-decoration-color: currentColor !important;
+  }
+  .lux-products-main > .lux-pagination button[aria-current="page"] {
     text-decoration: underline !important; text-underline-offset: 6px;
     text-decoration-color: var(--lux-tiffany) !important;
   }
@@ -1170,7 +1178,6 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
 }
 @media(max-width: 767px) {
   .lux-products-main > .lux-pagination { flex-direction: column; padding: 12px 0 24px; }
-  .lux-products-main > .lux-promo-banner.lux-dark-photo-block { padding-bottom: 32px; }
 }
 @media(max-width: 479px) {
   .lux-products-main > .lux-pagination .lux-pagination-pages:has(button:nth-child(9)) {

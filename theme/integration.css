@@ -8159,15 +8159,18 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
   letter-spacing: .04em;
 }
 .lux-cert-results {
+  --results-gap: 18px;
+  --results-column: calc((100% - var(--results-gap)) / 2);
   padding: clamp(48px, 7vw, 94px);
   background: var(--lux-paper);
   color: var(--lux-ink);
 }
 .lux-cert-results-lead {
   display: grid;
-  grid-template-columns: 1.05fr .95fr;
+  grid-template-columns: var(--results-column) minmax(0, 1fr);
+  column-gap: var(--results-gap);
   min-height: 360px;
-  margin-bottom: 18px;
+  margin-bottom: var(--results-gap);
 }
 .lux-cert-results-lead figure,
 .lux-cert-results-lead blockquote,
@@ -8184,9 +8187,9 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
 }
 .lux-cert-results-gallery {
   display: grid;
-  grid-template-columns: 1.25fr repeat(2, .75fr);
+  grid-template-columns: var(--results-column) repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, 180px);
-  gap: 18px;
+  gap: var(--results-gap);
 }
 .lux-cert-results-gallery figure:first-child { grid-row: 1 / span 2; }
 @media (max-width: 900px) {
@@ -8238,10 +8241,10 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
   .lux-cert-network-story figure { min-height: 260px; }
   .lux-cert-network-marks { grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--lux-line); }
   .lux-cert-network-marks span { min-height: 112px; border: 0; background: var(--lux-raised); }
+  .lux-cert-results { --results-gap: 8px; }
   .lux-cert-results-gallery {
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: 220px repeat(2, 120px);
-    gap: 8px;
   }
   .lux-cert-results-gallery figure:first-child { grid-column: 1 / -1; grid-row: auto; }
 }
@@ -13475,13 +13478,20 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-recipe-extra-videos { display: flex; align-items: flex-start; gap: 8px; width: min(100%, 720px); margin: 20px auto; }
 .lux-recipe-extra-videos video { display: block; width: 0; min-width: 0; height: auto; flex-basis: 0; object-fit: contain; background: transparent; }
 @media (max-width: 640px) { .lux-recipe-extra-videos { gap: 6px; } }
-.lux-catalogue-switch { display: inline-flex; align-items: stretch; width: fit-content; max-width: 100%; margin: 16px auto 0; padding: 4px; gap: 4px; border: .5px solid var(--lux-line); background: #fff; }
-.lux-catalogue-switch a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 22px; color: var(--lux-ink); font-size: 14px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
-.lux-catalogue-switch a[aria-current="page"] { background: var(--lux-aqua); color: var(--lux-ui-black); }
-.lux-catalogue-switch a:hover { color: var(--lux-tiffany); }
-.lux-catalogue-switch a[aria-current="page"]:hover { background: var(--lux-champagne); color: var(--lux-ui-black); }
+.lux-catalogue-switch {
+  display: flex; align-items: stretch; justify-content: center;
+  width: min(100%, 320px); margin: 24px auto 0;
+}
+.lux-catalogue-switch a {
+  flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-height: 48px;
+  color: #656565; font: 500 14px/1.4 var(--lux-sans); letter-spacing: .025em;
+  text-align: center; text-decoration: none; border-bottom: 1px solid #d5d5d5;
+}
+.lux-catalogue-switch a:is([aria-current="page"],:hover,:focus-visible) {
+  color: var(--lux-ink); border-bottom-color: currentColor;
+}
+.lux-catalogue-switch a[aria-current="page"] { font-weight: 600; box-shadow: inset 0 -1px currentColor; }
 .lux-catalogue-switch a:focus-visible { outline: 2px solid var(--lux-tiffany); outline-offset: 3px; }
-.lux-page-hero-content > .lux-catalogue-switch { margin-top: 0; }
 @media (min-width: 681px) and (max-height: 760px) {
   .lux-new-hero.lux-page-top-hero { height: auto !important; }
   .lux-new-hero .lux-page-hero-content { padding-top: 96px; }
@@ -13518,9 +13528,6 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 @media (max-width: 720px) {
   .lux-product-storage-gallery.has-navigation.is-caviar > picture img { aspect-ratio: 1; object-fit: contain; }
   .lux-product-storage-gallery.has-navigation .lux-product-storage-thumbs { gap: 6px; }
-}
-@media (max-width: 640px) {
-  .lux-catalogue-switch a { padding-inline: 16px; }
 }
 @media (max-width: 720px) {
   .lux-home-page .lux-feature-intro,

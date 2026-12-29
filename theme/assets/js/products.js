@@ -153,6 +153,10 @@ function luxCataloguePage(doc) {
   lead.append(title);
   const copy = block.querySelector(".lux-hero-support");
   if (copy) lead.append(copy);
+  // Keep the WordPress collection links with the introduction, including
+  // when a category wraps its copy alongside a film.
+  const collections = block.querySelector(".lux-catalogue-switch");
+  if (collections) lead.append(collections);
   const cover = block.querySelector(":scope > .lux-dark-photo-bg");
   cover?.classList.add("lux-catalogue-cover");
   block.classList.add("lux-catalogue-intro");

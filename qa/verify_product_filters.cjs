@@ -126,6 +126,28 @@ assert.deepEqual(deepLink.visible(),[1,3,5]);
 assert.deepEqual(deepLink.writes,{draws:1,moves:0,hidden:69});
 console.log('PASS initial URL filters, pagination, empty results, price ties and restoring recommendation order.');
 
+// Each fetched category owns its WordPress links. Move the original node
+// with the lead and respect an editor removing the switch or the summary.
+const extractPage = vm.runInNewContext(source.slice(source.indexOf('function luxCataloguePage('),
+  source.indexOf('function luxCatalogueSwitch(')) + 'luxCataloguePage');
+for (const withLinks of [true, false]) for (const withCopy of [true, false]) {
+  const title = {}, copy = {}, tabs = {href: '/section/'}, promo = {}, lead = [];
+  const content = {h1:title, '.lux-hero-support':withCopy && copy, '.lux-catalogue-switch':withLinks && tabs};
+  const block = {querySelector:s => content[s] || null, classList:{add(){}}};
+  const nodes = {
+    '.lux-products-main > .lux-dark-photo-block':block,
+    'a[data-product-category][aria-current="page"]':{dataset:{productCategory:'all'}},
+    '[data-caviar-grid]':{}, '.lux-products-main > .lux-promo-banner':promo
+  };
+  const page = extractPage({
+    querySelector:s => nodes[s] || null, querySelectorAll:() => [],
+    createElement:() => ({append:node => lead.push(node)})
+  });
+  assert.deepEqual(lead, [title, withCopy && copy, withLinks && tabs].filter(Boolean));
+  if (withLinks) assert.equal(lead.at(-1), tabs);
+  assert.equal(page.promo, promo);
+}
+
 // Keep the strip mounted, including during slow and out-of-order responses.
 const switchCode = source.slice(source.indexOf('function luxCatalogueSwitch('), source.indexOf('function luxCatalogueNavigation('));
 (async () => {

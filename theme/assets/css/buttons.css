@@ -1095,6 +1095,10 @@
     }
     & .lux-hero-support p + p { padding-top: 12px !important; }
     & > .lux-hero-support + .lux-hero-support { margin-top: 12px !important; }
+    &:has(> .lux-catalogue-switch) {
+      padding-bottom: 8px !important;
+      & > .lux-text-share { color: #626262; }
+    }
     @media (max-width:767px) {
       padding: 36px 20px !important;
       & h1, & h1 :is(em,span), & > h2 { font-size: 20px !important; line-height: 1.35 !important; }
