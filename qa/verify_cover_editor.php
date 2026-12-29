@@ -1,0 +1,53 @@
+<?php
+define('ABSPATH', __DIR__);
+class WP_Error { public function __construct(...$args) {} }
+function add_action(...$args) {}
+function current_user_can(...$args) {return $GLOBALS['allow'];}
+function get_post($id) {return $GLOBALS['posts'][$id] ?? null;}
+function get_post_meta($id,$key,$single) {return $GLOBALS['fields'][$id][$key] ?? '';}
+function metadata_exists($type,$id,$key) {return isset($GLOBALS['fields'][$id][$key]);}
+function get_post_thumbnail_id($id) {return get_post_meta($id,'_thumbnail_id',true);}
+function wp_attachment_is_image($id) {return $id === 2 || $id === 3;}
+function get_attached_file($id) {return __FILE__;}
+function wp_get_attachment_url($id) {return 'https://example.test/wp-content/uploads/2020/01/' . $id . '.webp';}
+function wp_parse_url($url,$part) {return parse_url($url,$part);}
+function wp_get_attachment_metadata($id) {return ['width'=>800,'height'=>600];}
+function get_post_mime_type($id) {return 'image/webp';}
+function get_option($key,$default) {return $GLOBALS['options'][$key] ?? $default;}
+function update_option($key,$value,$autoload) {$GLOBALS['options'][$key]=$value;}
+function wp_slash($value) {return addslashes($value);}
+function add_post_meta($id,$key,$value,$unique) {$GLOBALS['fields'][$id][$key] ??= stripslashes($value);}
+function update_post_meta($id,$key,$value,$old) {
+    if(get_post_meta($id,$key,true)!==$old) return false;
+    $GLOBALS['fields'][$id][$key]=$value;
+    return true;
+}
+function check($ok) {if(!$ok) throw new Exception('Failed at line '.debug_backtrace()[0]['line']);}
+require __DIR__.'/../theme/cover-editor.php';
+$allow=true;
+$posts[1]=(object)['post_status'=>'publish','post_type'=>'post','post_password'=>''];
+$posts[2]=$posts[3]=(object)['post_status'=>'inherit','post_type'=>'attachment','post_password'=>''];
+$raw='{"galleryIds":[2,4]}';
+$fields[1]=['_luxureat_kind'=>'product','_luxureat_source_id'=>'en-demo','_luxureat_product_data'=>$raw,'_thumbnail_id'=>2];
+$fields[2]=['_wp_attachment_image_alt'=>"Sample's image"];
+$row=['before'=>2,'after'=>3,'sha256'=>hash_file('sha256',__FILE__),'frame'=>[800,600,0,1.5,98,100,80,74,-36],
+    'products'=>[['id'=>1,'source'=>'en-demo','hash'=>hash('sha256',$raw)]]];
+$input=['version'=>1,'covers'=>[$row]];
+$plan=luxureat_cover_plan($input);
+check(count($plan['posts'])===1 && get_post_thumbnail_id(1)===2);
+foreach ([['sha256'=>'old'],['before'=>0],['frame'=>[1]],['frame'=>[800,600,0,1,120,100,80,74,-36]],['products'=>array_merge($row['products'],$row['products'])]] as $bad) {
+    check(luxureat_cover_plan(['version'=>1,'covers'=>[$bad+$row]]) instanceof WP_Error);
+}
+$allow=false;check(luxureat_cover_plan($input) instanceof WP_Error);$allow=true;
+$posts[1]->post_password='protected';check(luxureat_cover_plan($input) instanceof WP_Error);$posts[1]->post_password='';
+$fields[1]['_thumbnail_id']=4;
+check(luxureat_cover_plan($input) instanceof WP_Error && luxureat_apply_cover_plan($plan) instanceof WP_Error);
+$fields[1]['_thumbnail_id']=2;
+check(luxureat_apply_cover_plan($plan)===1 && get_post_thumbnail_id(1)===3);
+check($fields[3]['_wp_attachment_image_alt']===$fields[2]['_wp_attachment_image_alt']);
+check(luxureat_cover_plan($input)['posts']===[] && $fields[1]['_luxureat_product_data']===$raw);
+$fields[1]['_luxureat_product_data']='{}';
+check(luxureat_cover_plan($input) instanceof WP_Error);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($input,true))===1);
+check(get_post_thumbnail_id(1)===2 && $fields[1]['_luxureat_product_data']==='{}' && $options['luxureat_cover_frames']===[]);
+echo "PASS featured image validation, independent galleries, interrupted batches and rollback.\n";

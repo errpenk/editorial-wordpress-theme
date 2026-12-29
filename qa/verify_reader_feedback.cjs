@@ -1,0 +1,35 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const source = fs.readFileSync('theme/assets/js/journal.js', 'utf8');
+const code = source.slice(source.indexOf('  const showReaderLoading ='), source.indexOf('  const renderArchive ='));
+const c = {body: {innerHTML: ''}, lang: 'zh', readerRequest: 0, window: {}, labels: () => ({}), escapeHtml: value => String(value).replaceAll('<', '&lt;'), showReader: () => {c.shown = true;}};
+vm.createContext(c); vm.runInContext(code, c);
+const first = c.window.luxReaderLoading('<Current title>');
+assert(c.shown && c.body.innerHTML.includes('&lt;Current title>') && c.body.innerHTML.includes('role="status"'));
+assert(first()); const second = c.window.luxReaderLoading('Second'); assert(!first() && second());
+c.readerRequest++; assert(!second(), 'Closing or replacing a pending reader cancels its eventual replay');
+console.log('PASS immediate accessible loading feedback, escaped titles and cancellation of replaced readers.');
+
+c.window.luxReaderError('<Unavailable>', 'en-recipe-current');
+assert(c.body.innerHTML.includes('&lt;Unavailable>') && c.body.innerHTML.includes('role="alert"') && c.body.innerHTML.includes('data-reader-related="en-recipe-current"'));
+c.window.luxReaderError('Blog', 'zh-academy-test', 'blog');
+assert(c.body.innerHTML.includes('data-reader-open="zh-academy-test"'));
+c.window.luxReaderError('News', 'news-test', 'news');
+assert(c.body.innerHTML.includes('data-news-open="news-test"'));
+const core = fs.readFileSync('theme/assets/js/core.js','utf8');
+let inserted = 0;
+const trigger = {after(message){inserted++;this.nextElementSibling=message;}};
+const fallback = {window:{},document:{documentElement:{lang:'zh'},createElement(){const node={setAttribute(){}};node.classList={contains: value=>node.className===value};return node;}}};
+vm.runInNewContext(core.slice(core.indexOf('window.luxReaderLoadError ='),core.indexOf('const luxDeferredScripts =')),fallback);
+fallback.window.luxReaderLoadError(trigger); fallback.window.luxReaderLoadError(trigger);
+assert.equal(inserted,1,'Script failure feedback must not duplicate itself on repeated clicks');
+assert(trigger.nextElementSibling.textContent.includes('重试'));
+console.log('PASS dialog retry actions, safe titles, and script failure feedback without navigation.');
+
+c.currentId='zh-academy-parent';
+c.body.innerHTML='parent';
+let saved;
+c.enterView=(id,push)=>{saved=[id,push,c.body.innerHTML];};
+c.window.luxReaderLoading('Child','zh-academy-child');
+assert.deepEqual(saved,['zh-academy-child',true,'parent']);

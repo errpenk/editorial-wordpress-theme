@@ -1,0 +1,4 @@
+
+# Keep upstream vendor files byte-for-byte.
+theme/assets/vendor/** -whitespace
+theme/assets/fonts/*-OFL.txt -whitespace

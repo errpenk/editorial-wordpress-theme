@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+<!-- lux:seo:start -->
+<title><?php echo esc_html(luxureat_static_seo_value('title')); ?></title>
+<meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
+<!-- lux:seo:end -->
+<!-- lux:fonts:start -->
+<?php luxureat_early_page_assets('brand'); luxureat_english_font_head(); ?>
+<!-- lux:fonts:end -->
+<?php echo luxureat_inline_style('tailwind-site'); ?>
+
+<?php echo luxureat_inline_style('newsletter'); ?>
+  <style>.lux-news-page .lux-recent-events{margin-top:0}</style>
+<?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('en')); ?>"><?php endif; ?>
+<link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
+<?php wp_head(); ?>
+</head>
+<body class="lux-news-page bg-[#131313] text-[#e5e2e1]">
+<!-- lux:header:start -->
+<header class="lux-header">
+  <a class="lux-brand" href="<?php echo esc_url(luxureat_static_url('en', '')); ?>"><?php echo luxureat_shared_html('header-logo', 'en'); ?></a>
+  <nav class="lux-nav" aria-label="navigation"><?php echo luxureat_page_navigation('en'); ?></nav>
+  <div class="lux-actions">
+    <button class="lux-icon-action lux-global-search-trigger" type="button" data-global-search-open aria-label="Search site" aria-haspopup="dialog"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+    <span class="lux-lang"><a href="<?php echo esc_url(luxureat_language_url('zh')); ?>">ZH</a><span>/</span><a class="active" href="<?php echo esc_url(luxureat_language_url('en')); ?>">EN</a></span>
+    <button class="lux-menu" type="button" data-open="Close" data-closed="Menu" aria-expanded="false">Menu</button>
+  </div>
+</header>
+<!-- lux:header:end -->
+
+<!-- lux:footer:start -->
+<?php echo luxureat_shared_html('newsletter', 'en'); ?>
+<footer class="lux-footer">
+  <div class="lux-footer-grid">
+    <div class="lux-footer-brand"><?php echo luxureat_shared_html('footer-brand', 'en'); ?><div class="lux-footer-legal"><button type="button" class="lux-with-icon" data-footer-modal="privacy"><svg class="lux-lucide lux-inline-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.68 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Privacy Policy</button><button type="button" class="lux-with-icon" data-footer-modal="cookie"><svg class="lux-lucide lux-inline-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="9" cy="15" r=".5" fill="currentColor"></circle><circle cx="15" cy="13" r=".5" fill="currentColor"></circle></svg>Cookie Policy</button><button type="button" class="lux-with-icon" data-footer-modal="terms"><svg class="lux-lucide lux-inline-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Terms of Sale</button><button type="button" class="lux-with-icon" data-footer-modal="shipping"><svg class="lux-lucide lux-inline-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg>Shipping</button></div></div>
+    <nav><?php echo luxureat_page_navigation('en', true); ?></nav>
+    <?php echo luxureat_shared_html('footer-social', 'en'); ?>
+    <?php echo luxureat_shared_html('footer-contact', 'en'); ?>
+  </div>
+  <?php echo luxureat_shared_html('footer-bottom', 'en'); ?>
+</footer>
+<!-- lux:footer:end -->
+<!-- lux:scripts:start -->
+
+
+
+
+
+
+
+
+
+
+
+<!-- lux:scripts:end -->
+<?php wp_footer(); ?>
+</body>
+</html>

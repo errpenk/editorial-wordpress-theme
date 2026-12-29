@@ -1,0 +1,135 @@
+// The attachment owns the transparent pixels. WordPress supplies only the
+// layout bounds and angle for public covers. Never substitute image sources.
+(() => {
+  const frames = window.LUXUREAT_COVER_FRAMES;
+  if (!frames || !Object.keys(frames).length || !CSS.supports("width: 1cqw")) return;
+  const selector = [
+    "[data-caviar-item] > [data-product-open] > img:first-child",
+    ".lux-catalogue-picks [data-catalogue-pick] > img",
+    ".lux-catalogue-picks [data-catalogue-pick] > .lux-pick-photo > img",
+    ".lux-product-frames > .lux-product-image:first-child img[data-product-main-image]",
+    ".lux-product-recent-media img", ".lux-compare-product-image img",
+    ".lux-search-result.has-image figure img"
+  ].join(",");
+
+  function frameFor(image) {
+    // Use the selected rendition after decode. While a new request is pending,
+    // currentSrc may still point to the previous photo on a reused element.
+    const loaded = image.complete && image.currentSrc;
+    const url = loaded || image.getAttribute("src");
+    const source = url && !url.startsWith("data:") ? url : image.dataset.src;
+    if (!source) return;
+    let path;
+    try {
+      path = decodeURIComponent(new URL(source, document.baseURI).pathname).split(/[?#]/)[0];
+    } catch { return; }
+    // A CDN fetch URL may contain a second, escaped URL. Keep the date folders
+    // so unrelated attachments with the same basename never share a frame.
+    const start = path.lastIndexOf("/wp-content/uploads/");
+    if (start < 0) return;
+    path = path.slice(start);
+    const frame = frames[path] ?? frames[path.replace(/-\d+x\d+(?=\.[a-z]+$)/i, "")];
+    if (!Array.isArray(frame) || frame.length !== 9 || !frame.every(Number.isFinite)) return;
+    const [w,h,l,t,r,b,mw,mh,angle] = frame;
+    if (w <= 0 || h <= 0 || l < 0 || t < 0 || r > 100 || b > 100 || l >= r || t >= b ||
+        mw <= 0 || mh <= 0 || Math.abs(angle) > 360) return;
+    if (loaded === source && image.naturalHeight && Math.abs(image.naturalWidth / image.naturalHeight / (w/h) - 1) > .035) return;
+    return frame;
+  }
+
+  const applied = new WeakMap();
+  function release(box) {
+    if (box.querySelector(":scope > img.lux-subject")) return;
+    box.classList.remove("lux-still");
+    if (box.matches(".lux-pick-photo")) box.replaceWith(...box.childNodes);
+  }
+
+  function place(image) {
+    const old = applied.get(image);
+    const frame = image.isConnected && image.matches(selector) && frameFor(image);
+    let box = image.parentElement;
+    if (old && old.frame === frame && old.box === box) return;
+    if (old && box !== old.box) release(old.box);
+    const style = image.style;
+    if (!frame) {
+      if (!old && !image.classList.contains("lux-subject")) return;
+      applied.delete(image);
+      image.classList.remove("lux-subject");
+      for (const key of ["width", "aspect", "center", "turn"]) style.removeProperty("--frame-" + key);
+      if (box === old?.box || box?.matches(".lux-still")) release(box);
+      return;
+    }
+    // Category links also contain a label and sometimes several photographs.
+    if (box.matches("[data-catalogue-pick]")) {
+      box = document.createElement("span");
+      box.className = "lux-pick-photo";
+      image.before(box);
+      box.append(image);
+    }
+    const [w,h,l,t,r,b,mw,mh,angle] = frame;
+    const width = (mw * 100 / (r-l)).toFixed(3);
+    const height = angle ? 96 : (mh * (w/h) * 100 / (b-t)).toFixed(3);
+    style.setProperty("--frame-width","min("+width+"cqw,"+height+"cqh)");
+    style.setProperty("--frame-aspect", w + "/" + h);
+    style.setProperty("--frame-center", -(l+r)/2+"% "+-(t+b)/2+"%");
+    style.setProperty("--frame-turn", angle + "deg");
+    box.classList.add("lux-still");
+    image.classList.add("lux-subject");
+    applied.set(image, {box, frame});
+  }
+  const styles = document.createElement("style");
+  styles.textContent = `
+    @layer lux-reading {
+      html body .lux-still {
+        display:block !important; position:relative !important; container-type:size;
+        background:#ebebed !important; overflow:clip; isolation:isolate;
+      }
+      /* The stretched list row needs a definite query height in Chromium. */
+      html body #product-catalogue .is-list .lux-still { display:grid !important; }
+      html body .lux-pick-photo { width:min(30vw,144px); aspect-ratio:1; }
+      html body .lux-still img.lux-subject {
+        position:absolute !important; inset:50% auto auto 50% !important;
+        margin:0 !important; padding:0 !important; border:0 !important;
+        width:var(--frame-width) !important; height:auto !important;
+        aspect-ratio:var(--frame-aspect) !important;
+        max-width:none !important; max-height:none !important;
+        min-width:0 !important; min-height:0 !important;
+        object-fit:fill !important; mix-blend-mode:normal !important;
+        background:transparent !important; box-shadow:none !important;
+        transform:none !important; translate:var(--frame-center) !important;
+        rotate:var(--frame-turn,0deg) !important;
+        transform-origin:center; scale:1 !important; transition:scale .35s ease !important;
+      }
+      @media(hover:hover) and (prefers-reduced-motion:no-preference) {
+        :is([data-caviar-item],.lux-search-result,.lux-product-recent-card):hover .lux-still img.lux-subject { scale:1.04 !important; }
+      }
+    }`;
+  document.head.append(styles);
+  document.querySelectorAll(selector).forEach(place);
+  document.addEventListener("load", ({target}) => {
+    if (target instanceof HTMLImageElement) place(target);
+  }, true);
+
+  // Cached images may be inserted after load. Scan only affected nodes and
+  // source attributes, never the full page on a search or category change.
+  new MutationObserver(records => {
+    const pending = new Set();
+    for (const {target, type, addedNodes, removedNodes} of records) {
+      if (type === "attributes") {
+        if (target instanceof HTMLImageElement) pending.add(target);
+        continue;
+      }
+      for (const node of removedNodes) {
+        if (applied.has(node)) pending.add(node);
+      }
+      for (const node of addedNodes) {
+        if (node instanceof HTMLImageElement) pending.add(node);
+        else if (node.childElementCount) node.querySelectorAll("img").forEach(image => pending.add(image));
+      }
+      if (target.matches(".lux-product-frames,[data-caviar-item] > [data-product-open]")) {
+        target.querySelectorAll("img").forEach(image => pending.add(image));
+      }
+    }
+    pending.forEach(place);
+  }).observe(document.body, {subtree:true, childList:true, attributeFilter:["src","srcset","data-src"]});
+})();

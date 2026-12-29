@@ -1,0 +1,17 @@
+.DS_Store
+*.zip
+.env
+.env.*
+id_*
+*.pem
+*.key
+node_modules/
+.deploy/
+qa/*.png
+__pycache__/
+.publish/
+/theme/assets/fonts/chinese/
+/theme/assets/fonts/ChineseTypography-*
+/theme/assets/fonts/KingHwa*
+/theme/assets/fonts/LuxurEatZhiSong*
+/theme/assets/fonts/LXGWNeoZhiSong*
