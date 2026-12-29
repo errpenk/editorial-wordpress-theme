@@ -20,7 +20,8 @@ $zh = $lang === 'zh';
             <?php if ($href !== ''): ?><a href="<?php echo esc_url($href); ?>" data-event-open="<?php echo esc_attr($event['id']); ?>" aria-label="<?php echo esc_attr(($copy['detail'] ?? '') . ': ' . $copy['title']); ?>"><?php endif; ?>
               <picture>
                 <?php if (!empty($event['displayPosterMobile'])): ?>
-                  <source media="(max-width: 440px)" srcset="<?php echo esc_url($event['displayPosterMobile']); ?>">
+                  <?php // Share the strip's cache key when both slots use the same WordPress rendition. ?>
+                  <source media="(max-width: 440px)" srcset="<?php echo esc_url(luxureat_image_candidates($event['displayPosterMobile'], true)); ?>">
                 <?php endif; ?>
                 <img loading="lazy" decoding="async"
                   <?php if (!empty($event['displayWidth']) && !empty($event['displayHeight'])): ?>width="<?php echo (int) $event['displayWidth']; ?>" height="<?php echo (int) $event['displayHeight']; ?>"<?php endif; ?>

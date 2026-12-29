@@ -6,7 +6,7 @@ defined('ABSPATH') || exit;
 const LUXUREAT_IMAGE_CDN = 'https://res.cloudinary.com/nxrm8igf/image/fetch/f_auto/q_auto:good/';
 const LUXUREAT_IMAGE_ORIGIN = 'https://luxureat.cn/wp-content/uploads/';
 
-function luxureat_image_candidates($srcset) {
+function luxureat_image_candidates($srcset, $single_url = false) {
     if (!is_string($srcset) || strpos($srcset, LUXUREAT_IMAGE_ORIGIN) === false) return $srcset;
     if (is_admin() || isset($_GET['preview']) || isset($_GET['luxureat_migration_preview'])) return $srcset;
     $uploads = wp_get_upload_dir();
@@ -14,14 +14,15 @@ function luxureat_image_candidates($srcset) {
 
     // The local cache and a possible CDN retry must use the same file version.
     $pattern = '~^\s*(' . preg_quote(LUXUREAT_IMAGE_ORIGIN, '~')
-        . '(\d{4}/\d{2}/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:jpe?g|png|webp)))\s+([1-9]\d*)w\s*$~iD';
-    $items = explode(',', $srcset);
+        . '(\d{4}/\d{2}/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:jpe?g|png|webp)))'
+        . ($single_url ? '' : '\s+([1-9]\d*)w') . '\s*$~iD';
+    $items = $single_url ? array($srcset) : explode(',', $srcset);
     foreach ($items as &$item) {
         if (!preg_match($pattern, $item, $match)) return $srcset;
         $path = $uploads['basedir'] . '/' . $match[2];
         $stamp = is_file($path) && !is_link($path) ? @filemtime($path) : false;
         if (!$stamp) return $srcset;
-        $item = $match[1] . '?v=' . $stamp . ' ' . $match[3] . 'w';
+        $item = $match[1] . '?v=' . $stamp . ($single_url ? '' : ' ' . $match[3] . 'w');
     }
     unset($item);
     return implode(', ', $items);
