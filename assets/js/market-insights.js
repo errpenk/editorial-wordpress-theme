@@ -1,3 +1,19 @@
+// Resolve only decorative icons. Card order and visible labels belong to WordPress.
+{
+  const cities = new Map([
+    ["上海", "shanghai"], ["北京", "beijing"], ["广州", "guangzhou"], ["深圳", "shenzhen"],
+    ["成都-重庆", "chengdu-chongqing"],
+  ]);
+  const symbols = new Set(cities.values());
+  for (const card of document.querySelectorAll("#cities .lux-ms-card")) {
+    const name = card.dataset.cityIcon ?? card.dataset.city ?? card.querySelector("h3")?.textContent
+      ?? card.querySelector("a[href]")?.pathname?.split("/").filter(Boolean).pop() ?? "";
+    const key = name.trim().toLowerCase().replace(/\s*(?:&|与|、|\band\b)\s*/gu, "-");
+    const symbol = cities.get(key) || key;
+    if (symbols.has(symbol)) card.dataset.luxCitySymbol = symbol;
+  }
+}
+
 document.querySelectorAll("[data-market-data]").forEach((root) => {
   const tabs = [...root.querySelectorAll("[data-market-tab]")];
   const panels = [...root.querySelectorAll("[data-market-panel]")];

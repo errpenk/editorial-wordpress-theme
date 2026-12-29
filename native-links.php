@@ -9,8 +9,16 @@ function luxureat_language_url($lang) {
     $catalog = luxureat_static_seo_catalog(false); $route = luxureat_current_route(); $meta = $catalog[$route] ?? null;
     if ($meta && $meta['lang'] === $lang && luxureat_content_route_available($route)) return luxureat_static_url($route);
     $peer_route = $meta['alternate'] ?? ''; $peer = $catalog[$peer_route] ?? null;
-    return $peer && $peer['lang'] === $lang && luxureat_content_route_available($peer_route) ? luxureat_static_url($peer_route) : luxureat_static_url($lang);
+    return $peer && $peer['lang'] === $lang && luxureat_content_route_available($peer_route) ? luxureat_static_url($peer_route) : luxureat_public_page_url($lang, '');
 }
+function luxureat_header_logo($lang) {
+    $logo = luxureat_shared_html('header-logo', $lang);
+    if (trim($logo) === '') return '';
+    $url = luxureat_public_page_url($lang, '');
+    if (!$url) return '<span class="lux-brand">' . $logo . '</span>';
+    return '<a class="lux-brand" href="' . esc_url($url) . '">' . $logo . '</a>';
+}
+
 // Menu order follows the page layout. All labels, sections and links come
 // from published WordPress pages, the catalogue or an explicit editor choice.
 function luxureat_page_navigation($lang, $footer = false) {
@@ -53,12 +61,33 @@ function luxureat_product_menu_sections($lang, $post) {
     return $links;
 }
 
-function luxureat_page_navigation_link($route, $settings = array(), $footer = false, $current = null) {
+function luxureat_public_page_route($lang, $slug) {
+    if (!in_array($lang, array('zh', 'en'), true)) return '';
+    $route = $lang . ($slug === '' ? '' : '/' . $slug);
     $meta = luxureat_static_seo_catalog(false)[$route] ?? null;
-    if (!$meta || $meta['cms_kind'] !== 'page' || !luxureat_content_route_available($route)) return '';
+    if (($meta['cms_kind'] ?? '') !== 'page' || ($meta['lang'] ?? '') !== $lang || !luxureat_content_route_available($route)) return '';
+    return $route;
+}
+
+function luxureat_public_page_url($lang, $slug) {
+    $route = luxureat_public_page_route($lang, $slug);
+    return $route !== '' ? luxureat_static_url($route) : '';
+}
+
+function luxureat_public_page_label($lang, $slug) {
+    $route = luxureat_public_page_route($lang, $slug);
+    if ($route === '') return '';
+    $settings = get_option('luxureat_navigation', array())['current']['pages'][$route] ?? array();
+    $entry = luxureat_navigation_entry(luxureat_static_seo_catalog(false)[$route], $settings);
+    return $entry['label'] ?? '';
+}
+
+// The same editor choices apply to menus, breadcrumb trails and client-side links.
+function luxureat_navigation_entry($meta, $settings) {
     $title = luxureat_menu_title($meta['native_id']);
-    if ($title === '') return '';
+    if ($title === '') return array();
     $post = get_post($meta['native_id']);
+    if (!$post) return array();
     $label = $settings['label'] ?? $title;
     $sections = null;
     if (strpos($post->post_content, 'data-lux-nav-') !== false) {
@@ -69,7 +98,17 @@ function luxureat_page_navigation_link($route, $settings = array(), $footer = fa
             $sections = $tags->get_attribute('data-lux-nav-sections');
         }
     }
-    if ($label === '') return '';
+    return $label === '' ? array() : compact('label', 'sections', 'post');
+}
+
+function luxureat_page_navigation_link($route, $settings = array(), $footer = false, $current = null) {
+    $meta = luxureat_static_seo_catalog(false)[$route] ?? null;
+    if (!$meta || $meta['cms_kind'] !== 'page' || !luxureat_content_route_available($route)) return '';
+    $entry = luxureat_navigation_entry($meta, $settings);
+    if (!$entry) return '';
+    $label = $entry['label'];
+    $sections = $entry['sections'];
+    $post = $entry['post'];
     $attrs = ($current ?? luxureat_current_route()) === $route ? ' class="active" aria-current="page"' : '';
     if (!$footer) {
         if ($sections === null && isset($settings['sections'])) {

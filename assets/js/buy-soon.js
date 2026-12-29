@@ -1,19 +1,30 @@
 document.addEventListener("click", (event) => {
   if (!event.target.closest("[data-buy-soon]")) return;
   const zh = document.documentElement.lang?.startsWith("zh");
+  const shared = window.LUXUREAT_SHARED;
+  const copy = shared?.copy || {};
+  const message = document.createElement("p");
+  if (copy["buy-message"]) message.append(copy["buy-message"]);
+
+  // Only render the contact sentence when the published page and its label exist.
+  const href = shared?.pages?.contact?.url;
+  const parts = copy["buy-contact"]?.split("{link}");
+  if (href && copy["buy-contact-link"] && parts?.length === 2) {
+    let url;
+    try { url = new URL(href, location.href); } catch { /* Invalid page link. */ }
+    if (url?.origin === location.origin && /^https?:$/.test(url.protocol)) {
+      url.hash = "brand-consultation";
+      const contact = document.createElement("a");
+      contact.href = url.href;
+      contact.textContent = copy["buy-contact-link"];
+      if (!zh && message.textContent) message.append(" ");
+      message.append(parts[0], contact, parts[1]);
+    }
+  }
+  if (!message.textContent) return;
   const dialog = document.createElement("dialog");
   dialog.className = "lux-buy-soon-dialog";
   dialog.tabIndex = -1;
-  const message = document.createElement("p");
-  message.append(zh
-    ? "在线购买功能即将上线，感谢您的支持！您可以先联系我们获取"
-    : "Online purchasing is coming soon. Thank you for your support! Contact us for ");
-  const contact = document.createElement("a");
-  const url = new URL(document.querySelector('.lux-nav a[href$="/contact/"], .lux-nav a[href$="contact.html"]')?.href || (zh ? "/contact/" : "/en/contact/"), location.href);
-  url.hash = "brand-consultation";
-  contact.href = url.href;
-  contact.textContent = zh ? "专属服务" : "personal service";
-  message.append(contact, zh ? "。" : ".");
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = zh ? "关闭" : "Close";

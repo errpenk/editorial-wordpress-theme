@@ -17,13 +17,18 @@ function luxureat_page_background_manifest() {
             $roles[] = 'quote-desktop';
             $roles[] = 'quote-mobile';
             $roles[] = 'bulk-supply';
+            $roles[] = 'private-label';
             $roles[] = 'hospitality';
+            $roles[] = 'importer-invite';
             $roles[] = 'catalogue-texture';
         } elseif (in_array($route, array('zh/certification', 'en/certification'), true)) {
             $roles[] = 'food-safety';
+            $roles[] = 'retail-standards';
             $roles[] = 'market-access';
+        } elseif (in_array($route, array('zh/contact', 'en/contact'), true)) {
+            $roles[] = 'contact-global-network';
         }
-        if ($roles) $records[] = array('route'=>$route, 'roles'=>$roles);
+        if ($roles) $records[] = array('route'=>$route, 'roles'=>array_values(array_unique($roles)));
     }
     return array('records'=>$records);
 }
@@ -93,7 +98,12 @@ add_action('add_meta_boxes_page', function ($post) {
         $mapping = get_post_meta($post->ID, '_luxureat_page_backgrounds', true);
         wp_nonce_field('luxureat-page-background-editor', 'luxureat_page_background_nonce');
         echo '<div id="luxureat-page-background-editor" data-editor-prefix="luxureat_page_background"><input type="hidden" name="luxureat_page_background[version]" value="' . esc_attr(hash('sha256', serialize($mapping))) . '"><p>标有 desktop 和 mobile 的位置分别选图，其他位置会自动适配手机尺寸。清空后该位置不显示图片。</p>';
-        $labels = array('bulk-supply'=>'大宗采购服务', 'hospitality'=>'餐饮供应', 'catalogue-texture'=>'采购与定制方案背景', 'food-safety'=>'食品安全控制', 'market-access'=>'多元市场准入');
+        $labels = array(
+            'bulk-supply'=>'大宗采购服务', 'private-label'=>'自有品牌与 OEM 生产', 'hospitality'=>'餐饮供应',
+            'importer-invite'=>'经销与渠道合作邀请', 'catalogue-texture'=>'采购与定制方案背景',
+            'food-safety'=>'食品安全控制', 'retail-standards'=>'国际零售标准', 'market-access'=>'多元市场准入',
+            'contact-global-network'=>'国际商务合作网络',
+        );
         foreach (luxureat_page_background_roles(get_post_meta($post->ID, '_luxureat_migration_route', true)) as $role) luxureat_product_editor_row($role, 0, array('_mime'=>'image', 'src'=>$mapping[$role] ?? ''), array('src'=>$labels[$role] ?? $role), 'luxureat_page_background');
         echo '</div>';
     }, 'page', 'normal');

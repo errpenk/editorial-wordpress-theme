@@ -86,14 +86,14 @@ function luxureat_catalogue_trail($route) {
     $post = get_post($meta['native_id']);
     if (!$post || $post->post_status !== 'publish' || $post->post_password !== '') return array();
     $lang = $meta['lang'];
-    $base = $lang . '/product';
     $items = array();
     $add = function ($name, $url) use (&$items) {
         $items[] = array('@type'=>'ListItem', 'position'=>count($items)+1, 'name'=>$name, 'item'=>$url);
     };
-    $add($lang === 'zh' ? '首页' : 'Home', luxureat_static_url($lang));
-    if (luxureat_content_route_available($base)) {
-        $add($lang === 'zh' ? '我们的产品' : 'Products', luxureat_static_url($base));
+    foreach (array('', 'product') as $slug) {
+        $url = luxureat_public_page_url($lang, $slug);
+        $label = $url !== '' ? luxureat_public_page_label($lang, $slug) : '';
+        if ($label !== '') $add($label, $url);
     }
     if ($product) {
         $data = luxureat_validated_product_data($post);

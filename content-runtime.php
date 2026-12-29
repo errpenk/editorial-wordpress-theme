@@ -9,11 +9,15 @@ function luxureat_reset_render_indexes() {
 add_action('switch_blog', 'luxureat_reset_render_indexes');
 add_action('deleted_post', 'luxureat_reset_render_indexes');
 
-function luxureat_content_changed($id) {
+function luxureat_content_changed($id, $changed_key = null) {
     luxureat_reset_render_indexes();
     $post = get_post($id);
     if (!$post || $post->post_type === 'revision') return;
-    if ($post->post_type !== 'attachment' && !get_post_meta($id, '_luxureat_kind', true) && !get_post_meta($id, '_luxureat_migration_route', true)) return;
+    // Shared blocks render on multiple cached pages. Include removal of their
+    // role itself, when the old mapping is no longer available for lookup.
+    $shared = $post->post_type === 'wp_block' &&
+        ($changed_key === '_luxureat_shared_role' || get_post_meta($id, '_luxureat_shared_role', true));
+    if (!$shared && $post->post_type !== 'attachment' && !get_post_meta($id, '_luxureat_kind', true) && !get_post_meta($id, '_luxureat_migration_route', true)) return;
     $GLOBALS['luxureat_seo_catalog'] = null;
     $GLOBALS['luxureat_cms_posts'] = array();
     unset($GLOBALS['luxureat_catalog_terms']);
@@ -30,7 +34,7 @@ add_action('clean_post_cache', 'luxureat_content_changed');
 add_action('before_delete_post', 'luxureat_content_changed');
 foreach (array('added_post_meta', 'updated_post_meta', 'deleted_post_meta') as $hook) {
     add_action($hook, function ($meta_id, $id, $key) {
-        if (!in_array($key, array('_edit_lock', '_edit_last'), true)) luxureat_content_changed($id);
+        if (!in_array($key, array('_edit_lock', '_edit_last'), true)) luxureat_content_changed($id, $key);
     }, 10, 3);
 }
 
@@ -147,18 +151,21 @@ function luxureat_academy_data($language) {
     // Paired posts were sometimes imported hours apart. Sort the rail by the same
     // publication timestamp in both languages without changing either post date.
     $dates = array();
+    $urls = array();
     foreach ($published as $post) {
-        if ($post->post_status !== 'publish' || $post->post_password !== '') continue;
+        $url = luxureat_native_post_url($post);
+        if ($url === '') continue;
         $slug = luxureat_blog_metadata($post)['slug'] ?? '';
         if (!$slug) continue;
+        $urls[$post->ID] = $url;
         $date = get_the_date('Y-m-d H:i:s', $post);
         if (!isset($dates[$slug]) || $date < $dates[$slug]) $dates[$slug] = $date;
     }
     foreach ($published as $post) {
-        if ($post->post_status !== 'publish' || $post->post_password !== '') continue;
+        if (!isset($urls[$post->ID])) continue;
         if (get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = luxureat_blog_metadata($post);
-        if (empty($data['slug'])) continue;
+        $data['url'] = $urls[$post->ID];
         $data['title'] = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $data['intro'] = html_entity_decode(get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $data['image'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: '');
@@ -333,6 +340,7 @@ function luxureat_news_data($language) {
         );
         $rows[] = array('post' => $post, 'data' => array(
             'id' => get_post_meta($post->ID, '_luxureat_source_id', true),
+            'url' => luxureat_native_post_url($post),
             'date' => get_the_date('Y-m-d', $post),
             'cardImage' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ''),
             'imageSrcset' => luxureat_card_srcset($post->ID),
@@ -604,7 +612,7 @@ function luxureat_product_body_slots($content, $summaries, $references = array()
 
 // Resolve old reader links against the destination's current WordPress route.
 // Keep editorial links in place and omit their duplicates from both reader menus.
-function luxureat_product_filter_recommendations(&$product, $slots) {
+function luxureat_product_filter_recommendations(&$product, $slots, $lang) {
     $tags = new WP_HTML_Tag_Processor($slots['proseHtml'] . ($slots['summaryHtml'] ?? '') . ($slots['faqHtml'] ?? ''));
     $body_links = array();
     $origin = rtrim(home_url('/'), '/');
@@ -615,11 +623,12 @@ function luxureat_product_filter_recommendations(&$product, $slots) {
         $href = $tags->get_attribute('href');
         if (is_string($href) && $href !== '') $body_links[$key($href)] = true;
     }
-    if (!$body_links) return;
+    if (isset($product['brochureGuide']['href']) && isset($body_links[$key($product['brochureGuide']['href'])])) unset($product['brochureGuide']);
     if (!empty($product['relatedContent']['links'])) {
         $keep = array();
         foreach ($product['relatedContent']['links'] as $link) {
-            if (!isset($body_links[$key($link[1])])) $keep[] = $link;
+            $link[1] = luxureat_product_guide_href($link[1] ?? '', $lang);
+            if ($link[1] !== '' && !isset($body_links[$key($link[1])])) $keep[] = $link;
         }
         if ($keep) $product['relatedContent']['links'] = $keep;
         else unset($product['relatedContent']);
@@ -627,7 +636,8 @@ function luxureat_product_filter_recommendations(&$product, $slots) {
     if (!empty($product['relatedLinks'])) {
         $keep = array();
         foreach ($product['relatedLinks'] as $link) {
-            if (!isset($body_links[$key($link['href'])])) $keep[] = $link;
+            $link['href'] = luxureat_product_guide_href($link['href'] ?? '', $lang);
+            if ($link['href'] !== '' && !isset($body_links[$key($link['href'])])) $keep[] = $link;
         }
         if ($keep) $product['relatedLinks'] = $keep;
         else unset($product['relatedLinks']);
@@ -635,15 +645,38 @@ function luxureat_product_filter_recommendations(&$product, $slots) {
 }
 
 function luxureat_product_guide_href($href, $lang) {
-    if (!is_string($href) || !preg_match('~^/(en/)?(blog|recipe)/#reader-((zh|en)-(academy|recipe)-[a-z0-9-]+)$~D', $href, $match)) return $href;
+    if (!is_string($href) || trim($href) === '') return '';
+    $origin = rtrim(home_url('/'), '/');
+    $local = str_starts_with($href, $origin . '/') ? substr($href, strlen($origin)) : $href;
+    // Keep custom destinations intact. Only validate managed detail links.
+    if (preg_match('~^/((?:en/)?(?:blog|recipe|news|product)/[a-z0-9-]+)/?(?:[?#].*)?$~D', $local, $match)) {
+        return luxureat_content_route_available($match[1]) ? $href : '';
+    }
+    if (preg_match('~^/(en/)?brand/#news-([a-z0-9-]+)$~D', $local, $match)) {
+        return luxureat_native_post_url(luxureat_cms_post($match[2], $match[1] ? 'en' : 'zh', 'news'));
+    }
+    if (!preg_match('~^/(en/)?(blog|recipe)/#reader-((zh|en)-(academy|recipe)-[a-z0-9-]+)$~D', $local, $match)) return $href;
     list(, $prefix, $kind, $source, $source_lang, $collection) = $match;
     if ($lang !== $source_lang || ($prefix === 'en/' ? 'en' : 'zh') !== $lang || ($kind === 'blog' ? 'academy' : 'recipe') !== $collection) return $href;
     $post = luxureat_cms_post($source, $lang, $kind);
-    if (!$post) return $href;
+    if (!$post) return '';
     $route = get_post_meta($post->ID, '_luxureat_route', true);
     $meta = luxureat_static_seo_catalog(false)[$route] ?? array();
-    if (($meta['cms_source'] ?? '') !== $source || $meta['lang'] !== $lang || $meta['cms_kind'] !== $kind || !luxureat_content_route_available($route)) return $href;
+    if (($meta['cms_source'] ?? '') !== $source || $meta['lang'] !== $lang || $meta['cms_kind'] !== $kind || !luxureat_content_route_available($route)) return '';
     return luxureat_static_url($route);
+}
+
+function luxureat_product_brochure_guide($lang) {
+    $id = luxureat_copy($lang, 'product-brochure-guide-id');
+    if (!preg_match('/^[1-9][0-9]*$/D', $id)) return null;
+    $post = get_post((int) $id);
+    if (!$post || $post->post_status !== 'publish' || $post->post_password !== '') return null;
+    $route = get_post_meta($post->ID, '_luxureat_route', true);
+    $meta = luxureat_static_seo_catalog(false)[$route] ?? array();
+    if (($meta['native_id'] ?? 0) !== $post->ID || $meta['cms_kind'] !== 'blog' ||
+        $meta['lang'] !== $lang || !luxureat_content_route_available($route)) return null;
+    $label = trim(html_entity_decode(wp_strip_all_tags(get_the_title($post)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    return $label === '' ? null : array('label' => $label, 'href' => luxureat_static_url($route));
 }
 
 function luxureat_validated_product_data($post) {
@@ -711,6 +744,7 @@ function luxureat_product_image_sizes($src, $layout = 'detail') {
 
 function luxureat_product_data($language) {
     $rows = array();
+    $quote_url = luxureat_public_page_url($language, 'cooperation');
     foreach (luxureat_card_posts('product', $language) as $post) {
         if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = luxureat_product_record($post);
@@ -720,7 +754,7 @@ function luxureat_product_data($language) {
     }
     usort($rows, function ($a, $b) { return ($a['order'] <=> $b['order']) ?: strcmp($a['id'], $b['id']); });
     $products = array();
-    foreach ($rows as $row) $products[$row['id']] = $row['data'];
+    foreach ($rows as $row) $products[$row['id']] = $row['data'] + array('quoteUrl' => $quote_url);
     return array('products' => (object) $products);
 }
 
@@ -730,12 +764,14 @@ function luxureat_catalog_links($html, $lang) {
     $cache =& $GLOBALS['luxureat_catalog_terms'];
     if (!isset($cache[$lang])) {
         $cache[$lang] = array();
+        $base = luxureat_public_page_url($lang, 'product');
+        if ($base === '') return $html;
         $available = array();
         foreach (luxureat_cms_posts('product') as $post) {
             if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $lang) continue;
             $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
             if (empty($data['catalogAutoLinks']) || empty($data['category']) || !isset($data['order'])) continue;
-            $url = luxureat_static_url($lang . '/product') . '?category=' . rawurlencode($data['category']);
+            $url = $base . '?category=' . rawurlencode($data['category']);
             $collection = function_exists('luxureat_category_route') ? luxureat_category_route($lang, $data['category']) : '';
             if ($collection && !isset($available[$collection])) $available[$collection] = luxureat_content_route_available($collection);
             $listing = $collection && $available[$collection] ? luxureat_static_url($collection) : $url;
@@ -844,10 +880,17 @@ function luxureat_content_body($request) {
         if (is_wp_error($resolved)) return $resolved;
         $gallery = array_filter($resolved['gallery'] ?? array());
         $resolved['mainImageSizes'] = luxureat_product_image_sizes(reset($gallery) ?: $resolved['image']);
-        foreach ($resolved['relatedContent']['links'] ?? array() as $index => $link) {
-            if (isset($link[1])) $resolved['relatedContent']['links'][$index][1] = luxureat_product_guide_href($link[1], $lang);
+        $resolved['quoteUrl'] = luxureat_public_page_url($lang, 'cooperation');
+        unset($resolved['brochureGuide'], $resolved['brochureLabel'], $resolved['catalogueLabel']);
+        if (!empty($resolved['brochure'])) {
+            $resolved['brochureLabel'] = luxureat_copy($lang, 'product-brochure-label');
+            $guide = luxureat_product_brochure_guide($lang);
+            if ($guide) $resolved['brochureGuide'] = $guide;
         }
-        luxureat_product_filter_recommendations($resolved, $slots);
+        if (!empty($resolved['specificationPdf']) && !empty($resolved['cataloguePdf'])) {
+            $resolved['catalogueLabel'] = luxureat_copy($lang, 'product-catalogue-label');
+        }
+        luxureat_product_filter_recommendations($resolved, $slots, $lang);
         $resolved['responsiveImages'] = array();
         if ($resolved['image']) $image_ids[$resolved['image']] = (int) get_post_thumbnail_id($post->ID);
         $images = array_merge(array($resolved['image']), array_values($resolved['videoPosters']));
@@ -882,6 +925,7 @@ function luxureat_content_body($request) {
         'source' => $id,
         'lang' => $lang,
         'kind' => $kind,
+        'url' => $fields['recipeArticle']['url'] ?? luxureat_native_post_url($post),
         'date' => get_the_date('Y-m-d H:i:s', $post),
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode($news['displayIntro'] ?? get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
@@ -956,14 +1000,13 @@ function luxureat_content_search($request) {
     $lang = $request['lang'];
     $quick = empty($request['knowledge']) && ($request['view'] ?? '') === 'quick';
     $names = empty($request['knowledge']) ? luxureat_product_search_names($lang) : array();
+    $catalogue = empty($request['knowledge']) ? luxureat_public_page_url($lang, 'product') : '';
     $items = array();
     foreach (array('blog', 'recipe', 'news', 'product', 'gallery', 'event', 'story') as $kind) {
         foreach (luxureat_cms_posts($kind) as $post) {
             if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $lang) continue;
-            $route = get_post_meta($post->ID, '_luxureat_route', true);
-            if (!$route && $kind === 'news') $route = ($lang === 'en' ? 'en/' : '') . 'news/' . get_post_meta($post->ID, '_luxureat_source_id', true);
-            if (!$route) continue;
-            $parts = explode('#', $route, 2);
+            $href = luxureat_native_post_url($post);
+            if ($href === '') continue;
             $search_content = $post->post_content;
             // Knowledge imports use the authored recap once; site search retains the full body.
             if ($kind === 'product' && !empty($request['knowledge'])) {
@@ -973,7 +1016,7 @@ function luxureat_content_search($request) {
             $item = array(
                 'type' => $kind === 'story' ? 'article' : $kind,
                 'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                'href' => luxureat_static_url(trim($parts[0], '/'), isset($parts[1]) ? '#' . $parts[1] : ''),
+                'href' => $href,
                 'date' => in_array($kind, array('blog', 'news'), true) ? get_the_date('Y-m-d', $post) : '',
                 'sortDate' => in_array($kind, array('blog', 'news'), true) ? get_the_date('Y-m-d H:i:s', $post) : '',
                 'text' => $quick ? '' : html_entity_decode(wp_strip_all_tags($post->post_excerpt . ' ' . preg_replace('~>~', '> ', $search_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
@@ -990,8 +1033,8 @@ function luxureat_content_search($request) {
                     }
                     $item['alias'] = $names[$product['id'] ?? ''] ?? '';
                     $source = get_post_meta($post->ID, '_luxureat_source_id', true);
-                    if (preg_match('/^' . preg_quote($lang, '/') . '-[a-z0-9-]+$/D', $source)) {
-                        $item['readerHref'] = luxureat_static_url($lang . '/product', '#product-' . $source);
+                    if ($catalogue !== '' && preg_match('/^' . preg_quote($lang, '/') . '-[a-z0-9-]+$/D', $source)) {
+                        $item['readerHref'] = $catalogue . '#product-' . $source;
                     }
                 }
             }

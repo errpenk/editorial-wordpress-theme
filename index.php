@@ -37,6 +37,9 @@ if ($request_path === $path && isset($routes[$path])) {
 if (!isset($routes[$path])) {
     status_header(404);
     nocache_headers();
+    $lang = preg_match('~^en(?:/|$)~', $request_path) ? 'en' : 'zh';
+    $brand = luxureat_copy($lang, 'brand');
+    $home = luxureat_public_page_url($lang, '');
     ?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -47,9 +50,9 @@ if (!isset($routes[$path])) {
 </head>
 <body style="margin:0;background:#101010;color:#e5e2e1;font-family:Spectral;display:grid;min-height:100vh;place-items:center;text-align:center;padding:24px;">
     <main>
-        <p style="color:#9df5ec;letter-spacing:.2em;text-transform:uppercase;font-size:12px;">LuxurEat</p>
+        <?php if ($brand !== '') : ?><p style="color:#9df5ec;letter-spacing:.2em;text-transform:uppercase;font-size:12px;"><?php echo esc_html($brand); ?></p><?php endif; ?>
         <h1 style="font-family:'Nyght Serif';font-weight:400;"><?php esc_html_e('Page not found', 'luxureat-static'); ?></h1>
-        <p><a style="color:#e9c349;" href="<?php echo esc_url(luxureat_static_url('zh')); ?>"><?php esc_html_e('Return to home', 'luxureat-static'); ?></a></p>
+        <?php if ($home) : ?><p><a style="color:#e9c349;" href="<?php echo esc_url($home); ?>"><?php esc_html_e('Return to home', 'luxureat-static'); ?></a></p><?php endif; ?>
     </main>
     <?php wp_footer(); ?>
 </body>

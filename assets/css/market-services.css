@@ -354,7 +354,7 @@ html[lang="en"] .lux-market-insights-page #market-overview .lux-ms-stat[data-mar
   border: none;
   box-shadow: none;
 }
-.lux-market-insights-page #cities .lux-ms-card::before {
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol]::before {
   content: "";
   display: block;
   width: 92px;
@@ -364,11 +364,11 @@ html[lang="en"] .lux-market-insights-page #market-overview .lux-ms-stat[data-mar
   filter: grayscale(1) invert(1) contrast(1.22);
   mix-blend-mode: multiply;
 }
-.lux-market-insights-page #cities .lux-ms-card:nth-child(1)::before { background-image: url("../media/market-cities/shanghai.svg"); }
-.lux-market-insights-page #cities .lux-ms-card:nth-child(2)::before { background-image: url("../media/market-cities/beijing.svg"); }
-.lux-market-insights-page #cities .lux-ms-card:nth-child(3)::before { background-image: url("../media/market-cities/guangzhou.svg"); }
-.lux-market-insights-page #cities .lux-ms-card:nth-child(4)::before { background-image: url("../media/market-cities/shenzhen.svg"); }
-.lux-market-insights-page #cities .lux-ms-card:nth-child(5)::before { background-image: url("../media/market-cities/chengdu-chongqing.svg?v=20260902-2"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shanghai"]::before { background-image: url("../media/market-cities/shanghai.svg"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="beijing"]::before { background-image: url("../media/market-cities/beijing.svg"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="guangzhou"]::before { background-image: url("../media/market-cities/guangzhou.svg"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shenzhen"]::before { background-image: url("../media/market-cities/shenzhen.svg"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="chengdu-chongqing"]::before { background-image: url("../media/market-cities/chengdu-chongqing.svg?v=20260902-2"); }
 .lux-market-insights-page #cities .lux-ms-card h3 { margin: 0 0 12px; }
 .lux-market-insights-page #cities .lux-ms-card p { color: #444; }
 .lux-market-growth { margin-top: clamp(72px, 9vw, 118px); }
