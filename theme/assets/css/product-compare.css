@@ -117,6 +117,7 @@ body.lux-menu-open .lux-compare-tray { z-index: 40; }
 /* Keep the grid edge-to-edge. Search and filters share a 48px rail. */
 .lux-products-main {
   --lux-product-rail: 32px;
+  --lux-catalogue-height: clamp(228px,min(68vw,52svh),660px);
   --lux-catalogue-ease: cubic-bezier(.22,.61,.36,1);
   gap: 0 !important;
 }
@@ -213,8 +214,35 @@ body.lux-menu-open .lux-compare-tray { z-index: 40; }
 }
 .lux-products-main > .lux-catalogue-cover {
   position: relative; inset: auto; width: 100%; flex: none;
-  height: clamp(228px,min(68vw,52svh),660px);
+  height: var(--lux-catalogue-height);
   opacity: 1; transform: none; filter: none;
+}
+/* The WordPress lead is initially a single block. Match the enhanced cover
+   and text geometry until products.js moves them above the category strip. */
+@layer lux-reading {
+  @media (scripting: enabled) {
+    .lux-products-main:has([data-caviar-grid]) > .lux-dark-photo-block:first-child:has(> .lux-dark-photo-bg):not(.lux-catalogue-intro) {
+      align-items: center !important; justify-content: flex-start !important; gap: 0 !important;
+      width: 100% !important; margin-inline: 0 !important; padding: 0 !important;
+      min-height: min(calc(100svh - var(--lux-bar)), calc(var(--lux-catalogue-height) + 500px)) !important;
+      & > .lux-dark-photo-bg {
+        position: relative !important; inset: auto !important; height: var(--lux-catalogue-height) !important;
+        flex: none; width: 100%;
+      }
+      & > h1 {
+        width: calc(100% - 40px); max-width: 800px !important; margin: 64px auto 24px !important;
+        text-align: center; font: 700 24px/1.2 var(--lux-sans) !important; letter-spacing: 0 !important;
+      }
+      & > .lux-hero-support {
+        width: calc(100% - 40px); max-width: 46em !important; text-align: center !important; margin: 0 auto !important;
+        font: 400 14px/1.7 var(--lux-sans) !important; text-wrap: balance; color: #000 !important;
+      }
+      @media (max-width: 767px) {
+        & > h1 { width: calc(100vw - 40px) !important; margin: 36px 0 20px !important; font-size: 20px !important; line-height: 1.35 !important; }
+        & > .lux-hero-support { width: calc(100vw - 40px) !important; margin: 0 !important; }
+      }
+    }
+  }
 }
 .lux-products-main > .lux-dark-photo-block.lux-catalogue-intro:not(:has(.lux-dark-photo-bg)) {
   min-height: 0; margin: 0; padding: 16px var(--lux-product-rail);
@@ -838,8 +866,23 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   .lux-product-info .lux-product-purchase > :is(button,a) { min-height: 44px; }
   .lux-product-tools { column-gap: 8px; }
   .lux-product-tools .lux-text-share { gap: 12px; }
+  .lux-product-panel .lux-product-hero { --frame-height: clamp(260px, min(115vw, 55svh), 620px); }
+  /* The first image has the same height before and after the carousel mounts. */
+  @layer lux-reading {
+    @media (scripting: enabled) {
+      [data-product-page-reader] .lux-product-hero:has(> .lux-product-gallery:not(.lux-product-stack) > .lux-product-image) {
+        padding: 0 !important; gap: 0 !important; align-content: start !important;
+        & > .lux-product-gallery {
+          display: grid; grid-template-columns: minmax(0,1fr) !important; gap: 0 !important;
+          padding: 0 !important; align-self: start; top: var(--lux-bar) !important;
+          & > .lux-product-image { grid-area: 1/1; margin: 0 !important; height: var(--frame-height) !important; max-height: none !important; align-self: start; }
+          & > .lux-product-thumbs { grid-area: 1/1; align-self: end; width: 72px; }
+        }
+        & > .lux-product-summary:not(.lux-product-after-purchase) { margin-top: 26px !important; }
+      }
+    }
+  }
   .lux-product-panel .lux-product-stack .lux-product-frames {
-    --frame-height: clamp(260px, min(115vw, 55svh), 620px);
     height: var(--frame-height); overflow-y: auto;
     scroll-snap-type: y mandatory; scrollbar-width: none; touch-action: pan-y pinch-zoom;
   }

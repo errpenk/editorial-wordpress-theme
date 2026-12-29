@@ -42,6 +42,90 @@ for (const mobile of [false, true]) for (const reduced of [false, true]) {
 }
 console.log('PASS category replacement, All, repeated clicks, empty results and desktop/mobile filters preserve scroll position.');
 
+// Exercise the real control and pager setup together. Count DOM writes rather
+// than timing the VM so the workload is reproducible on different machines.
+const core = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const pager = core.slice(core.indexOf('function luxPageWindow('), core.indexOf('function initLuxRecipePagination('));
+const controlsCode = source.slice(source.indexOf('function initLuxCaviarControls('), source.indexOf('\nrenderLuxProductCatalog();'));
+function catalogue(query = '') {
+  const writes = {draws:0, moves:0, hidden:0};
+  const element = (dataset = {}) => ({
+    dataset, classList:{contains:()=>false, add(){}, toggle(){}}, setAttribute(){},
+    addEventListener(type, cb) { this[type] = cb; }, insertAdjacentElement(){},
+    querySelector:()=>null, insertAdjacentHTML(){}
+  });
+  const filters = ['all','odd','empty'].map(caviarFilter => element({caviarFilter, caviarFilterGroup:'category'}));
+  const sorts = ['recommended','price-asc','price-desc'].map(caviarSortOption => element({caviarSortOption}));
+  const search = Object.assign(element(), {dispatchEvent(event) { this[event.type](); }});
+  const controls = {...element(), querySelectorAll: s => s === '[data-caviar-sort-option]' ? sorts : [],
+    querySelector: s => s === '[data-caviar-search]' ? search : null};
+  const buildCards = length => Array.from({length}, (_, i) => ({
+    ...element({recommendation:i+1, price:Math.floor(i/2), species:i%2 ? 'even' : 'odd', brand:i<6 ? 'Example' : 'Test'}),
+    get nextElementSibling() { return cards[cards.indexOf(this)+1] || null; },
+    get hidden() { return !!this.off; }, set hidden(value) { writes.hidden++; this.off = value; }
+  }));
+  const cards = buildCards(72);
+  const grid = {...element(), children:cards, querySelectorAll:()=>cards, closest:element, scrollIntoView(){},
+    get firstElementChild() { return cards[0]; },
+    insertBefore(item, ref) {
+      writes.moves++;
+      cards.splice(cards.indexOf(item),1);
+      cards.splice(ref ? cards.indexOf(ref) : cards.length,0,item);
+    },
+    appendChild(item) { this.insertBefore(item, null); }
+  };
+  const nav = {...element(), set innerHTML(html) { writes.draws++; },
+    lastElementChild:{lastElementChild:element()}};
+  const document = {documentElement:{lang:'en'}, addEventListener(){},
+    createElement: tag => tag === 'nav' ? nav : element(),
+    querySelector: s => ({'[data-caviar-grid]':grid, '[data-lux-caviar-controls]':controls})[s],
+    querySelectorAll: s => s === '[data-caviar-filter]' ? filters : []};
+  let switchCategory;
+  const context = {document, location:{search:query}, URLSearchParams, Event, window:{},
+    luxQuoteHref:()=>'', matchMedia:()=>({matches:false}),
+    luxCatalogueNavigation(controls, pageNav, links, lang, render) { switchCategory = render; },
+    renderLuxProductCatalog() { cards.splice(0,cards.length,...buildCards(15)); }};
+  vm.runInNewContext(pager + controlsCode + '\ninitLuxCaviarControls();', context);
+  return {writes, filters, sorts, switchCategory, visible:()=>cards.filter(item=>!item.hidden).map(item=>item.dataset.recommendation),
+    next:()=>nav.click({target:{closest:()=>({dataset:{page:'next'}})}}),
+    resize:value=>nav.change({target:{matches:s=>s==='[data-size]',value}})};
+}
+const listing = catalogue();
+const range = (n, start=1) => Array.from({length:n}, (_,i)=>i+start);
+assert.deepEqual(listing.visible(),range(20));
+assert.deepEqual(listing.writes,{draws:1,moves:0,hidden:52});
+console.log('PASS 72-card initial catalogue writes', listing.writes);
+listing.next();
+assert.deepEqual(listing.visible(),range(20,21));
+assert.equal(listing.writes.hidden,92,'Page two changes visibility only on the two affected pages');
+listing.resize(10);
+assert.deepEqual(listing.visible(),range(10));
+listing.filters[1].click();
+assert.deepEqual(listing.visible(),range(10).map(i=>2*i-1));
+listing.sorts[2].click();
+assert.deepEqual(listing.visible(),range(10).map(i=>73-2*i),'Price sort keeps the filter and page size');
+const {moves,hidden} = listing.writes;
+listing.sorts[2].click();
+assert.equal(listing.writes.moves,moves);
+assert.equal(listing.writes.hidden,hidden);
+listing.filters[2].click();
+assert.deepEqual(listing.visible(),[]);
+listing.filters[0].click();
+assert.deepEqual(listing.visible().slice(0,4),[71,72,69,70],'Price ties retain recommendation order');
+listing.sorts[0].click();
+assert.deepEqual(listing.visible(),range(10));
+listing.sorts[2].click();
+listing.filters[1].click();
+listing.next();
+const beforeSwitch = listing.writes.draws;
+listing.switchCategory();
+assert.equal(listing.writes.draws,beforeSwitch+1);
+assert.deepEqual(listing.visible(),[15,13,14,11,12,9,10,7,8,5],'New cards inherit sort and size, reset page and clear old category');
+const deepLink = catalogue('?brand=example&category=odd');
+assert.deepEqual(deepLink.visible(),[1,3,5]);
+assert.deepEqual(deepLink.writes,{draws:1,moves:0,hidden:69});
+console.log('PASS initial URL filters, pagination, empty results, price ties and restoring recommendation order.');
+
 // Keep the strip mounted, including during slow and out-of-order responses.
 const switchCode = source.slice(source.indexOf('function luxCatalogueSwitch('), source.indexOf('function luxCatalogueNavigation('));
 (async () => {

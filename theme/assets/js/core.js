@@ -1233,12 +1233,11 @@ const initLuxScrollReveal = (root = document) => {
   });
   const observer = makeObserver(barHeight);
   let readerObserver;
-  const prepare = (element, bounds, initial = false) => {
-    element.classList.remove("fade-in-up", "reveal-on-scroll");
+  const prepare = (element, bounds, viewportHeight, initial) => {
     element.classList.add("lux-section-motion");
     if (bounds?.width && bounds.height) {
       if (bounds.bottom <= 0) element.classList.add("is-section-above");
-      else if (bounds.top < document.documentElement.clientHeight) {
+      else if (bounds.top < viewportHeight) {
         element.classList.add("is-section-visible");
         if (initial) element.classList.add("is-section-restored");
       }
@@ -1249,11 +1248,12 @@ const initLuxScrollReveal = (root = document) => {
   const observeContent = (area, initial = false) => {
     const selector = `${groups}, ${textSelector}, .fade-in-up, .reveal-on-scroll`;
     const nodes = [...(area.matches?.(selector) ? [area] : []), ...area.querySelectorAll(selector)];
+    const candidates = nodes.filter(element => !element.closest(protectedUI) && !element.matches(".opacity-0") &&
+      element.closest(textAreas) && !element.closest(".lux-section-motion"));
+    // Clear legacy motion first, then measure the batch before applying classes.
+    candidates.forEach(element => element.classList.remove("fade-in-up", "reveal-on-scroll"));
     const pending = [];
-    nodes.forEach((element) => {
-      if (element.closest(protectedUI) || element.matches(".opacity-0") || !element.closest(textAreas) ||
-          element.closest(".lux-section-motion")) return;
-      element.classList.remove("fade-in-up", "reveal-on-scroll");
+    candidates.forEach((element) => {
       const group = element.matches(groups);
       if (!group && (!element.matches(textSelector) || element.querySelector(textSelector) ||
           element.querySelector(componentUI) || element.closest(groups))) return;
@@ -1264,11 +1264,12 @@ const initLuxScrollReveal = (root = document) => {
       const bounds = initial ? element.getBoundingClientRect() : null;
       pending.push({element, bounds, group, restored: element.closest(panels)?.scrollTop > 0});
     });
+    const viewportHeight = initial && pending.length ? document.documentElement.clientHeight : 0;
     pending.forEach(({element, bounds, group, restored}) => {
       if (element.closest(".lux-section-motion")) return;
       if (group) element.classList.add("is-section-block");
       if (restored) element.classList.add("is-section-restored", "is-section-visible");
-      prepare(element, bounds, initial);
+      prepare(element, bounds, viewportHeight, initial);
     });
   };
   (root === document ? root.querySelectorAll(textAreas) : [root]).forEach(area => observeContent(area, root === document));
@@ -1290,10 +1291,13 @@ const initLuxScrollReveal = (root = document) => {
       if (position === "fixed" || position === "sticky") return;
       pending.push({element, bounds: element.getBoundingClientRect(), backdrop: position === "absolute"});
     });
+    if (!pending.length) return;
+    const viewportHeight = document.documentElement.clientHeight;
     pending.forEach(({element, bounds, backdrop}) => {
+      element.classList.remove("fade-in-up", "reveal-on-scroll");
       element.classList.add("is-section-media");
       if (backdrop) element.classList.add("is-section-backdrop");
-      prepare(element, bounds, scope === document);
+      prepare(element, bounds, viewportHeight, scope === document);
     });
   };
   observeMedia(root);

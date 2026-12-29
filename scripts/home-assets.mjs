@@ -38,12 +38,31 @@ function keepProductListSelector(selector) {
     && !/^recipe-(?:anchor|jump-nav|library|theme|topic)/.test(name);
 }
 
+// Unlike the archive, a standalone WordPress article has no catalogue,
+// gallery index or services layout. Keep mixed rules and shared overlays.
+function keepArticleSelector(selector) {
+  const match = /^(?:(?:html[^ ]*|body)\s+)*(?:body)?\.lux-([\w-]+)/.exec(selector);
+  if (!match || /^(?:about-lightbox|product-wechat|gallery-(?:dialog|viewer)|event-(?:reader|gallery))/.test(match[1])) return true;
+  return !/^(?:products?|caviar|catalogue|about|channel|collab|collection|event|footprint|gallery|importer|market|vision)-/.test(match[1]);
+}
+
 function compact(root) {
   root.walkComments(c => {if (!c.text.startsWith('!')) c.remove();});
   root.walk(node => {
     node.raws.before = '';
-    if (node.nodes) node.raws.after = '';
-    if (node.type === 'decl') node.raws.between = ':';
+    if (node.nodes) {
+      node.raws.after = '';
+      if (node.last?.type === 'decl') node.raws.semicolon = false;
+    }
+    if (node.type === 'decl') {
+      node.raws.between = ':';
+      if (node.important) node.raws.important = '!important';
+    }
+    // Keep descendant spaces, quoted attribute values, escapes and CSS
+    // nesting intact. No selector merging or reordering across layers.
+    if (node.type === 'rule' && !/["'\\]/.test(node.selector)) {
+      node.selector = node.selector.replace(/\s*([>,])\s*/g, '$1');
+    }
     if (node.type === 'rule' || node.type === 'atrule') node.raws.between = '';
   });
   return root.toString();
@@ -103,7 +122,8 @@ export async function buildHomeAssets(dir) {
     !/^(?:(?:html[^ ]*|body)\s+)*(?:body)?\.lux-(?:home-|cert-(?!award-dialog))/.test(selector));
   write('inner.css', compact(interior));
   write('product-list.css', compact(select(interior, keepProductListSelector)));
-  for (const file of ['product-list.css', 'inner.css', 'integration.css', 'assets/css/market-services.css', 'assets/css/import-export-catalogues.css']) {
+  write('article.css', compact(select(interior, keepArticleSelector)));
+  for (const file of ['article.css', 'product-list.css', 'inner.css', 'integration.css', 'assets/css/market-services.css', 'assets/css/import-export-catalogues.css']) {
     const styles = read(file);
     if (/<\/style|@import/i.test(styles)) throw Error('Invalid inline sheet: ' + file);
     for (const match of styles.matchAll(/url\(([^)]*)\)/gi)) {
@@ -124,11 +144,14 @@ export async function buildHomeAssets(dir) {
   }
 
   // Classic scripts share globals and use currentScript for dynamic imports.
-  // Compact local variables only, without reordering or combining scripts.
+  // Optimise each script separately without changing its public names or
+  // its position in WordPress's dependency graph.
   for (const name of ['core', 'journal', 'products', 'product-covers', 'academy', 'gallery', 'reader-share',
-                      'product-compare', 'content-links', 'home-interactions', 'search', 'chat', 'welcome', 'product-first-view', 'image-fallback']) {
+                      'product-compare', 'content-links', 'home-interactions', 'search', 'chat', 'welcome', 'product-first-view', 'image-fallback',
+                      'engagement', 'import-export', 'brand', 'market-insights', 'certification-ui', 'events',
+                      'new-arrivals', 'buy-soon', 'event-utils', 'entry-prefetch']) {
     const file = 'assets/js/' + name + '.js';
-    const output = await minify(read(file), {compress:false, mangle:{toplevel:false}, format:{comments:'some'}});
+    const output = await minify(read(file), {compress:{passes:2}, mangle:{toplevel:false}, format:{comments:'some'}});
     write(file, output.code);
   }
 

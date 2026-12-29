@@ -399,11 +399,15 @@ function initLuxCaviarControls() {
   let activeSortKey = "recommended";
   let searchTerm = "";
   let matchingItems = items;
-  const pagination = luxCreatePagination(pageNav, { total: () => matchingItems.length, scrollTarget: grid, onChange: (page, size) => {
+  let pagination;
+  const showPage = (page, size) => {
     const start = (page - 1) * size;
-    items.forEach((item) => { item.hidden = true; });
-    matchingItems.forEach((item, index) => { item.hidden = index < start || index >= start + size; });
-  } });
+    const visible = new Set(matchingItems.slice(start, start + size));
+    for (const item of items) {
+      const hidden = !visible.has(item);
+      if (item.hidden !== hidden) item.hidden = hidden;
+    }
+  };
   // Keep the server-rendered category links. A native dialog
   // handles focus, the Escape key and inert content behind the drawer.
   const drawer = document.createElement("dialog");
@@ -512,7 +516,7 @@ function initLuxCaviarControls() {
       return matchesFilter;
     });
     const visibleCount = matchingItems.length;
-    pagination.reset();
+    pagination?.reset();
 
     if (count) {
       count.textContent = String(visibleCount);
@@ -574,12 +578,14 @@ function initLuxCaviarControls() {
       if (selected) item.insertAdjacentHTML("beforeend", '<svg class="lux-lucide lux-sort-selected-icon" viewBox="0 0 24 24" aria-hidden="true" translate="no"><path d="M20 6 9 17l-5-5"/></svg>');
     });
 
-    items
-      .slice()
-      .sort(option.compare)
-      .forEach((item) => grid.appendChild(item));
-    matchingItems = Array.from(grid.children).filter((item) => matchingItems.includes(item));
-    pagination.reset();
+    // The grid starts in recommendation order. Keep cards already in place
+    // attached so their images and observers do not have to initialise again.
+    let next = grid.firstElementChild;
+    for (const item of items.slice().sort(option.compare)) {
+      if (item === next) next = next.nextElementSibling;
+      else grid.insertBefore(item, next);
+    }
+    applyFilter();
   };
 
   const setSortOpen = (open) => {
@@ -693,6 +699,10 @@ function initLuxCaviarControls() {
     .filter(Boolean);
   const requestedCategory = requestedCategories.map((category) => filterButtons.find((button) => button.dataset.caviarFilterGroup === "category" && button.dataset.caviarFilter === category)).find(Boolean);
   requestedCategory?.click();
+  // Resolve URL filters and ordering before the pager draws its first page.
+  applyView();
+  applySort();
+  pagination = luxCreatePagination(pageNav, { total: () => matchingItems.length, scrollTarget: grid, onChange: showPage });
   categoryLinks.forEach(link => link.addEventListener("click", () => {
     if (drawer.open) drawer.close();
   }));
@@ -703,13 +713,9 @@ function initLuxCaviarControls() {
     searchTerm = new URLSearchParams(location.search).get("brand")?.trim().toLowerCase() || "";
     if (search) search.value = searchTerm;
     searchClear?.classList.toggle("is-visible", Boolean(searchTerm));
-    applyFilter();
     applySort();
     revealProducts(page);
   });
-  applyFilter();
-  applyView();
-  applySort();
 }
 
 renderLuxProductCatalog();

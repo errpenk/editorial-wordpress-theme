@@ -21,7 +21,10 @@ function get_posts($args) {
 }
 function luxureat_cms_posts($kind) { return $GLOBALS['cards']; }
 function _prime_post_caches($ids, $terms, $meta) { $GLOBALS['batches'][] = array($ids, $terms, $meta); }
-function luxureat_static_seo_catalog() { return array('item'=>array('cms_kind'=>'product','cms_source'=>'zh-item','lang'=>'zh')); }
+function luxureat_static_seo_catalog() {
+    $language = $GLOBALS['language'] ?? 'zh';
+    return array(luxureat_static_current_path()=>array('cms_kind'=>$GLOBALS['kind'] ?? 'product','cms_source'=>$language . '-item','lang'=>$language,'native_id'=>10));
+}
 function luxureat_cms_post() { return $GLOBALS['cards'][0]; }
 function do_blocks($body) { return $body; }
 function rest_url($url) { return $url; }
@@ -75,3 +78,88 @@ check(luxureat_content_route_available('item'), 'Product availability needs no t
 $fields[10]['_luxureat_product_data'] = '{"id":"item","storyMedia":[{"ratio":0}]}';
 check(!luxureat_content_route_available('item') && !luxureat_product_record($cards[0]), 'Card and route reject invalid data together');
 echo "PASS request-scoped reads, invalidation, language and status isolation, thumbnail batching and route checks.\n";
+
+// Count batches on the real search path. The full response fields are
+// covered separately by verify_content_runtime.php.
+class WP_REST_Response {
+    function __construct($records) {}
+    function header($key, $value) {}
+}
+function get_option($key, $default) { return $default; }
+function luxureat_native_post_url($post) { return ''; }
+function luxureat_public_page_url($lang, $slug) {
+    return $slug === 'product' || !empty($GLOBALS['parent_disabled']) ? '' : '/' . $lang . '/' . $slug . '/';
+}
+foreach (array(array(), array('view'=>'quick'), array('knowledge'=>true)) as $params) {
+    $batches = array();
+    luxureat_content_search(array('lang'=>'zh') + $params);
+    $expected = empty($params['knowledge']) ? array(array(array(101, 102), false, true)) : array();
+    check($batches === $expected, 'One search cover batch for product results only, none for knowledge exports');
+}
+
+$batches = array();
+luxureat_gallery_data('zh');
+check($batches === array(array(array(101, 102), false, true)), 'One batch for public gallery covers in the current language');
+
+// Run the real detail render followed by the WordPress enqueue callback.
+$php = file_get_contents(__DIR__ . '/../theme/functions.php');
+foreach (array('detail_content', 'cms_detail', 'static_assets') as $name) {
+    check(preg_match('/function luxureat_' . $name . '\(.*?\n\}/s', $php, $match), 'Missing ' . $name);
+    eval($match[0]);
+}
+function get_template_directory() { return __DIR__ . '/../theme'; }
+function get_template_directory_uri() { return '/theme'; }
+function luxureat_static_aliases() { return array(); }
+function luxureat_static_current_path() { return ($GLOBALS['language'] ?? 'zh') === 'en' ? 'en/item' : 'item'; }
+function luxureat_asset_version() { return 'test'; }
+function is_category() { return false; }
+function wp_enqueue_style($handle) { $GLOBALS['styles'][] = $handle; }
+function wp_enqueue_script($handle) { $GLOBALS['scripts'][] = $handle; }
+function wp_register_script() {}
+function wp_localize_script() {}
+function wp_add_inline_script($handle, $data) { $GLOBALS['inline'][] = $data; }
+function admin_url($url) { return $url; }
+function wp_json_encode($value, $flags = 0) { return json_encode($value, $flags); }
+function get_the_title() { return 'Fixture'; }
+function get_the_post_thumbnail_url() { return ''; }
+function get_the_excerpt() { return ''; }
+function get_the_date() { return ''; }
+function get_post_datetime() { return false; }
+function esc_html($text) { return htmlspecialchars($text); }
+function esc_attr($text) { return htmlspecialchars($text); }
+function esc_url($url) { return htmlspecialchars($url); }
+function luxureat_public_page_label() { return 'Edited & current'; }
+function luxureat_copy() { return ''; }
+function luxureat_origin_upload_images($text) { return $text; }
+function luxureat_cms_recipe_content($content) { return $content; }
+function luxureat_news_suggestions() { echo '<a href="/story/" data-news-open="test">Test</a>'; }
+function apply_filters($hook, $text) { return $text . ($GLOBALS['block'] ?? ''); }
+foreach (array('zh'=>'返回', 'en'=>'Back to ') as $language=>$back) foreach (array('recipe', 'news', 'blog') as $kind) {
+    $styles = $scripts = $inline = array();
+    ob_start();
+    luxureat_cms_detail($language . '-item', $language, $kind);
+    $html = ob_get_clean();
+    luxureat_static_assets();
+    check(str_contains($html, 'data-text-entry="' . $language . '-item"') && str_contains($html, 'fixture-10'), 'Server rendered article');
+    if ($kind === 'news') check(str_contains($html, 'href="/story/"'), 'News recommendations use public links');
+    else check(str_contains($html, 'href="/' . $language . '/' . $kind . '/">' . $back . 'Edited &amp; current'), 'Use the current escaped navigation label and URL');
+    check(!array_diff(array('luxureat-reader-share','luxureat-content-links','luxureat-core','luxureat-search'), $scripts), 'Reader, link and search scripts');
+    check(in_array('luxureat-reader-share', $styles, true) && str_contains(implode('', $inline), 'LUXUREAT_WP_CONTENT'), 'Share styles and bookmark resolution');
+    check(!array_intersect(array('luxureat-journal-data','luxureat-journal','luxureat-gallery-data','luxureat-brand-news-data','luxureat-event-data'), $scripts), 'No redundant archive or dialog scripts');
+    check(in_array('luxureat-academy', $scripts, true) === ($kind === 'blog'), 'Blog recommendations remain enabled');
+}
+$language = 'zh';
+$kind = 'recipe';
+$block = '<button data-reader-open="zh-recipe-test"></button><a href="#" data-news-open="fixture"></a>';
+$parent_disabled = true;
+ob_start();
+luxureat_cms_detail('zh-item', 'zh', $kind);
+$html = ob_get_clean();
+check(!str_contains($html, 'href="/zh/recipe/"') && !str_contains($html, 'href=""'), 'Cleared parent URL removes all section links');
+function luxureat_story_data() { return array('articles'=>array()); }
+function luxureat_recipe_data() { return array('articles'=>array()); }
+$scripts = array();
+luxureat_static_assets();
+check(!array_diff(array('luxureat-journal-data','luxureat-brand-news-data'), $scripts), 'Rendered legacy controls retain both WordPress indexes');
+check(!in_array('luxureat-journal', $scripts, true), 'Legacy controls need no duplicate reader');
+echo "PASS search attachment batches and standalone article assets, links, search, sharing and legacy controls.\n";

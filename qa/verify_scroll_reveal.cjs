@@ -41,7 +41,10 @@ function run({phone = false, product = false, reduced = false, supported = true,
   const area = {querySelectorAll: selector => items.filter(item => item.matches(selector))};
   const observers = [];
   const bodyClasses=new Set();
-  const document = {body:{classList:{add:value=>bodyClasses.add(value)}}, documentElement: {clientHeight: height},
+  const viewport = {height, reads: 0};
+  const document = {body:{classList:{add:value=>bodyClasses.add(value)}}, documentElement: {
+    get clientHeight() { viewport.reads++; return viewport.height; }
+  },
     querySelector: selector => selector === ".lux-header" ? {offsetHeight: barHeight} : selector.startsWith("body.lux-recipe-page") ? (editorial ? {} : null) : (product ? {} : null),
     querySelectorAll: selector => {
       if (selector === 'img, video') return media;
@@ -54,10 +57,17 @@ function run({phone = false, product = false, reduced = false, supported = true,
     MutationObserver: class {constructor(callback){context.mutate=callback;}observe(){}},
     IntersectionObserver: class {constructor(callback, options) {this.callback = callback; this.options = options; this.targets = []; observers.push(this);} observe(element) {this.targets.push(element);}}};
   vm.runInNewContext(block + '\ninitLuxScrollReveal();', context);
-  return {context, card, text, nested, offscreen, ui, timeline, portrait, large, largeText, hidden, uiContainer, image, video, backdrop, sticky, tallText, fixedBackground, sourcing, market, bodyClasses, observers};
+  return {context, viewport, card, text, nested, offscreen, ui, timeline, portrait, large, largeText, hidden, uiContainer, image, video, backdrop, sticky, tallText, fixedBackground, sourcing, market, bodyClasses, observers};
 }
 const phone = run({phone:true});
 assert.equal(phone.observers.length, 1, 'One viewport observer handles cards, text and photos on a phone');
+assert.equal(phone.viewport.reads, 2, 'Read the viewport once for text and once for media before writing classes');
+console.log(`PASS ${phone.observers[0].targets.length} initial reveal targets, ${phone.viewport.reads} viewport height reads.`);
+phone.viewport.height = 1000;
+const laterPhoto = Object.assign(node({tag:'img', top:950}), {nodeType:1});
+phone.context.mutate([{addedNodes:[laterPhoto]}]);
+assert(laterPhoto.classes.has('is-section-visible'), 'New media uses the current viewport after a resize');
+assert.equal(phone.viewport.reads, 3);
 assert(phone.image.classes.has('is-section-restored') && phone.text.classes.has('is-section-restored'), 'No flash on first paint');
 assert(phone.offscreen.classes.has('lux-section-motion'), 'Below-fold content also enters on phones');
 const onScreen=target=>({target,isIntersecting:true,boundingClientRect:target.getBoundingClientRect()});

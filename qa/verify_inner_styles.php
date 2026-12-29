@@ -34,6 +34,17 @@ foreach (array('products-main'=>'product-list.css', 'recipe-topic'=>'inner.css',
     check($GLOBALS['luxureat_inner_sheet'] === $sheet);
 }
 unset($GLOBALS['luxureat_product_listing']);
+foreach (array('recipe', 'blog', 'brand') as $route) {
+    $entry = '<main data-text-entry="item" class="lux-article-page"><div class="lux-reader-copy lux-cms-prose">';
+    foreach (array('lux-recipe-video'=>'article.css', 'lux-brand-news-media'=>'article.css',
+                   'lux-product-gallery'=>'inner.css', 'lux-event-card'=>'inner.css',
+                   'data-lux-deferred-scripts'=>'inner.css', 'lux-home-hero'=>'integration.css') as $token=>$expected) {
+        ob_start(); luxureat_early_page_assets($route, $entry . '<aside class="' . $token . '"></aside></div></main>'); ob_end_clean();
+        check($GLOBALS['luxureat_inner_sheet'] === $expected);
+    }
+    ob_start(); luxureat_early_page_assets($route, '<main class="lux-article-page"></main>'); ob_end_clean();
+    check($GLOBALS['luxureat_inner_sheet'] === 'inner.css');
+}
 foreach (array('product', 'product-caviar') as $route) {
     foreach (array('recipe-product-link'=>'product-list.css', 'recipe-topic'=>'inner.css', 'home-hero'=>'integration.css') as $name=>$sheet) {
         $markup = '<main data-product-page-reader><a class="lux-' . $name . '"></a></main>';

@@ -173,7 +173,7 @@ add_action('wp_head', 'luxureat_page_image_hint', 1);
 
 // Built pages ship the complete applicable cascade with the HTML. Source
 // themes still discover their external stylesheet before starting fonts.
-function luxureat_early_page_assets($route, $product_view = null) {
+function luxureat_early_page_assets($route, $detail_view = null) {
     luxureat_page_image_hint();
     $directory = get_template_directory();
     $base = get_template_directory_uri();
@@ -181,12 +181,20 @@ function luxureat_early_page_assets($route, $product_view = null) {
     if ($route === 'blog' && !empty($GLOBALS['luxureat_inline_blog'])) return;
     if ($route !== 'index' && is_readable($directory . '/inner.css')) {
         // Preserve the full cascade if an editor reused a specialized block.
-        $view = $product_view ?? $GLOBALS['luxureat_font_view'] ?? '';
+        $view = $detail_view ?? $GLOBALS['luxureat_font_view'] ?? '';
         $full = $route === 'certification' || strpos($view, 'lux-home-') !== false || strpos($view, 'lux-cert-') !== false;
         $GLOBALS['luxureat_inner_sheet'] = $full ? 'integration.css' : 'inner.css';
+        // Inspect the same rendered markup we send to the visitor, including
+        // any editor blocks and shortcode output. Listings have no detail view.
+        if (!$full && $detail_view !== null && strpos($view, 'data-text-entry=') !== false &&
+            is_readable($directory . '/article.css') &&
+            !preg_match('~\blux-(?:products?|caviar|catalogue|about|channel|collab|collection|event|footprint|gallery|importer|market|vision)-|\bdata-lux-deferred-scripts\b~i', $view)) {
+            $GLOBALS['luxureat_inner_sheet'] = 'article.css';
+            return;
+        }
         // The catalogue bundle includes the full product reader and its dialogs.
         $catalogue = $route === 'product' && !empty($GLOBALS['luxureat_product_listing']);
-        $reader = $product_view !== null && strpos($view, 'data-product-page-reader') !== false;
+        $reader = $detail_view !== null && strpos($view, 'data-product-page-reader') !== false;
         if (!$full && ($catalogue || $reader) && $view !== '' &&
             is_readable($directory . '/product-list.css') &&
             !preg_match('~\blux-(?:about|academy|blog|brand|channel|collab|contact|event|footprint|gallery|importer|journal|market|new|news|olive|partnership|recipe(?!-product-link\b)|recent|topic|vision)-|\bdata-lux-deferred-scripts\b~i', $view)) {
@@ -379,6 +387,17 @@ function luxureat_news_suggestions($source_id, $lang) {
     echo '</nav>';
 }
 
+function luxureat_detail_content($post, $lang) {
+    $content = luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang);
+    // Only legacy controls embedded in the rendered body need client indexes.
+    // The server-rendered recommendations already link to their public URLs.
+    $indexes = array();
+    if (preg_match('~\bdata-reader-(?:open|related|archive-item)\s*=~i', $content)) $indexes[] = 'journal-data';
+    if (stripos($content, 'data-news-open') !== false) $indexes[] = 'brand-news-data';
+    $GLOBALS['luxureat_detail_indexes'][$post->ID] = $indexes;
+    return $content;
+}
+
 function luxureat_cms_detail($source_id, $lang, $kind) {
     $post = luxureat_cms_post($source_id, $lang, $kind);
     if (!$post) return false;
@@ -395,7 +414,7 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
         $category = get_post_meta($post->ID, '_luxureat_news_category', true);
         echo '<article class="lux-brand-news-reader lux-brand-news-seo-page">';
         if ($image) echo '<figure class="lux-brand-news-hero">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, array('alt' => get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: $title, 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 760px) 100vw, 1100px'))) . '</figure>';
-        echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(luxureat_news_date($post, $lang)) . '</span><span>' . esc_html($category) . '</span>' . ($brand !== '' ? '<span>' . esc_html($brand) . '</span>' : '') . '</p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang);
+        echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(luxureat_news_date($post, $lang)) . '</span><span>' . esc_html($category) . '</span>' . ($brand !== '' ? '<span>' . esc_html($brand) . '</span>' : '') . '</p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_detail_content($post, $lang);
         luxureat_news_suggestions($source_id, $lang);
         echo '</div></div></article></main>';
         return true;
@@ -408,9 +427,11 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
         echo '<figure class="lux-reader-cover">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, $attrs));
         echo '</figure>';
     }
-    $content = luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang);
+    $content = luxureat_detail_content($post, $lang);
     if ($kind === 'recipe') $content = luxureat_cms_recipe_content($content, $source_id, $image);
-    echo '</section><section class="lux-reader-content"><aside class="lux-reader-aside"><a href="' . esc_url($parent_url) . '">' . esc_html($lang === 'zh' ? '返回' . $parent : 'Back to ' . $parent) . '</a></aside><div class="lux-reader-copy lux-cms-prose">' . $content . '</div></section></article></main>';
+    echo '</section><section class="lux-reader-content"><aside class="lux-reader-aside">';
+    if ($url && $label !== '') echo '<a href="' . esc_url($url) . '">' . esc_html(($lang === 'zh' ? '返回' : 'Back to ') . $label) . '</a>';
+    echo '</aside><div class="lux-reader-copy lux-cms-prose">' . $content . '</div></section></article></main>';
     return true;
 }
 
@@ -1135,15 +1156,14 @@ function luxureat_static_assets() {
             // Permalinks render their own product. The full index belongs to the catalogue.
             $catalog['products']['dependencies'] = array('reader-share');
             array_push($assets_by_path[$path], 'buy-soon', 'reader-share', 'products');
+        } elseif ($native['cms_kind'] === 'blog') {
+            array_push($assets_by_path[$path], 'academy-index', 'reader-share', 'academy');
+        } elseif (in_array($native['cms_kind'], array('recipe', 'news'), true)) {
+            // The body is ready before wp_head. Keep sharing and native links,
+            // without rendering an unrelated archive or loading a second reader.
+            $indexes = $GLOBALS['luxureat_detail_indexes'][$native['native_id']] ?? array();
+            $assets_by_path[$path] = array_merge($assets_by_path[$path], $indexes);
         }
-    }
-    $detail_assets = array(
-        'recipe' => array('journal-data', 'reader-share', 'journal'),
-        'news' => array('event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'reader-share', 'journal'),
-        'blog' => array('academy-index', 'reader-share', 'academy'),
-    );
-    if (isset($detail_assets[$native['cms_kind'] ?? ''])) {
-        $assets_by_path[$path] = array_merge($assets_by_path[$path], $detail_assets[$native['cms_kind']]);
     }
     if (is_category()) $assets_by_path[$path] = array('image-variants', 'core', 'content-links', 'search', 'chat');
     // Page leads and standalone readers share the same controls. The home
