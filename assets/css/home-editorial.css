@@ -1070,6 +1070,11 @@
   @media (prefers-reduced-motion: no-preference) {
     .lux-home-field-controls button { transition:color .2s ease; }
     .lux-home-field-controls button svg { transition:translate .24s ease, scale .24s ease; }
+    .lux-home-field-controls button svg.is-icon-away {
+      transition: none;
+      translate: none !important;
+      scale: none !important;
+    }
     .lux-home-field-controls button:first-child:is(:hover,:focus-visible,:has(> .is-icon-playing)) svg { translate:-4px; }
     .lux-home-field-controls button:last-child:is(:hover,:focus-visible,:has(> .is-icon-playing)) svg { translate:4px; }
     .lux-home-field-controls .lux-field-playback:is(:hover,:focus-visible,:has(> .is-icon-playing)) svg { scale:1.16; }
