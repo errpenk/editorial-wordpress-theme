@@ -1625,11 +1625,10 @@ if (luxNav && luxMenu) {
       for (const control of section.querySelectorAll(":scope > a, :scope > button")) control.inert = false;
     }
   };
-  luxNav.replaceChildren(...pageItems.map(([href, label, sections, link], itemIndex) => {
+  luxNav.replaceChildren(...pageItems.map(([, label, sections, link], itemIndex) => {
     const item = document.createElement("div");
     item.className = "lux-nav-item";
 
-    link.classList.toggle("active", href === currentPage || (href === "product.html" && currentPage === "new.html"));
     item.appendChild(link);
 
     if (!sections.length) {
@@ -1689,10 +1688,36 @@ if (luxNav && luxMenu) {
     });
     const parent = link.cloneNode(true);
     parent.className = "lux-nav-parent";
+    parent.removeAttribute("aria-current");
     parent.textContent = language === "zh" ? "查看全部" : "View all";
     back.after(parent);
     return item;
   }));
+
+  // Catalogue tabs can change the URL without rebuilding the header. Match
+  // complete paths so a detail slug cannot highlight an unrelated menu item.
+  const navPath = path => path.replace(/(?:\/index)?\.html$/, "").replace(/\/+$/, "");
+  const syncCurrentNav = () => {
+    const path = navPath(location.pathname);
+    const section = path.replace(/\/news\/[^/]+$/, "/brand");
+    const catalogue = collections.some(target => navPath(target) === path);
+    for (const [page,,, link] of pageItems) {
+      const target = navPath(link.pathname);
+      const exact = path === target;
+      let current = exact || (page !== "index.html" && (section === target || section.startsWith(target + "/"))) ||
+        (page === "product.html" && (catalogue || path === target.replace(/\/product$/, "/new")));
+      for (const child of link.parentElement.querySelectorAll(".lux-nav-flyout > a:not(.lux-nav-parent)")) {
+        if (navPath(child.pathname) === path && (!child.hash || child.hash === location.hash)) {
+          child.setAttribute("aria-current", child.hash ? "location" : "page");
+          current = true;
+        } else child.removeAttribute("aria-current");
+      }
+      link.classList.toggle("active", current);
+      if (current) link.setAttribute("aria-current", exact ? "page" : "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  syncCurrentNav();
 
   // Reuse the published contact destination in the desktop utility row.
   const contact = [...luxNav.querySelectorAll(".lux-nav-item > a")].find(anchor =>
@@ -1732,6 +1757,7 @@ if (luxNav && luxMenu) {
   let menuScrollY = 0;
   const setOpen = (open) => {
     if (open) {
+      syncCurrentNav();
       menuScrollY = window.scrollY;
       document.body.style.setProperty("--lux-menu-scroll-top", `-${menuScrollY}px`);
       document.body.classList.add("lux-menu-open");
@@ -2470,7 +2496,7 @@ function luxArrangeFooter() {
   brand.prepend(company);
   const intro = document.createElement("div");
   intro.className = "lux-directory-intro";
-  intro.append(signup, social);
+  intro.append(signup);
   const sections = [contact, nav, brand, legal].map((content, i) => {
     const section = document.createElement("details");
     const heading = document.createElement("summary");
@@ -2491,7 +2517,9 @@ function luxArrangeFooter() {
     }
   };
   grid.classList.add("lux-directory");
-  grid.replaceChildren(intro, ...sections);
+  // Keep the black subscription band outside the constrained link columns.
+  grid.before(intro);
+  grid.replaceChildren(...sections);
   desktop.addEventListener("change", sync);
   sync();
 }

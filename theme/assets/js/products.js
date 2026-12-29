@@ -423,17 +423,17 @@ function initLuxCaviarControls() {
     else if (open) {
       drawer.inert = false;
       drawer.showModal();
-      drawer.scrollTop = 0;
+      filterPanel.scrollTop = 0;
       (filterTitle || drawer.querySelector(".lux-filter-close"))?.focus({ preventScroll: true });
       const current = drawer.querySelector("a[data-product-category][aria-current]");
-      const section = current?.closest("section:only-of-type");
-      if (section && section.scrollHeight > section.clientHeight) {
-        section.scrollTop = current.offsetTop - (section.clientHeight - current.offsetHeight) / 2;
+      const options = current?.closest(".lux-filter-options");
+      if (options && options.scrollHeight > options.clientHeight) {
+        options.scrollTop = current.offsetTop - (options.clientHeight - current.offsetHeight) / 2;
       }
     } else if (drawer.open) drawer.close();
     filterToggle.setAttribute("aria-expanded", String(open));
   };
-  filterToggle?.addEventListener("click", () => setFiltersOpen(filterToggle.getAttribute("aria-expanded") !== "true"));
+  filterToggle?.addEventListener("click", () => setFiltersOpen(drawer.showModal ? !drawer.open : filterPanel?.hidden));
   if (filterPanel && filterToggle && drawer.showModal) {
     drawer.id = "lux-catalogue-filters";
     const title = categoryLinks.length ? (lang === "zh" ? "按产品分类筛选" : "Filter by category")
@@ -459,7 +459,12 @@ function initLuxCaviarControls() {
     const counter = count?.closest(".lux-product-count");
     if (counter) controls.firstElementChild.prepend(counter);
     const sections = filterPanel.querySelectorAll(":scope > section");
+    // Keep all filter groups in one scroll area between the fixed controls.
+    const options = document.createElement("div");
+    options.className = "lux-filter-options";
+    filterPanel.append(options);
     for (const section of sections) {
+      options.append(section);
       const heading = section.querySelector("h3");
       if (!heading) continue;
       if (sections.length === 1) {
@@ -490,7 +495,7 @@ function initLuxCaviarControls() {
     filterPanel.append(actions);
     close.addEventListener("click", () => setFiltersOpen(false));
     drawer.addEventListener("click", event => {
-      if (event.target === drawer) drawer.close();
+      if (event.target === drawer) setFiltersOpen(false);
     });
     drawer.addEventListener("close", () => {
       if (drawer.open) return;
@@ -708,7 +713,7 @@ function initLuxCaviarControls() {
   applySort();
   pagination = luxCreatePagination(pageNav, { total: () => matchingItems.length, scrollTarget: grid, onChange: showPage });
   categoryLinks.forEach(link => link.addEventListener("click", () => {
-    if (drawer.open) drawer.close();
+    if (drawer.open) setFiltersOpen(false);
   }));
   luxCatalogueNavigation(controls, pageNav, categoryLinks, lang, page => {
     activeFilters.category.clear();

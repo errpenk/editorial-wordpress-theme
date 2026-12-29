@@ -207,7 +207,7 @@
     }
   }
   @media (min-width:768px) {
-    .lux-nav:has(.is-expanded) .lux-nav-item:not(.is-expanded,:hover,:focus-within) > a { opacity: .58; }
+    .lux-nav:has(.is-expanded) .lux-nav-item:not(.is-expanded,:hover,:focus-within) > a:not([aria-current]) { opacity: .58; }
   }
   @media (max-width:767px) {
     .lux-header { --column: 100%; }
@@ -1160,6 +1160,11 @@
   :is(#core-services,#inquiry .lux-quote-copy) p a.lux-content-link .lux-content-link-arrow { display: none !important; }
 }
 
+/* Keep the current destination distinct on the white drawer, including article pages. */
+@layer lux-reading {
+  .lux-header.is-menu-open .lux-nav.open .lux-nav-item a[aria-current] { color: #845f1e !important; }
+}
+
 /* The menu's scrim covers the masthead too. A single column remains
    visible on touch, with a centered title above the second level. */
 @layer lux-masthead {
@@ -1175,7 +1180,7 @@
     .lux-nav-toggle svg { opacity:0 }
     .lux-nav-toggle svg.is-icon-playing,
     .lux-nav-item:is(:focus-within,:hover,.is-expanded) .lux-nav-toggle svg { opacity:1 }
-    .lux-nav:has(.lux-nav-item:hover) > .lux-nav-item:not(:hover,:focus-within) > a { opacity:.5 }
+    .lux-nav:has(.lux-nav-item:hover) > .lux-nav-item:not(:hover,:focus-within) > a:not([aria-current]) { opacity:.5 }
   }
   @media(max-width:767px) {
     .lux-nav-item { padding-inline:20px; }
@@ -1196,7 +1201,7 @@
   .lux-footer .lux-footer-grid.lux-directory {
     border-top: 0;
     display:grid !important; grid-template-columns:1.12fr .86fr 1.28fr .74fr !important;
-    padding:0 clamp(32px, 6vw, 100px) 42px !important; margin:0 auto !important; gap:42px 4vw !important;
+    padding:42px clamp(32px, 6vw, 100px) !important; margin:0 auto !important; gap:42px 4vw !important;
     max-width:1640px !important; width:100% !important; text-align:left !important;
   }
   .lux-directory > * { min-width:0; overflow-wrap:anywhere; }
@@ -1230,14 +1235,8 @@
     color-scheme: dark;
     background: #000;
     color: var(--lux-ink);
-    grid-column: 1 / -1;
-    width: 100%;
+    overflow-wrap: anywhere;
     padding: clamp(36px, 3.5vw, 60px) 0;
-    /* Extend the band through the desktop grid gutters without widening the page. */
-    @media (min-width: 1024px) {
-      box-shadow: 0 0 0 50vw #000;
-      clip-path: inset(0 -50vw);
-    }
   }
   .lux-directory-intro :is(.lux-newsletter,.lux-newsletter-inner,.lux-newsletter-intro,.lux-newsletter-copy) {
     padding: 0 !important;
@@ -1291,14 +1290,14 @@
     &:is(:hover,:focus-visible,:active):enabled { color: var(--lux-aqua) !important; }
   }
   .lux-directory-intro .lux-newsletter-form button::after { content: "→"; font: 400 28px/1 Arial; }
-  .lux-footer .lux-directory .lux-footer-social {
+  .lux-footer :is(.lux-directory,.lux-directory-intro) .lux-footer-social {
     display: flex !important;
     flex-flow: row wrap !important;
     align-items: center !important;
     gap: 4px !important;
     margin: 15px 0 0 -10px !important;
   }
-  .lux-footer .lux-directory .lux-footer-social :is(a,button):has(img) {
+  .lux-footer :is(.lux-directory,.lux-directory-intro) .lux-footer-social :is(a,button):has(img) {
     font-size: 0 !important;
     display: flex !important;
     justify-content: center !important;
@@ -1310,7 +1309,7 @@
     transform: none !important;
   }
   /* Map black to Tiffany blue while retaining the white lettering on RedNote. */
-  .lux-footer .lux-directory .lux-footer-social img {
+  .lux-footer :is(.lux-directory,.lux-directory-intro) .lux-footer-social img {
     --mono: brightness(0);
     display: block !important;
     width: 23px !important;
@@ -1319,10 +1318,10 @@
     filter: var(--mono) !important;
     transition: filter .2s ease, transform .2s ease;
   }
-  .lux-footer .lux-directory .lux-footer-social img[src*="rednote.svg"] { --mono: grayscale(1) contrast(5); }
+  .lux-footer :is(.lux-directory,.lux-directory-intro) .lux-footer-social img[src*="rednote.svg"] { --mono: grayscale(1) contrast(5); }
   /* Social links move into the dark band only when the directory collapses. */
   .lux-footer .lux-directory-intro .lux-footer-social img { filter: var(--mono) invert(1) !important; }
-  .lux-footer .lux-directory .lux-footer-social :is(a,button):is(:hover,:focus-visible,:active) img {
+  .lux-footer :is(.lux-directory,.lux-directory-intro) .lux-footer-social :is(a,button):is(:hover,:focus-visible,:active) img {
     filter: var(--mono) invert(22%) sepia(100%) saturate(137%) hue-rotate(125deg) brightness(289%) !important;
     @media (prefers-reduced-motion: no-preference) { transform: translateY(-2px); }
   }
@@ -1369,7 +1368,7 @@
       .lux-directory-copyright > span { display: block; }
       .lux-directory-copyright > span:first-child { display: none; }
     }
-    .lux-footer .lux-directory .lux-footer-social { justify-content: center; margin: 20px auto 0 !important; gap: 10px !important; }
+    .lux-footer :is(.lux-directory,.lux-directory-intro) .lux-footer-social { justify-content: center; margin: 20px auto 0 !important; gap: 10px !important; }
     .lux-directory-intro .lux-newsletter .lux-newsletter-inner { gap: 14px !important; }
     .lux-directory > .lux-directory-column { border-top:1px solid #ddd !important; padding:0 16px !important; }
     .lux-directory > .lux-directory-column[open] { padding-bottom:18px !important; }

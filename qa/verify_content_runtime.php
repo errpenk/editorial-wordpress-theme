@@ -337,6 +337,7 @@ echo "PASS product current title/summary/cover, body-free ordered language index
 
 $product->post_password = '';
 $GLOBALS['meta'][30]['_luxureat_route'] = 'en/product/test';
+$GLOBALS['meta'][30]['_luxureat_product_data'] = json_encode(array('category'=>'fruit') + json_decode($saved, true));
 $product_search = array_values(array_filter(luxureat_content_search(array('lang' => 'en'))->data, function ($item) { return $item['type'] === 'product'; }));
 check(count($product_search) === 1 && $product_search[0]['date'] === '' && $product_search[0]['sortDate'] === '');
 check($product_search[0]['readerHref'] === 'https://example.test/en/product/#product-en-test');
@@ -349,8 +350,10 @@ check($product_search[0]['summary'] === 'Edited excerpt');
 $quick = array_values(array_filter(luxureat_content_search(array('lang'=>'en','view'=>'quick'))->data, fn($item)=>$item['type']==='product'))[0];
 check($quick['text'] === '' && $quick['summary'] === 'Edited excerpt' && $quick['href'] === $product_search[0]['href']);
 foreach (array($quick, $product_search[0]) as $item) {
+    check($item['category'] === 'fruit');
     check($item['imageSmall'] === 'https://example.test/phone-thumb.webp' && $item['image'] === $GLOBALS['covers'][30]);
 }
+$GLOBALS['meta'][30]['_luxureat_product_data'] = $saved;
 function wp_json_encode($v, $flags = 0) { return json_encode($v, $flags); }
 function is_user_logged_in() { return false; }
 $request = new class extends ArrayObject {

@@ -42,6 +42,12 @@ const luxProductSizes = (unit, title, text) => {
   return new Set(list?.[1].replace(/(\d)\s*、/g, "$1g、").match(amounts) || []);
 };
 
+const luxProductSearchTerm = item => {
+  const name = item.title.split(/\s+·\s+/, 1)[0].trim();
+  const suffix = " (" + item.brand + ")";
+  return item.brand && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name;
+};
+
 const luxSearchFields = new WeakMap();
 const luxSearchIndex = item => {
   if (!luxSearchFields.has(item)) {
@@ -50,6 +56,7 @@ const luxSearchIndex = item => {
     const text = luxSearchFold(item.searchText || item.text);
     luxSearchFields.set(item, {
       title, name, sku: luxSearchFold(item.sku), text: name + " " + text,
+      term: item.type === "product" && title ? luxSearchFold(luxProductSearchTerm(item)) : "",
       sizes: item.type === "product" ? luxProductSizes(item.unit, title, text) : new Set(),
     });
   }
@@ -57,7 +64,8 @@ const luxSearchIndex = item => {
 };
 
 const luxSearchMatches = (records, terms) => {
-  const query = luxSearchFold(terms.join(" "));
+  const spelling = terms.join(" ").trim().toLowerCase();
+  const query = luxSearchFold(spelling);
   if (!query) return [];
   const tokens = query.replace(/鲟鱼籽/g, "鱼子酱").replace(/进口服务/g, "进口 服务").replace(/(\d+(?:\.\d+)?(?:kg|g|ml)\b)/g, " $1 ")
     .replace(/([黑白]松露)(油|酱)/g, "$1 $2")
@@ -78,7 +86,7 @@ const luxSearchMatches = (records, terms) => {
   };
   const hits = [];
   for (const item of records) {
-    const {title, name, sku, text, sizes: available} = luxSearchIndex(item);
+    const {title, name, sku, text, term, sizes: available} = luxSearchIndex(item);
     const product = item.type === "product";
     const exact = title === query;
     const code = sku === query;
@@ -93,7 +101,9 @@ const luxSearchMatches = (records, terms) => {
     const titleMatch = words.every(word => includes(title, word));
     const nameMatch = words.every(word => includes(name, word));
     const guide = info && ["blog", "recipe", "article"].includes(item.type);
-    let score = code ? 1200 : exact ? 1100 : enquiry ? 900 :
+    // Keep a selected product ahead of other titles with the same folded spelling.
+    const sameName = term === query && luxProductSearchTerm(item).toLowerCase() === spelling;
+    let score = code ? 1200 : sameName ? (exact ? 1160 : 1150) : exact ? 1100 : term === query ? 1000 : enquiry ? 900 :
       (titleMatch ? 400 : nameMatch ? 350 : 0) + (title.includes(query) ? 80 : 0) +
       (product ? 30 : 0) + (guide ? 180 : 0) + (name.includes(query) ? 20 : 0);
     if (product && !info && titleMatch && /[黑白]松露[酱油]|truffle (oil|sauce)/.test(query)) {
@@ -104,6 +114,30 @@ const luxSearchMatches = (records, terms) => {
     hits.push({item, score});
   }
   return hits.sort((a, b) => b.score - a.score || (b.item.sortDate || "").localeCompare(a.item.sortDate || "")).map(hit => hit.item);
+};
+
+// Draw from published product names, not from pack sizes or search history.
+// Prefer one searchable name per product family across different pack sizes.
+const luxPopularSearches = records => {
+  const caviar = [], other = [], seen = new Set();
+  for (const item of records) {
+    if (item.type !== "product" || !item.href || !item.category || !item.title) continue;
+    const term = luxProductSearchTerm(item);
+    const key = luxSearchFold(term);
+    if (!key || seen.has(key)) continue;
+    // An empty tin mentioning caviar isn't one of the six caviar products.
+    if (item.category !== "caviar" && /鱼子酱|caviar/.test(key)) continue;
+    seen.add(key);
+    (item.category === "caviar" ? caviar : other).push(term);
+  }
+  const shuffle = values => {
+    for (let i = values.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [values[i], values[j]] = [values[j], values[i]];
+    }
+    return values;
+  };
+  return shuffle([...shuffle(caviar).slice(0, 6), ...shuffle(other).slice(0, 4)]);
 };
 
 (() => {
@@ -145,7 +179,7 @@ const luxSearchMatches = (records, terms) => {
     </div>
     <div class="lux-search-body">
       <div class="lux-search-suggestions" hidden>
-        <section><h3></h3><div class="lux-search-sizes"></div></section>
+        <section><h3></h3><div class="lux-search-popular"></div></section>
         <section><h3></h3><div class="lux-search-links"></div></section>
       </div>
       <div class="lux-search-summary">
@@ -197,34 +231,27 @@ const luxSearchMatches = (records, terms) => {
   const filters = dialog.querySelector(".lux-search-types");
   const clear = dialog.querySelector(".lux-search-reset");
   const suggestions = dialog.querySelector(".lux-search-suggestions");
-  const sizes = dialog.querySelector(".lux-search-sizes");
+  const popular = dialog.querySelector(".lux-search-popular");
   const links = dialog.querySelector(".lux-search-links");
   const retry = dialog.querySelector(".lux-search-retry");
   const help = dialog.querySelector(".lux-search-help");
   const close = dialog.querySelector(".lux-search-close");
   help.textContent = copy["search-help"] || "";
-  sizes.previousElementSibling.textContent = copy["search-sizes"] || "";
+  popular.previousElementSibling.textContent = copy["search-sizes"] || "";
   links.previousElementSibling.textContent = copy["search-categories"] || "";
   const suggest = index => {
-    const frequency = new Map();
     const collections = new Map();
     for (const item of index) {
-      if (item.type === "product") {
-        for (const size of luxSearchIndex(item).sizes) {
-          frequency.set(size, (frequency.get(size) || 0) + 1);
-        }
-      } else if (item.type === "page" && item.href && item.title) {
+      if (item.type === "page" && item.href && item.title) {
         collections.set(new URL(item.href, location.href).pathname, item);
       }
     }
-    const popular = [...frequency.keys()].sort((a, b) => frequency.get(b) - frequency.get(a))
-      .slice(0, 10).sort((a, b) => Number(a.endsWith("ml")) - Number(b.endsWith("ml")) || parseFloat(a) - parseFloat(b));
-    sizes.replaceChildren();
-    for (const size of popular) {
+    popular.replaceChildren();
+    for (const term of luxPopularSearches(index)) {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = size === "1000g" ? "1 kg" : size.replace(/(ml|g)$/, " $1");
-      sizes.append(button);
+      button.textContent = term;
+      popular.append(button);
     }
     links.replaceChildren();
     for (const path of Object.values(window.LUXUREAT_CATEGORY_PATHS || {})) {
@@ -235,7 +262,7 @@ const luxSearchMatches = (records, terms) => {
       link.href = item.href;
       links.append(link);
     }
-    for (const group of [sizes, links]) group.parentElement.hidden = !group.childElementCount;
+    for (const group of [popular, links]) group.parentElement.hidden = !group.childElementCount;
   };
   let matches = [], selected = "", currentPage = 1, pageSize = 10;
   const renderPage = (page, size) => {
@@ -291,7 +318,7 @@ const luxSearchMatches = (records, terms) => {
     if (records && !types.includes(selected)) selected = "";
     matches = selected ? all.filter(row => row.type === selected) : all;
     clear.hidden = !input.value;
-    suggestions.hidden = !!query || !records || !(sizes.childElementCount || links.childElementCount);
+    suggestions.hidden = !!query || !records || !(popular.childElementCount || links.childElementCount);
     filters.hidden = types.length < 2;
     filters.replaceChildren();
     if (!filters.hidden) {
@@ -330,6 +357,7 @@ const luxSearchMatches = (records, terms) => {
   });
   const load = () => {
     failed = false;
+    if (records) suggest(records);
     render();
     if (records || loading) return;
     loading = request(indexUrl).then(items => {
@@ -375,7 +403,7 @@ const luxSearchMatches = (records, terms) => {
     updateQuery();
     input.focus({preventScroll: true});
   });
-  sizes.addEventListener("click", event => {
+  popular.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
     input.value = button.textContent;

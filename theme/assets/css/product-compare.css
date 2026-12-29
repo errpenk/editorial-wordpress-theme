@@ -25,12 +25,15 @@
 .lux-compare-status { flex-basis: 100%; text-align: center; color: var(--lux-gold); }
 .lux-compare-dialog {
   box-sizing: border-box; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
-  margin: auto; padding: 0; border: 1px solid var(--lux-line); background: var(--lux-paper); color: var(--lux-ink); overflow: hidden;
+  margin: auto; padding: 0; border: 1px solid var(--lux-line); background: var(--lux-paper); color: var(--lux-ink);
+  overflow: auto; overscroll-behavior: none;
   font: 400 14px/1.6 var(--lux-sans);
 }
-.lux-compare-dialog[open] { display: flex; flex-direction: column; }
 .lux-compare-dialog::backdrop { background: #000a; backdrop-filter: blur(8px); }
-.lux-compare-header { display: flex; align-items: center; gap: 20px; padding: 16px 28px; border-bottom: 1px solid var(--lux-line); }
+.lux-compare-header {
+  position: sticky; top: 0; left: 0; z-index: 4; background: var(--lux-paper);
+  display: flex; align-items: center; gap: 20px; padding: 16px 28px; border-bottom: 1px solid var(--lux-line);
+}
 .lux-compare-header:focus { outline: none; }
 .lux-compare-share { margin-right: auto; }
 .lux-compare-share .lux-reader-share { justify-content: flex-start; flex-wrap: nowrap; }
@@ -42,7 +45,8 @@
 .lux-compare-tray [data-compare-open]:focus-visible, .lux-compare-dialog [data-compare-close]:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--lux-ink); color: var(--lux-ink); background: var(--lux-aqua); }
 .lux-compare-controls { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .lux-compare-controls select { box-sizing: border-box; width: 360px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--lux-line); background: var(--lux-paper); color: var(--lux-ink); font: 400 16px/1.5 var(--lux-zh-body, var(--lux-en-body, serif)); }
-.lux-compare-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: auto; scroll-behavior: auto; cursor: grab; }
+/* The dialog owns both axes so sticky columns and headings share a scrollport. */
+.lux-compare-scroll { cursor: grab; }
 .lux-compare-scroll.is-dragging { cursor: grabbing; user-select: none; }
 .lux-compare-scroll:focus { outline: none; }
 .lux-compare-scroll:focus-visible { box-shadow: inset 0 0 0 1px var(--lux-tiffany); }
@@ -50,7 +54,7 @@
 .lux-compare-table { --lux-compare-label: 180px; width: 100%; min-width: calc(var(--lux-compare-label) + var(--lux-compare-count) * 240px); table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .lux-compare-table :is(th, td) { padding: 16px 20px; text-align: left; vertical-align: top; border-right: 1px solid var(--lux-line); border-bottom: 1px solid var(--lux-line); overflow-wrap: anywhere; }
 html[lang] body .lux-compare-table :is(th, td, strong, p) { font: 400 14px/1.6 var(--lux-sans) !important; }
-.lux-compare-table thead th { border-right: 0; position: sticky; top: 0; z-index: 2; background: var(--lux-panel); }
+.lux-compare-table thead th { border-right: 0; position: sticky; top: var(--lux-compare-top, auto); z-index: 2; background: var(--lux-panel); }
 .lux-compare-table thead th:first-child { z-index: 3; color: var(--lux-tiffany); }
 .lux-compare-table :is(th, td):first-child { position: sticky; left: 0; width: var(--lux-compare-label); box-sizing: border-box; }
 .lux-compare-table tbody th { z-index: 1; background: var(--lux-panel); color: var(--lux-ink); }
@@ -336,22 +340,24 @@ body.lux-menu-open .lux-compare-tray { z-index: 40; }
   padding: 0 !important;
   gap: 0;
 }
-/* Let the category choices determine the panel height. On short screens
-   only the choices scroll, leaving both rows of controls accessible. */
+/* Use the purchase guide's right edge and spacing. Keep the filter controls
+   within reach while the list scrolls on short screens. */
 html:has(#lux-catalogue-filters) { scrollbar-gutter: stable; }
 html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 #lux-catalogue-filters {
-  position: fixed; inset: 0; margin: auto; padding: 0;
-  width: min(440px, 100% - 32px); height: fit-content;
-  max-height: calc(100dvh - 32px); max-width: none; overflow: hidden;
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0;
+  width: 500px; max-width: 100%; height: 100vh; height: 100dvh;
+  max-height: none; overflow: hidden; overscroll-behavior: contain;
   border: 0; border-radius: 0; color: var(--lux-ink); background: var(--lux-paper);
 }
-#lux-catalogue-filters::backdrop { background: rgb(0 0 0 / 42%); }
+#lux-catalogue-filters::backdrop { background: rgb(0 0 0 / 65%); }
+#lux-catalogue-filters:not([open]), #lux-catalogue-filters:not([open])::backdrop { pointer-events: none; }
 #lux-catalogue-filters #product-filters {
-  --filter-pad: clamp(20px, 5vw, 32px);
+  --filter-pad: 32px;
   display: flex; flex-direction: column; gap: 0; position: static !important;
-  width: 100% !important; min-height: 0; max-height: inherit; max-width: none !important;
-  padding: 0; border: 0; overflow: auto; overscroll-behavior: contain;
+  width: 100% !important; height: 100%; max-height: none; max-width: none !important;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  border: 0; overflow: auto; overscroll-behavior: contain;
   background: var(--lux-paper) !important;
 }
 #product-filters :is(header,.lux-filter-actions) {
@@ -359,14 +365,20 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   margin-inline: var(--filter-pad); padding: 0; background: var(--lux-paper);
   gap: 16px; text-transform: none;
 }
-#product-filters header { min-height: 72px; border-bottom: 1px solid var(--lux-line); }
-#product-filters .lux-filter-close {
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  margin-right: -12px; background: transparent; border: 0; box-shadow: none;
+#product-filters header { min-height: 72px; border: 0; }
+#product-filters header strong {
+  display: flex; align-items: center; align-self: stretch; box-shadow: inset 0 -2px currentColor;
 }
-#product-filters .lux-filter-close svg { width: 24px; height: 24px; }
-#product-filters > section { margin-inline: var(--filter-pad); padding: 12px 0; border: 0; }
-#product-filters > section:only-of-type { position: relative; overflow-y: auto; overscroll-behavior: contain; }
+#product-filters .lux-filter-close {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+  margin-right: calc(16px - var(--filter-pad)); background: transparent; border: 0; box-shadow: none;
+}
+#product-filters .lux-filter-close svg { width: 18px; height: 18px; stroke-width: 2; }
+#product-filters .lux-filter-options {
+  position: relative; flex: 1; min-height: 52px; overflow-y: auto;
+  padding: 16px var(--filter-pad); overscroll-behavior: contain;
+}
+#product-filters .lux-filter-options section { padding: 0; border: 0; }
 #product-filters section summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; }
 #product-filters section summary::-webkit-details-marker { display: none; }
 #product-filters section summary::after { content: "+" / ""; }
@@ -386,28 +398,28 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   content: ""; flex: none; margin: -4px 6px 0 0; width: 7px; height: 13px;
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
 }
-#product-filters .lux-filter-actions { padding: 20px 0 24px; border-top: 1px solid var(--lux-line); }
-#product-filters [data-caviar-clear] {
-  min-height: 44px; background: transparent; border: none; padding: 0;
-  text-decoration: underline; text-underline-offset: 4px; color: var(--lux-muted);
+#product-filters .lux-filter-actions {
+  padding: 20px 0 max(24px, env(safe-area-inset-bottom)); gap: 8px; align-items: stretch;
 }
-#product-filters .lux-filter-apply {
-  min-height: 46px; width: 56%; background: var(--lux-ink); color: var(--lux-paper); border: 0;
+#product-filters .lux-filter-actions button {
+  flex: 1; min-height: 50px; border: 1px solid var(--lux-ink); padding: 8px;
+  background: var(--lux-paper); color: var(--lux-ink); text-decoration: none;
 }
-#product-filters .lux-filter-apply:is(:hover,:focus-visible) { background: var(--lux-aqua); color: var(--lux-ink); }
+#product-filters .lux-filter-actions .lux-filter-apply { background: var(--lux-ink); color: var(--lux-paper); }
+#product-filters .lux-filter-actions .lux-filter-apply:is(:hover,:focus-visible) { background: #333; }
 #product-filters :is(button,a,summary):focus-visible { outline: 1px solid var(--lux-tiffany); outline-offset: -2px; }
+#product-filters .lux-filter-actions button:focus-visible { outline: 2px solid var(--lux-tiffany); outline-offset: 2px; }
 #product-filters header strong:focus { outline: none; }
 #product-filters .lux-filter-close:focus-visible { outline-offset: -8px; }
 @layer lux-type {
   html[lang] #product-filters header strong {
-    color: var(--lux-ink) !important; font: 600 19px/24px var(--lux-sans) !important;
+    color: var(--lux-ink) !important; font: 600 14px/20px var(--lux-sans) !important;
     letter-spacing: normal !important; text-transform: none !important;
   }
-  html[lang] #product-filters :is(h3,.lux-filter-apply,.lux-product-filter-list > a,.lux-product-filter-list > button) {
+  html[lang] #product-filters :is(h3,.lux-filter-actions button,.lux-product-filter-list > a,.lux-product-filter-list > button) {
     font: 400 14px/20px var(--lux-sans) !important; letter-spacing: normal !important;
   }
-  html[lang] #product-filters :is([data-caviar-clear],.lux-filter-count) { font: 400 13px/18px var(--lux-sans) !important; }
-  html[lang] #product-filters .lux-filter-count { color: var(--lux-muted) !important; }
+  html[lang] #product-filters .lux-filter-count { font: 400 13px/18px var(--lux-sans) !important; color: var(--lux-muted) !important; }
   html[lang] #product-filters :is(.lux-filter-close,h3) { color: var(--lux-ink) !important; }
   html[lang] #product-filters .lux-product-filter-list > :is([aria-current],[aria-pressed="true"]) { font-weight: 600 !important; }
   html[lang] #product-filters :is(.lux-filter-close,[data-caviar-clear],.lux-product-filter-list > :is(a,button)):is(:hover,:focus-visible) {
@@ -417,32 +429,39 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
     background: #eaf8f7 !important; padding-inline: 10px !important;
   }
 }
-@media (max-width: 480px), (max-height: 580px) {
+@media (max-width: 720px), (max-height: 580px) {
+  #lux-catalogue-filters #product-filters { --filter-pad: 20px; }
   #product-filters header { min-height: 60px; }
-  #product-filters .lux-filter-actions { padding: 14px 0 16px; }
-  #product-filters > section { padding-block: 8px; }
+  #product-filters .lux-filter-actions { padding: 14px 0 max(16px, env(safe-area-inset-bottom)); }
+  #product-filters .lux-filter-options { padding-block: 8px; }
   #product-filters .lux-product-filter-list > :is(a,button) { min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Native close releases focus immediately. Only the paint fades away. */
-  #lux-catalogue-filters, #lux-catalogue-filters::backdrop {
-    opacity: 0; pointer-events: none;
-    transition: opacity .21s var(--lux-catalogue-ease), translate .21s var(--lux-catalogue-ease),
-                display .21s allow-discrete, overlay .21s allow-discrete;
+  /* Match the purchase drawer without delaying native focus restoration. */
+  @supports (transition-behavior: allow-discrete) {
+    #lux-catalogue-filters, #lux-catalogue-filters::backdrop {
+      transition: transform .22s var(--lux-catalogue-ease), opacity .22s ease-out,
+                  display .22s allow-discrete, overlay .22s allow-discrete;
+    }
+    #lux-catalogue-filters { transform: translateX(100%); }
+    #lux-catalogue-filters[open] { transform: none; transition-duration: .38s; }
+    #lux-catalogue-filters::backdrop { opacity: 0; }
+    #lux-catalogue-filters[open]::backdrop { opacity: 1; transition-duration: .3s; }
+    @starting-style {
+      #lux-catalogue-filters[open] { transform: translateX(100%); }
+      #lux-catalogue-filters[open]::backdrop { opacity: 0; }
+    }
+    /* WebKit drops the native backdrop before the drawer finishes closing. */
+    @supports not (overlay: auto) {
+      #lux-catalogue-filters { z-index: 10001; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 65%); }
+      #lux-catalogue-filters:not([open]) { opacity: 0; }
+      #lux-catalogue-filters::backdrop { background: transparent; }
+      @starting-style { #lux-catalogue-filters[open] { opacity: 0; } }
+    }
   }
-  #lux-catalogue-filters { translate: 0 7px; }
-  #lux-catalogue-filters[open], #lux-catalogue-filters[open]::backdrop {
-    opacity: 1; pointer-events: auto; transition-duration: .36s;
-  }
-  #lux-catalogue-filters[open] { translate: none; }
-  @starting-style {
-    #lux-catalogue-filters[open], #lux-catalogue-filters[open]::backdrop { opacity: 0; }
-    #lux-catalogue-filters[open] { translate: 0 10px; }
-  }
-  /* WebKit drops the native backdrop on close, before display finishes. */
-  @supports not (overlay: auto) {
-    #lux-catalogue-filters { z-index: 1100; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 42%); }
-    #lux-catalogue-filters::backdrop { background: transparent; }
+  @supports not (transition-behavior: allow-discrete) {
+    @keyframes lux-filter-slide { from { transform: translateX(100%); } }
+    #lux-catalogue-filters[open] { animation: lux-filter-slide .38s var(--lux-catalogue-ease); }
   }
   #product-filters .lux-product-filter-list > :is(a,button) {
     transition: padding .26s var(--lux-catalogue-ease), color .26s var(--lux-catalogue-ease),

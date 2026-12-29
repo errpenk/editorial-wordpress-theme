@@ -83,9 +83,10 @@ async function load({response=record,ok=true,error}={}) {
   }
   assert(source.includes("if (event.key === 'Escape') event.stopPropagation()"));
   const gestures={}, classes=new Set(), captured=new Set();
-  const scroller={scrollLeft:80,classList:{add:name=>classes.add(name),remove:name=>classes.delete(name)},addEventListener:(name,fn)=>{gestures[name]=fn;},setPointerCapture:id=>captured.add(id),hasPointerCapture:id=>captured.has(id),releasePointerCapture:id=>captured.delete(id)};
-  const gestureContext={Math};vm.createContext(gestureContext);
-  vm.runInContext(extract('  const enableCompareDrag =',"  enableCompareDrag(dialog.querySelector")+'\nglobalThis.enable=enableCompareDrag;',gestureContext);gestureContext.enable(scroller);
+  const scroller={scrollLeft:80,scrollTop:35,scrollWidth:880,clientWidth:375};
+  const surface={scrollLeft:0,scrollTop:0,classList:{add:name=>classes.add(name),remove:name=>classes.delete(name)},addEventListener:(name,fn)=>{gestures[name]=fn;},setPointerCapture:id=>captured.add(id),hasPointerCapture:id=>captured.has(id),releasePointerCapture:id=>captured.delete(id)};
+  const gestureContext={Math,dialog:scroller};vm.createContext(gestureContext);
+  vm.runInContext(extract('  const enableCompareDrag =',"  enableCompareDrag(dialog.querySelector")+'\nglobalThis.enable=enableCompareDrag;',gestureContext);gestureContext.enable(surface);
   const point=(x,y,extra={})=>({pointerType:'mouse',isPrimary:true,button:0,pointerId:7,clientX:x,clientY:y,target:{closest:()=>null},preventDefault(){this.prevented=true;},...extra});
   gestures.pointerdown(point(240,80));const horizontal=point(170,82);gestures.pointermove(horizontal);
   assert.equal(scroller.scrollLeft,150);assert(horizontal.prevented&&captured.has(7)&&classes.has('is-dragging'));
@@ -101,6 +102,12 @@ async function load({response=record,ok=true,error}={}) {
     assert(!nativeSwipe.prevented&&!captured.size&&!classes.size,'Touch and pen swipes remain entirely native');
     assert.equal(scroller.scrollLeft,beforeNativeSwipe,'JavaScript must not drive touch momentum');
   }
+  assert.equal(scroller.scrollTop,35,'Dragging the table never changes vertical position');
+  assert.deepEqual([surface.scrollLeft,surface.scrollTop],[0,0],'Only the outer dialog scrolls');
+  scroller.clientWidth=scroller.scrollWidth;
+  gestures.pointerdown(point(240,80));const fits=point(120,80);gestures.pointermove(fits);
+  assert(!fits.prevented&&!captured.size&&!classes.size,'When the table fits the dialog, leave gestures alone');
+  assert.equal(scroller.scrollLeft,beforeNativeSwipe);
   function sharedSelection(lang,hash='',stored='["en-old"]',common=null,url=lang==='en'?'/en/items/':'/items/') {
     const context={lang,URL,URLSearchParams,Set,Array,JSON,storageKey:'selection',location:{hash,href:'https://example.test/en/product/current/?category=test#product-en-current'},localStorage:{getItem:()=>common},sessionStorage:{getItem:()=>stored}};
     context.shared={pages:{product:{url}}};

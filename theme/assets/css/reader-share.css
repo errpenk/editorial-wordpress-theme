@@ -81,8 +81,6 @@ html[lang^="zh"] .lux-academy-reader .lux-reader-copy figure figcaption {
   max-width: 100%;
   margin: 28px 0;
   border: 1px solid #c9c9c9;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
 }
 .lux-reader-table-wrap:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .lux-reader-table-wrap table {

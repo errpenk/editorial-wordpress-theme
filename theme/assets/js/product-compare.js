@@ -54,6 +54,16 @@
   dialog.innerHTML = `<header class="lux-compare-header" tabindex="-1"><div class="lux-compare-share" data-share-ui></div><div class="lux-compare-controls"><select id="lux-compare-picker" data-compare-picker aria-label="${escape(pickerPrompt)}"><option value="">${escape(pickerPrompt)}</option></select></div><button type="button" data-compare-close>${text('关闭', 'Close')}</button></header><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
   document.body.append(tray, dialog);
   const results = dialog.querySelector('[data-compare-results]');
+  const header = dialog.querySelector('.lux-compare-header');
+  // The toolbar wraps on phones. Pin the product headings beneath it only
+  // when there is still room to read a row in the dialog.
+  const layout = new ResizeObserver(() => {
+    if (!dialog.open) return;
+    const top = header.offsetHeight;
+    const labels = results.querySelector('thead')?.offsetHeight || 0;
+    dialog.style.setProperty('--lux-compare-top', dialog.clientHeight - top - labels >= 96 ? top + 'px' : 'auto');
+  });
+  [dialog, header, results].forEach(node => layout.observe(node));
   const picker = dialog.querySelector('[data-compare-picker]');
   const status = tray.querySelector('[data-compare-status]');
   if (comparisonUrl()) {
@@ -160,7 +170,7 @@
   };
   const openComparison = () => {
     if (!dialog.open) dialog.showModal();
-    dialog.querySelector('.lux-compare-header').focus({preventScroll: true});
+    header.focus({preventScroll: true});
     refresh();
   };
   const change = id => {
@@ -190,35 +200,36 @@
     else if (event.target.closest('[data-compare-retry]')) refresh();
     else if (event.target === dialog || event.target.closest('[data-compare-close]')) dialog.close();
   });
-  const enableCompareDrag = scroller => {
+  const enableCompareDrag = surface => {
     let drag;
     const end = event => {
       if (!drag || (event && event.pointerId !== drag.id)) return;
       const id = drag.id;
       drag = null;
-      scroller.classList.remove('is-dragging');
-      if (scroller.hasPointerCapture(id)) scroller.releasePointerCapture(id);
+      surface.classList.remove('is-dragging');
+      if (surface.hasPointerCapture(id)) surface.releasePointerCapture(id);
     };
-    scroller.addEventListener('pointerdown', event => {
+    surface.addEventListener('pointerdown', event => {
       // Touch and pen retain the browser's native scrolling and momentum.
       if (event.pointerType !== 'mouse' || !event.isPrimary || event.button !== 0 || event.target.closest('button, a, input, select')) return;
-      drag = {id: event.pointerId, x: event.clientX, y: event.clientY, left: scroller.scrollLeft, active: false};
+      if (dialog.scrollWidth <= dialog.clientWidth) return;
+      drag = {id: event.pointerId, x: event.clientX, y: event.clientY, left: dialog.scrollLeft, active: false};
     });
-    scroller.addEventListener('pointermove', event => {
+    surface.addEventListener('pointermove', event => {
       if (!drag || event.pointerId !== drag.id) return;
       const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
       if (!drag.active && Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { drag = null; return; }
       if (!drag.active && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
         drag.active = true;
-        scroller.setPointerCapture(event.pointerId);
-        scroller.classList.add('is-dragging');
+        surface.setPointerCapture(event.pointerId);
+        surface.classList.add('is-dragging');
       }
       if (!drag.active) return;
       event.preventDefault();
-      scroller.scrollLeft = drag.left - dx;
+      dialog.scrollLeft = drag.left - dx;
     }, {passive: false});
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => scroller.addEventListener(type, end));
-    scroller.addEventListener('pointerleave', event => { if (!drag?.active) end(event); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => surface.addEventListener(type, end));
+    surface.addEventListener('pointerleave', event => { if (!drag?.active) end(event); });
   };
   enableCompareDrag(dialog.querySelector('.lux-compare-scroll'));
   dialog.addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });

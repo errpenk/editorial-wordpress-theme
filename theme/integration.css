@@ -519,10 +519,21 @@ html.dark body.lux-academy-page {
   color: var(--lux-muted);
   font: 500 18px/1.6 var(--lux-page-heading);
 }
+/* A wide table may pan sideways. Let vertical gestures continue in the
+   page or reader, including inside the WordPress table block. */
+.lux-reader-table-wrap,
+.wp-block-table,
+.lux-cms-prose > table {
+  height: auto;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+.wp-block-table:has(> .lux-reader-table-wrap) { overflow: visible; }
 .lux-reader-table-wrap {
   max-width: 100%;
   margin: 34px 0;
-  overflow-x: auto;
   border: 1px solid var(--lux-line);
 }
 .lux-reader-table-wrap table {
@@ -713,15 +724,18 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 }
 .lux-search-suggestions { display: grid; gap: 32px; padding-top: 8px; }
 .lux-search-suggestions section { padding: 0 !important; margin: 0 !important; border: 0 !important; }
-.lux-search-sizes {
-  display: grid; grid-template-columns: repeat(5, minmax(44px, auto));
-  max-width: 380px; justify-content: space-between;
+.lux-search-popular {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(16px, 4vw, 32px);
 }
 .lux-search-suggestions :is(button,a), .lux-search-retry {
   display: flex; align-items: center; min-height: 44px; color: #111;
   font: 400 14px/1.35 var(--lux-sans); text-decoration: none; text-align: left;
 }
-.lux-search-sizes button { white-space: nowrap; }
+.lux-search-dialog .lux-search-popular button {
+  min-width: 0; white-space: normal; overflow-wrap: anywhere;
+  line-height: 1.5 !important; text-wrap: balance; padding-block: 6px;
+}
 .lux-search-links a { width: fit-content; }
 .lux-search-summary {
   position: relative; display: flex; align-items: center; justify-content: space-between;
@@ -769,7 +783,7 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 }
 @media (max-width:360px) {
   .lux-search-field input::placeholder { font-size: 14px; }
-  .lux-search-sizes button { font-size: 13px; }
+  .lux-search-popular button { font-size: 13px; }
 }
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }

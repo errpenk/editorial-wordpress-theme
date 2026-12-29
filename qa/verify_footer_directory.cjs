@@ -21,6 +21,7 @@ for (const alt of ['Current WordPress mark', '']) {
     selectors[key] = element('div');
   selectors['a[href^="mailto:"]'] = {parentElement: element('div')};
   const grid = selectors['.lux-footer-grid'], classes = new Set();
+  grid.before = intro => { grid.band = intro; };
   grid.classList = {contains: key => classes.has(key), add: key => classes.add(key)};
   const story = selectors['.lux-footer-brand-main'];
   story.textContent = 'Current description';
@@ -37,9 +38,13 @@ for (const alt of ['Current WordPress mark', '']) {
   assert.equal(marks[0].firstElementChild, selectors[':scope > img']);
   assert.deepEqual(marks[0].firstElementChild, image);
   assert.equal(story.replacement.children[1], story, 'Preserve the authored profile in its disclosure');
-  assert.equal(grid.children.filter(node => node.open).length, 4);
+  assert.equal(grid.band.className, 'lux-directory-intro');
+  assert.equal(grid.band.firstElementChild, selectors['.lux-newsletter:not(.lux-home-inline-newsletter)']);
+  assert.equal(grid.children.length, 4);
+  assert(grid.children.every(node => node.open));
   desktop.matches = false;
   desktop.sync();
-  assert(grid.children.slice(1).every(node => !node.open && node.firstElementChild.tabIndex === 0));
+  assert(grid.children.every(node => !node.open && node.firstElementChild.tabIndex === 0));
+  assert.equal(grid.band.children.at(-1), selectors['.lux-footer-social']);
 }
 console.log('PASS footer logo reuse, accessible home links, profile and responsive disclosures.');

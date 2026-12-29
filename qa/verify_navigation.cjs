@@ -59,6 +59,40 @@ vm.runInNewContext(source.slice(source.indexOf('  const categoryPaths ='),source
 assert.deepEqual(categoryLinks.map(link => link.hash), ['', '', '#product-catalogue', '#product-catalogue']);
 console.log('PASS category menus open from the top, retaining explicit local fragments and external links.');
 
+// One instance of the menu can span several catalogue routes and fragment jumps.
+const currentNav = source.slice(source.indexOf('  const navPath ='), source.indexOf('  syncCurrentNav();'));
+for (const base of ['/', '/en/']) {
+  const anchor = (path) => Object.assign(new URL(base + path, 'https://example.test/'), {
+    classList: {toggle(name, active) { this[name] = active; }},
+    setAttribute(name, value) { this[name] = value; }, removeAttribute(name) { delete this[name]; }
+  });
+  const children = ['new/', 'product/', 'caviar/'].map(anchor);
+  const links = ['', 'product', 'recipe', 'blog', 'brand', 'gallery'].map(slug => {
+    const link = anchor(slug ? slug + '/' : '');
+    const submenu = slug === 'product' ? children : slug === 'brand' ? [anchor('brand/#map')] : [];
+    link.parentElement = {querySelectorAll: () => submenu};
+    return [(slug || 'index') + '.html', slug, [], link];
+  });
+  const context = {location: anchor(''), pageItems: links, collections: [base + 'additional/']};
+  vm.runInNewContext(currentNav + '\nthis.sync = syncCurrentNav;', context);
+  for (const [path, name, child] of [
+    ['', 'index'], ['new/', 'product', 'new/'], ['product/', 'product', 'product/'],
+    ['caviar?sort=asc', 'product', 'caviar/'], ['additional/', 'product'], ['product/new/', 'product'],
+    ['blog/tartare/', 'blog'], ['recipe/gallery/', 'recipe'], ['news/recipe/', 'brand'],
+    ['brand/#map', 'brand', 'brand/#map'], ['gallery.html', 'gallery'], ['blogger/', null]
+  ]) {
+    context.location = anchor(path);
+    context.sync();
+    const active = links.filter(item => item[3].classList.active);
+    assert.deepEqual(active.map(item => item[0]), name ? [name + '.html'] : [], path);
+    const marked = links.flatMap(item => item[3].parentElement.querySelectorAll()).filter(link => link['aria-current']);
+    assert.deepEqual(marked.map(link => link.href), child ? [anchor(child).href] : [], path);
+    if (path === 'product/new/') assert.equal(active[0][3]['aria-current'], 'location');
+    if (path === 'product/') assert.equal(active[0][3]['aria-current'], 'page');
+  }
+}
+console.log('PASS drawer current page, parent sections, category switches and localized paths.');
+
 // Keep the header transparent through the photograph, excluding the white
 // introduction below it. Recalculate the crossing point on breakpoint changes.
 {

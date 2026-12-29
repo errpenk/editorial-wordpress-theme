@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('theme/assets/js/search.js', 'utf8');
 const api = {};
-vm.runInNewContext(source.slice(0, source.indexOf('(() => {')) + '\nthis.matches = luxSearchMatches; this.preview = luxSearchExcerpt;', api);
+vm.runInNewContext(source.slice(0, source.indexOf('(() => {')) + '\nthis.matches = luxSearchMatches; this.preview = luxSearchExcerpt; this.popular = luxPopularSearches;', api);
 const record = (type, title, sortDate, text = '') => ({type, title, sortDate, searchText: title + ' ' + text});
 const records = [
   record('blog', 'sample guide', '2025'),
@@ -79,3 +79,42 @@ assert.deepEqual(bySize('100 ml'), ['Tin oil']);
 assert.deepEqual(bySize('1公斤'), ['Tasting tin', 'Wholesale tin']);
 assert.deepEqual(bySize('30 g'), ['Tasting tin']);
 console.log('PASS bilingual pack sizes, precise units and kilogram equivalents.');
+
+const products = Array.from({length: 24}, (_, i) => ({
+  type: 'product', category: i < 12 ? 'caviar' : 'fruit', href: '/test/' + i,
+  title: (i < 12 ? 'Roe ' : 'Fruit ') + i + ' · 100 g',
+}));
+const pool = products.concat(
+  products.map(item => ({...item, title:item.title.replace('100 g', '50 g')})),
+  {...products[0], type: 'page', title: 'Editorial'},
+  {...products[0], href: '', title: 'Missing link'},
+  {...products[0], category: 'packaging', title: 'Caviar packaging'},
+);
+for (let round = 0; round < 12; round++) {
+  const terms = api.popular(pool);
+  assert.equal(terms.length, 10);
+  assert.equal(new Set(terms).size, 10);
+  assert.equal(terms.filter(t => t.startsWith('Roe ')).length, 6);
+  assert.equal(terms.filter(t => t.startsWith('Fruit ')).length, 4);
+  for (const term of terms) {
+    assert(!term.includes('·'));
+    assert(api.matches(pool, term.split(' ')).some(item => item.title.startsWith(term + ' ·')));
+  }
+}
+assert.equal(api.popular([]).length, 0);
+assert.equal(api.popular(products.slice(0, 3)).length, 3);
+const related = [
+  {...products[0], title: 'Black sample · 10 g'},
+  {...products[1], title: 'Sample (Demo)', brand: 'Demo'},
+];
+assert.deepEqual(Array.from(api.popular(related)).sort(), ['Black sample', 'Sample']);
+assert.equal(api.matches(related, ['Sample'])[0], related[1]);
+const variants = [
+  {...products[0], title: 'Sample Oscetra'},
+  {...products[1], title: 'Sample Oscietra (Demo)', brand: 'Demo'},
+];
+for (const variant of variants) {
+  const [name] = api.popular([variant]);
+  assert.equal(api.matches(variants, name.split(' '))[0], variant, 'Selected spelling comes before alternate spellings');
+}
+console.log('PASS popular searches use six caviar and four other distinct, searchable product names.');

@@ -42,6 +42,34 @@ for (const mobile of [false, true]) for (const reduced of [false, true]) {
 }
 console.log('PASS category replacement, All, repeated clicks, empty results and desktop/mobile filters preserve scroll position.');
 
+// On a short screen a selection near the end should reopen in the list,
+// without moving the drawer header, action row or underlying catalogue.
+{
+  const options = {scrollHeight: 420, clientHeight: 160, scrollTop: 0};
+  const current = {offsetTop: 272, offsetHeight: 44, closest: s => s === '.lux-filter-options' && options};
+  const filterPanel = {scrollTop: 20};
+  const filterTitle = {focus(options) { assert.equal(options.preventScroll, true); }};
+  const drawer = {
+    inert: true, open: false, querySelector: () => current,
+    showModal() { this.open = true; }, close() { this.open = false; }
+  };
+  const filterToggle = {
+    addEventListener(type, cb) { this[type] = cb; }, setAttribute(key, value) { this[key] = value; }
+  };
+  vm.runInNewContext(source.slice(source.indexOf('  const setFiltersOpen ='),
+    source.indexOf('  if (filterPanel && filterToggle && drawer.showModal)')),
+    {filterPanel, filterTitle, filterToggle, drawer});
+  filterToggle.click();
+  assert.equal(drawer.inert, false);
+  assert.equal(filterPanel.scrollTop, 0);
+  assert.equal(options.scrollTop, 214);
+  drawer.close(); // Escape can restore focus before the asynchronous close event.
+  filterToggle.click();
+  assert.equal(drawer.open, true);
+  filterToggle.click();
+  assert.equal(filterToggle['aria-expanded'], 'false');
+}
+
 // Exercise the real control and pager setup together. Count DOM writes rather
 // than timing the VM so the workload is reproducible on different machines.
 const core = fs.readFileSync('theme/assets/js/core.js', 'utf8');
