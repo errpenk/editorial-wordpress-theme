@@ -862,7 +862,7 @@ html[lang="en"] .lux-market-insights-page #market-judgement .lux-ms-card[data-ma
   transform-style: preserve-3d;
   transition: transform .72s cubic-bezier(.2, .75, .2, 1);
 }
-.lux-section-flip:is(.is-flipped, .is-auto-flipped) .lux-section-flip-inner { transform: rotateY(180deg); }
+.lux-section-flip:is(.is-flipped, :has(.is-icon-playing)) .lux-section-flip-inner { transform: rotateY(180deg); }
 @media (hover: hover) and (pointer: fine) {
   .lux-section-flip:hover .lux-section-flip-inner { transform: rotateY(180deg); }
 }
@@ -1214,7 +1214,7 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
   transform-style: preserve-3d;
   transition: transform .6s cubic-bezier(.2,.7,.2,1);
 }
-.lux-flip-orbit:is(:hover, :focus-visible, .is-flipped, .is-auto-flipped) .lux-flip-orbit-inner { transform: rotateY(180deg); }
+.lux-flip-orbit:is(:hover, :focus-visible, .is-flipped, :has(.is-icon-playing)) .lux-flip-orbit-inner { transform: rotateY(180deg); }
 .lux-flip-orbit-front,
 .lux-flip-orbit-back {
   position: absolute;
@@ -1773,7 +1773,7 @@ html[lang] body.lux-import-export-page .lux-ms-card h3[lang="en"] { font-family:
     }
     /* Preserve the native mouse, keyboard and touch controls without a 3D spin. */
     & :is(.lux-section-flip-back,.lux-flip-orbit-back) { opacity: 0; background-color: white !important; }
-    & :is(.lux-section-flip,.lux-flip-orbit):is(.is-flipped,.is-auto-flipped,:focus-visible) :is(.lux-section-flip-back,.lux-flip-orbit-back) { opacity: 1; }
+    & :is(.lux-section-flip,.lux-flip-orbit):is(.is-flipped,:has(.is-icon-playing),:focus-visible) :is(.lux-section-flip-back,.lux-flip-orbit-back) { opacity: 1; }
     @media (hover: hover) {
       & :is(.lux-section-flip,.lux-flip-orbit):hover :is(.lux-section-flip-back,.lux-flip-orbit-back) { opacity: 1; }
     }

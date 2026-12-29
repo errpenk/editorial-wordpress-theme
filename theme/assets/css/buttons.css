@@ -70,6 +70,8 @@
       linear-gradient(-45deg, transparent 47%, currentColor 48% 52%, transparent 53%);
   }
   @media (prefers-reduced-motion: no-preference) {
+    @keyframes lux-menu-lines { 45% { box-shadow: 0 -8px currentColor, 0 8px currentColor; } }
+    .lux-menu[aria-expanded=false].is-icon-playing::before { animation: lux-menu-lines .8s ease-in-out; }
     .lux-menu::before { transition: box-shadow .25s ease, rotate .28s ease; }
     .lux-menu[aria-expanded=false]:is(:hover,:focus-visible)::before {
       box-shadow: 0 -8px currentColor, 0 8px currentColor;
@@ -1167,6 +1169,7 @@
   .lux-header.is-menu-open :is(.lux-brand,.lux-contact-action,.lux-lang) { pointer-events:none; }
   @media(min-width:768px) {
     .lux-nav-toggle svg { opacity:0 }
+    .lux-nav-toggle svg.is-icon-playing,
     .lux-nav-item:is(:focus-within,:hover,.is-expanded) .lux-nav-toggle svg { opacity:1 }
     .lux-nav:has(.lux-nav-item:hover) > .lux-nav-item:not(:hover,:focus-within) > a { opacity:.5 }
   }
@@ -1315,9 +1318,12 @@
   .lux-footer .lux-directory .lux-footer-social img[src*="rednote.svg"] { --mono: grayscale(1) contrast(5); }
   /* Social links move into the dark band only when the directory collapses. */
   .lux-footer .lux-directory-intro .lux-footer-social img { filter: var(--mono) invert(1) !important; }
-  .lux-footer .lux-directory .lux-footer-social :is(a,button):is(:hover,:focus-visible,:active) img {
+  .lux-footer .lux-directory .lux-footer-social :is(a,button):is(:hover,:focus-visible,:active) img,
+  .lux-footer .lux-directory .lux-footer-social img.is-icon-playing {
     filter: var(--mono) invert(22%) sepia(100%) saturate(137%) hue-rotate(125deg) brightness(289%) !important;
-    @media (prefers-reduced-motion: no-preference) { transform: translateY(-2px); }
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.is-icon-playing) { transform: translateY(-2px); }
+    }
   }
   .lux-footer .lux-directory .lux-directory-profile > summary {
     display: flex !important;

@@ -36,16 +36,3 @@ document.querySelectorAll("[data-chef-carousel]").forEach((carousel) => {
     });
   }
 });
-
-if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  document.querySelectorAll(".lux-new-filmstrip").forEach((strip) => {
-    let timer;
-    new IntersectionObserver(([entry]) => {
-      clearTimeout(timer);
-      strip.classList.remove("is-auto-flipped");
-      if (!entry.isIntersecting) return;
-      requestAnimationFrame(() => strip.classList.add("is-auto-flipped"));
-      timer = setTimeout(() => strip.classList.remove("is-auto-flipped"), 1250);
-    }, { threshold: .42 }).observe(strip);
-  });
-}

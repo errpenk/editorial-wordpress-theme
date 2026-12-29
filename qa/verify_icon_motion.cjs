@@ -3,30 +3,31 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const core = fs.readFileSync("theme/assets/js/core.js", "utf8");
 const source = core.slice(core.indexOf("const initLuxIconMotion ="), core.indexOf("const initLuxScrollReveal ="));
-const icon = () => ({
-  nodeType: 1, isConnected: true, matches: () => true, querySelectorAll: () => [],
-  classList: Object.assign(new Set(), {remove(name) { this.delete(name); }}),
+const icon = (floating = false) => ({
+  nodeType: 1, dataset: {}, isConnected: true, matches: () => true, querySelectorAll: () => [],
+  closest: selector => floating && selector.includes("dialog"),
+  classList: Object.assign(new Set(), {remove(name) { this.delete(name); }, contains(name) { return this.has(name); }}),
 });
-const first = icon(), inserted = icon();
+const first = icon(), inserted = icon(), reader = icon(true);
 inserted.dataset = {citySymbol:"test"};
 const listeners = {};
 const card = {addEventListener(type, fn) { listeners[type] = fn; }, querySelector: () => inserted};
-const targets = new Set(), pending = new Set();
+const targets = new Map(), pending = new Set();
 const reduced = {matches: false, addEventListener(event, callback) { this.change = callback; }};
 let intersect, mutate;
 const context = {
   window: {IntersectionObserver: true}, matchMedia: () => reduced,
-  document: {body:{}, querySelector: () => ({offsetHeight:64}),
-    querySelectorAll: selector => selector === "#cities .lux-ms-card" ? [card] : [first]},
+  document: {body:{}, getElementById: () => null, querySelector: selector => selector === ".lux-header" ? {offsetHeight:64} : null,
+    querySelectorAll: selector => selector === "#cities .lux-ms-card" ? [card] : [first, reader]},
   IntersectionObserver: class {
     constructor(callback, options) {
       intersect = callback;
-      assert.equal(options.rootMargin, "-64px 0px 0px");
+      this.margin = options.rootMargin || "0px";
       assert(options.threshold.includes(0) && options.threshold.includes(.05) && options.threshold.includes(.6));
     }
-    observe(target) { targets.add(target); }
-    unobserve(target) { targets.delete(target); }
-    disconnect() { targets.clear(); }
+    observe(target) { targets.set(target, this); }
+    unobserve(target) { if (targets.get(target) === this) targets.delete(target); }
+    disconnect() { for (const target of targets.keys()) this.unobserve(target); }
   },
   MutationObserver: class {
     constructor(callback) { mutate = callback; }
@@ -39,7 +40,16 @@ const context = {
 vm.runInNewContext(source + "\ninitLuxIconMotion();", context);
 const move = (target, fraction) => intersect([{target, isIntersecting: fraction > 0, intersectionRatio: fraction}]);
 const playing = target => target.classList.has("is-icon-playing");
-assert(targets.has(first));
+assert.equal(targets.get(first).margin, "-64px 0px 0px");
+assert.equal(targets.get(reader).margin, "0px", "An open reader covers the page masthead.");
+for (const target of [first, reader]) {
+  for (let visit = 0; visit < 3; visit++) {
+    move(target, 1);
+    assert(playing(target), "Normal page and reader icons must replay, even before a previous timer expires.");
+    move(target, 0);
+    assert(!playing(target) && pending.size === 0);
+  }
+}
 move(first, .1);
 assert(!playing(first));
 move(first, .8);

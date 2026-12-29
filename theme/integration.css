@@ -65,23 +65,55 @@ option { background-color: var(--lux-panel); color: var(--lux-ink); }
    retaining button positions and the direction of rotated controls. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes lux-draw-line {
-    from { stroke-dasharray: 0 110; }
-    to { stroke-dasharray: 110 0; }
+    from { stroke-dasharray: 2 34; opacity: .46; }
+    to { stroke-dasharray: 36 0; }
+  }
+  @keyframes lux-icon-pose {
+    from { transform: none; }
+    45%, 55% { transform: var(--pose); }
+  }
+  @keyframes lux-icon-lift {
+    from { translate: 0 0; }
+    45% { translate: 0 -3px; }
   }
   .lux-symbol > [style] {
     transform-box: fill-box;
     transform-origin: center;
     transition: transform .42s cubic-bezier(.22,.61,.36,1);
   }
-  .lux-symbol.is-icon-playing,
+  /* Always start entry motion at rest, including while touch hover or
+     keyboard focus holds the underlying pose. Keep actual hover independent. */
+  .lux-symbol.is-icon-playing > [style] {
+    transition: none;
+    animation: lux-icon-pose 1s cubic-bezier(.22,.61,.36,1);
+  }
+  .lux-symbol.is-icon-playing .lux-ink,
+  [data-icon="train"] .lux-symbol.is-icon-playing > :is(rect,path:first-of-type) {
+    animation: lux-draw-line .9s ease-in-out;
+  }
   :is(.lux-market-feature,.lux-home-partnership-manufacturing-advantages > div,
     .lux-home-why-benefits article,.lux-partnership-cases-grid article,.lux-card-photo,
     .lux-contact-services .glass-panel,button,a,li,[data-icon]):is(:hover,:focus-visible) .lux-symbol {
     & > [style] { transform: var(--pose); }
     & .lux-ink { animation: lux-draw-line .85s ease-in; }
   }
-  /* The existing line art on cards and reader tools keeps its own geometry. */
-  svg.is-icon-playing:not(.lux-symbol,.lux-city-symbol,.lux-home-field-controls svg),
+  /* Trace the full drawing. Many information icons end in a single dot. */
+  svg.is-icon-playing:not(.lux-symbol,.lux-city-symbol,.lux-share-brand,.lux-gallery-play svg,.lux-home-field-controls svg,.lux-back-to-top svg)
+    > :is(path,circle,rect,line,polyline,polygon,ellipse) {
+    animation: lux-draw-line .88s ease-in-out;
+  }
+  .lux-new-filmstrip .lux-filmstrip-icon.is-icon-playing > :is(path,circle) { animation-delay: .4s; }
+  .lux-footer-social img.is-icon-playing, .lux-share-brand.is-icon-playing,
+  .lux-gallery-play svg.is-icon-playing, .lux-back-to-top svg.is-icon-playing path:last-child {
+    animation: lux-icon-lift .8s ease-in-out;
+  }
+  .lux-down-hover > span.is-icon-playing { --pose: rotate(90deg); }
+  :is(.lux-brand-news-event-link,.lux-brand-news-links > a) > span.is-icon-playing { --pose: translateX(6px); }
+  :is(.lux-down-hover,.lux-brand-news-event-link,.lux-brand-news-links > a) > span.is-icon-playing {
+    animation: lux-icon-pose .85s ease-in-out;
+  }
+  @keyframes lux-map-pulse { 50% { scale: 1.12; } }
+  .lux-osm-marker.is-icon-playing { animation: lux-map-pulse .75s ease-in-out; }
   :is(.lux-brand-promise-card,.lux-cert-network-marks > span,.lux-cert-capability-grid article,
     .lux-cert-partnership-notes article,.lux-channel-service-grid article,.lux-ms-card,
     .lux-footprint-card,.lux-market-metric,.lux-why-image-strip > span,.lux-flip-orbit,
@@ -95,7 +127,13 @@ option { background-color: var(--lux-panel); color: var(--lux-ink); }
   }
   /* Reset a persistent touch hover or keyboard focus while the icon is offscreen. */
   svg.is-icon-away :is(.lux-ink,path:last-of-type) { animation: none !important; }
-  svg.lux-symbol.is-icon-away > [style] { transform: none !important; }
+  svg.lux-symbol.is-icon-away > [style],
+  :is(.lux-global-search-trigger,.lux-event-meta,.lux-search-field,.lux-caviar-search,.lux-faq-search) > svg.is-icon-away circle,
+  :is(.lux-view-icon,.lux-gallery-layout button) svg.is-icon-away rect,
+  .lux-core-shop svg.is-icon-away path:last-child {
+    transition: none !important;
+    transform: none !important;
+  }
   :is(.lux-global-search-trigger,.lux-event-meta,.lux-search-field,.lux-caviar-search,.lux-faq-search) > svg circle,
   :is(.lux-view-icon,.lux-gallery-layout button) svg rect, .lux-back-to-top svg path:last-child {
     transition: transform .3s ease;

@@ -98,8 +98,8 @@ html[lang^="en"] .lux-new-filmstrip figcaption strong { font-family: var(--lux-e
 .lux-new-filmstrip .lux-filmstrip-icon { width: clamp(38px, 4vw, 58px); height: clamp(38px, 4vw, 58px); fill: none; stroke: var(--lux-gold); stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
 .lux-new-filmstrip figure:is(:hover, :focus-visible) img { transform: rotateY(-180deg); }
 .lux-new-filmstrip figure:is(:hover, :focus-visible) figcaption { transform: rotateY(0); }
-.lux-new-filmstrip.is-auto-flipped figure img { transform: rotateY(-180deg); }
-.lux-new-filmstrip.is-auto-flipped figure figcaption { transform: rotateY(0); }
+.lux-new-filmstrip figure:has(.lux-filmstrip-icon.is-icon-playing) img { transform: rotateY(-180deg); }
+.lux-new-filmstrip figure:has(.lux-filmstrip-icon.is-icon-playing) figcaption { transform: rotateY(0); }
 .lux-new-filmstrip figure:nth-child(2) :is(img, figcaption) { transition-delay: 70ms; }
 .lux-new-filmstrip figure:nth-child(3) :is(img, figcaption) { transition-delay: 140ms; }
 .lux-new-filmstrip figure:nth-child(4) :is(img, figcaption) { transition-delay: 210ms; }

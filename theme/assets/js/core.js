@@ -1040,13 +1040,17 @@ const initLuxMobileParallax = () => {
   sync();
 };
 
-// An icon can enter the viewport long after its card, including in an open
-// reader. Play its normal hover pose once, then release it back to the user.
+// Watch individual drawings, not the top of a section. In a long row the
+// last icon may be several mobile screens below the first.
 const initLuxIconMotion = () => {
   if (!("IntersectionObserver" in window)) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const selector = "svg:is(.lux-symbol,.lux-city-symbol,.lux-lucide,.lux-brand-promise-icon,.lux-filmstrip-icon,.tc-icon,.tc-check," +
-    "[aria-hidden=true][stroke=currentColor])";
+  const selector = [
+    "svg:is(.lux-symbol,.lux-city-symbol,.lux-lucide,.lux-brand-promise-icon,.lux-filmstrip-icon,.tc-icon,.tc-check,.lux-share-brand,[aria-hidden=true][stroke=currentColor])",
+    ".lux-corner-action svg", ".lux-gallery-play svg", ".lux-nav-toggle svg", ".lux-menu",
+    ".lux-footer-social img", ".lux-osm-marker", ".lux-down-hover > span[aria-hidden=true]",
+    ":is(.lux-brand-news-event-link,.lux-brand-news-links > a) > span[aria-hidden=true]:last-child",
+  ].join(",");
   const playing = new Map();
   let visible = new WeakSet();
   const release = icon => {
@@ -1062,8 +1066,9 @@ const initLuxIconMotion = () => {
     if (playing.has(icon)) return;
     icon.classList.remove("is-icon-away");
     icon.classList.add("is-icon-playing");
-    // The stepped city drawings finish later than the regular .85s strokes.
-    playing.set(icon, setTimeout(() => release(icon), icon.dataset?.citySymbol ? 1600 : 900));
+    // Allow time for the reverse side of a filmstrip tile to come into view.
+    const extended = icon.dataset.citySymbol || icon.classList.contains("lux-filmstrip-icon");
+    playing.set(icon, setTimeout(() => release(icon), extended ? 1600 : 1150));
   };
   document.querySelectorAll("#cities .lux-ms-card").forEach(card => {
     const replay = event => {
@@ -1074,8 +1079,7 @@ const initLuxIconMotion = () => {
     card.addEventListener("pointerenter", replay);
     card.addEventListener("focusin", replay);
   });
-  const header = document.querySelector(".lux-header")?.offsetHeight || 0;
-  const observer = new IntersectionObserver(entries => {
+  const onView = entries => {
     if (reduced.matches) return;
     for (const {target, isIntersecting, intersectionRatio} of entries) {
       // Edge contact may still count as intersecting with zero pixels visible.
@@ -1086,10 +1090,22 @@ const initLuxIconMotion = () => {
         play(target);
       }
     }
-  }, {threshold: [0, .05, .6], rootMargin: `-${header}px 0px 0px`});
-  const watch = icon => observer.observe(icon);
+  };
+  const header = document.querySelector(".lux-header")?.offsetHeight || 0;
+  const threshold = [0, .05, .6];
+  const observer = new IntersectionObserver(onView, {threshold, rootMargin: `-${header}px 0px 0px`});
+  // Dialogs and fixed controls sit above the masthead. Applying its inset
+  // here would permanently exclude their top row from the viewport.
+  const overlay = new IntersectionObserver(onView, {threshold});
+  let disconnectGuide;
+  const watch = icon => {
+    if (icon.closest(".lux-nav:not(.open)")) return;
+    const floating = icon.closest(".lux-header,dialog,[popover],.lux-reader-body,.lux-product-body,.lux-footer-modal-body");
+    (floating ? overlay : observer).observe(icon);
+  };
   const forget = icon => {
     observer.unobserve(icon);
+    overlay.unobserve(icon);
     leave(icon);
     icon.classList.remove("is-icon-away");
   };
@@ -1097,9 +1113,65 @@ const initLuxIconMotion = () => {
     if (node.nodeType !== 1) return;
     if (node.matches(selector)) visit(node);
     node.querySelectorAll(selector).forEach(visit);
+    if (node.id === "purchase-tab") scanGuide(node, visit);
+  };
+  // The guide constructs its controls inside an open shadow root before
+  // mounting. Only inspect that component, never third-party widgets.
+  const scanGuide = (host, visit) => {
+    const root = host?.shadowRoot;
+    if (!root) return;
+    disconnectGuide?.();
+    if (visit === forget) return;
+    const bag = root.querySelector("#trigger svg");
+    const panel = root.querySelector("#purchase");
+    const wechat = root.querySelector("#weixin");
+    const bar = panel?.querySelector(".order-nav");
+    if (!bag || !bar || !wechat) return;
+    const controls = panel.querySelectorAll("svg, .social img");
+    let drawer;
+    // The sticky order navigation masks part of the panel even on a
+    // short screen. Resize with wrapped labels and changes in orientation.
+    const update = () => {
+      drawer?.disconnect();
+      if (!panel.open) return controls.forEach(leave);
+      drawer = new IntersectionObserver(onView, {
+        root: panel, threshold, rootMargin: `-${bar.offsetHeight}px 0px 0px`,
+      });
+      controls.forEach(icon => drawer.observe(icon));
+    };
+    // A quick reopen can interrupt the close transition without the
+    // dialog ever leaving the screen. Reset when its open state changes.
+    const toggle = dialog => {
+      if (dialog === panel) {
+        if (panel.open) forget(bag);
+        else overlay.observe(bag);
+        update();
+      } else {
+        wechat.querySelectorAll("svg").forEach(wechat.open ? watch : forget);
+      }
+    };
+    const dialogs = new MutationObserver(records => records.forEach(({target}) => toggle(target)));
+    const resize = "ResizeObserver" in window ? new ResizeObserver(update) : null;
+    resize?.observe(bar);
+    for (const dialog of [panel, wechat]) {
+      dialogs.observe(dialog, {attributeFilter:["open"]});
+      toggle(dialog);
+    }
+    disconnectGuide = () => {
+      dialogs.disconnect();
+      resize?.disconnect();
+      drawer?.disconnect();
+      root.querySelectorAll("svg, .social img").forEach(forget);
+      disconnectGuide = null;
+    };
   };
   const mutations = new MutationObserver(records => {
-    for (const {addedNodes, removedNodes} of records) {
+    for (const {type, target, addedNodes, removedNodes} of records) {
+      // The menu hides via visibility, which does not affect intersection.
+      if (type === "attributes") {
+        target.querySelectorAll(".lux-nav-toggle svg").forEach(target.classList.contains("open") ? watch : forget);
+        continue;
+      }
       removedNodes.forEach(node => { if (!node.isConnected) scan(node, forget); });
       addedNodes.forEach(node => { if (node.isConnected) scan(node, watch); });
     }
@@ -1108,10 +1180,15 @@ const initLuxIconMotion = () => {
     if (reduced.matches) {
       mutations.disconnect();
       observer.disconnect();
+      overlay.disconnect();
+      disconnectGuide?.();
       playing.forEach((_, icon) => release(icon));
       visible = new WeakSet();
     } else {
       document.querySelectorAll(selector).forEach(watch);
+      scanGuide(document.getElementById("purchase-tab"), watch);
+      const nav = document.querySelector(".lux-header .lux-nav");
+      if (nav) mutations.observe(nav, {attributeFilter:["class"]});
       mutations.observe(document.body, {childList:true, subtree:true});
     }
   };
@@ -2139,49 +2216,14 @@ function initLuxAwardLightbox() {
 }
 
 function initLuxSectionFlips() {
-  const groups = [...document.querySelectorAll("[data-section-flips]")];
-  if (!groups.length) return;
-
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  groups.forEach((group) => {
-    const buttons = [...group.querySelectorAll(".lux-section-flip")];
-    buttons.forEach((button) => {
-      button.setAttribute("aria-pressed", "false");
-      button.addEventListener("click", () => {
-        const flipped = button.classList.toggle("is-flipped");
-        button.setAttribute("aria-pressed", String(flipped));
-      });
-    });
-
-    if (reducedMotion || !("IntersectionObserver" in window)) return;
-    let autoFlipped = false;
-    let timers = [];
-    const resetAutoFlip = () => {
-      timers.forEach(window.clearTimeout);
-      timers = [];
-      buttons.forEach((button) => button.classList.remove("is-auto-flipped"));
-    };
-    const flipObserver = new IntersectionObserver(([entry]) => {
-      resetAutoFlip();
-      if (!entry.isIntersecting || autoFlipped) return;
-      autoFlipped = true;
-      buttons.forEach((button, index) => {
-        timers.push(window.setTimeout(() => button.classList.add("is-auto-flipped"), 120 + index * 180));
-        timers.push(window.setTimeout(() => button.classList.remove("is-auto-flipped"), 1050 + index * 180));
-      });
-    }, { threshold: .45 });
-    flipObserver.observe(group);
-    addEventListener("pageshow", (event) => {
-      if (!event.persisted) return;
-      autoFlipped = false;
-      resetAutoFlip();
-      flipObserver.unobserve(group);
-      flipObserver.observe(group);
+  document.querySelectorAll("[data-section-flips] .lux-section-flip").forEach(button => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      const flipped = button.classList.toggle("is-flipped");
+      button.setAttribute("aria-pressed", String(flipped));
     });
   });
 }
-
-
 
 function initLuxVisionCards(principles = new Map()) {
   const cards = document.querySelectorAll('.lux-vision-page .direction-card-media');

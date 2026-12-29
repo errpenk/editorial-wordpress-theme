@@ -143,25 +143,6 @@
     catalogueReaders.forEach((reader) => catalogueObserver.observe(reader));
   }
 
-  const orbitGroup = document.querySelector(".lux-market-entry-orbits");
-  if (orbitGroup && ("IntersectionObserver" in window) && !reducedMotion) {
-    const orbits = [...orbitGroup.querySelectorAll(".lux-flip-orbit")];
-    let orbitTimers = [];
-    const resetOrbits = () => {
-      orbitTimers.forEach(clearTimeout);
-      orbitTimers = [];
-      orbits.forEach((orbit) => orbit.classList.remove("is-auto-flipped"));
-    };
-    new IntersectionObserver(([entry]) => {
-      resetOrbits();
-      if (!entry.isIntersecting) return;
-      orbits.forEach((orbit, index) => {
-        orbitTimers.push(setTimeout(() => orbit.classList.add("is-auto-flipped"), 120 + index * 180));
-        orbitTimers.push(setTimeout(() => orbit.classList.remove("is-auto-flipped"), 820 + index * 180));
-      });
-    }, { threshold: .5 }).observe(orbitGroup);
-  }
-
   const faq = document.querySelector("#faq");
   const faqVisual = faq?.querySelector(".lux-faq-scroll-visual img");
   if (faqVisual && !reducedMotion) {

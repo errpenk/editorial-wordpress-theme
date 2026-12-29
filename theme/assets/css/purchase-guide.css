@@ -24,6 +24,18 @@ button{appearance:none;padding:0;border:0;background:transparent;font:inherit}
  .tab:is(:hover,:focus-visible) path:last-child,.direct:is(:hover,:focus-visible) svg{transform:translateY(-2px)}
  :is(.pager button,.action):is(:hover,:focus-visible) path{transform:translateX(2px)}
  #copy-id:is(:hover,:focus-visible) rect{transform:translate(1px,1px)}
+ /* Start afresh even under persistent hover. The implicit final frame restores
+    the current focus/hover pose. Keep the previous arrow's rotation on its SVG. */
+ @keyframes guide-icon-cue{
+  from{transform:none}
+  45%{transform:var(--cue,translateY(-2px))}
+ }
+ :is(.pager,.action) svg.is-icon-playing path{--cue:translateX(2px)}
+ #copy-id svg.is-icon-playing rect{--cue:translate(1px,1px)}
+ .tab svg.is-icon-playing path:last-child,:is(.pager,.action) svg.is-icon-playing path,
+ #copy-id svg.is-icon-playing rect,.social :is(svg,img).is-icon-playing{
+  animation:guide-icon-cue .78s var(--glide)
+ }
 }
 [hidden]{display:none!important}
 dialog{
