@@ -1,0 +1,374 @@
+{
+  "format": "luxureat-tawk-recovery-reference-v1",
+  "notice": "Offline example with placeholder identities and inactive scheduling. Bind every node and article in the target service.",
+  "propertyId": "EXAMPLE_PROPERTY",
+  "agentId": "EXAMPLE_AGENT",
+  "siteId": "primary",
+  "timezone": "Europe/Rome",
+  "enabled": false,
+  "notifications": {
+    "failureEmail": false,
+    "slack": false,
+    "webhook": false
+  },
+  "refresh": {
+    "id": "EXAMPLE_REFRESH",
+    "name": "Refresh",
+    "cron": "*/15 * * * *",
+    "method": "GET",
+    "url": "https://example.invalid/wp-json/luxureat/v1/knowledge-refresh",
+    "continueOnFailure": false
+  },
+  "mirrorSteps": [
+    {
+      "action": "HTTP request",
+      "nodeId": "EXAMPLE_HTTP_NODE",
+      "method": "GET",
+      "url": "Use each mirror source below",
+      "continueOnFailure": false
+    },
+    {
+      "action": "Condition",
+      "match": "Any",
+      "field": "nodes.EXAMPLE_HTTP_NODE.output.data.bodyTruncated",
+      "rules": [
+        "does not exist",
+        "is false"
+      ],
+      "if": "Update Knowledge Base article",
+      "else": "End"
+    },
+    {
+      "action": "Update Knowledge Base article",
+      "siteId": "primary",
+      "target": "Use each mirror articleId below",
+      "body": "{{nodes.EXAMPLE_HTTP_NODE.output.data.body}}",
+      "leaveUnchanged": [
+        "title",
+        "subtitle",
+        "status"
+      ]
+    }
+  ],
+  "mirrors": [
+    {
+      "part": "01",
+      "id": "EXAMPLE_WORKFLOW_01",
+      "name": "Mirror 01",
+      "cron": "2-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-01.html",
+      "articleId": "EXAMPLE_ARTICLE_01",
+      "articleTitle": "Part 01"
+    },
+    {
+      "part": "02",
+      "id": "EXAMPLE_WORKFLOW_02",
+      "name": "Mirror 02",
+      "cron": "2-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-02.html",
+      "articleId": "EXAMPLE_ARTICLE_02",
+      "articleTitle": "Part 02"
+    },
+    {
+      "part": "03",
+      "id": "EXAMPLE_WORKFLOW_03",
+      "name": "Mirror 03",
+      "cron": "2-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-03.html",
+      "articleId": "EXAMPLE_ARTICLE_03",
+      "articleTitle": "Part 03"
+    },
+    {
+      "part": "04",
+      "id": "EXAMPLE_WORKFLOW_04",
+      "name": "Mirror 04",
+      "cron": "2-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-04.html",
+      "articleId": "EXAMPLE_ARTICLE_04",
+      "articleTitle": "Part 04"
+    },
+    {
+      "part": "05",
+      "id": "EXAMPLE_WORKFLOW_05",
+      "name": "Mirror 05",
+      "cron": "2-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-05.html",
+      "articleId": "EXAMPLE_ARTICLE_05",
+      "articleTitle": "Part 05"
+    },
+    {
+      "part": "06",
+      "id": "EXAMPLE_WORKFLOW_06",
+      "name": "Mirror 06",
+      "cron": "2-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-06.html",
+      "articleId": "EXAMPLE_ARTICLE_06",
+      "articleTitle": "Part 06"
+    },
+    {
+      "part": "07",
+      "id": "EXAMPLE_WORKFLOW_07",
+      "name": "Mirror 07",
+      "cron": "2-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-07.html",
+      "articleId": "EXAMPLE_ARTICLE_07",
+      "articleTitle": "Part 07"
+    },
+    {
+      "part": "08",
+      "id": "EXAMPLE_WORKFLOW_08",
+      "name": "Mirror 08",
+      "cron": "2-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-08.html",
+      "articleId": "EXAMPLE_ARTICLE_08",
+      "articleTitle": "Part 08"
+    },
+    {
+      "part": "09",
+      "id": "EXAMPLE_WORKFLOW_09",
+      "name": "Mirror 09",
+      "cron": "3-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-09.html",
+      "articleId": "EXAMPLE_ARTICLE_09",
+      "articleTitle": "Part 09"
+    },
+    {
+      "part": "10",
+      "id": "EXAMPLE_WORKFLOW_10",
+      "name": "Mirror 10",
+      "cron": "3-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-10.html",
+      "articleId": "EXAMPLE_ARTICLE_10",
+      "articleTitle": "Part 10"
+    },
+    {
+      "part": "11",
+      "id": "EXAMPLE_WORKFLOW_11",
+      "name": "Mirror 11",
+      "cron": "3-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-11.html",
+      "articleId": "EXAMPLE_ARTICLE_11",
+      "articleTitle": "Part 11"
+    },
+    {
+      "part": "12",
+      "id": "EXAMPLE_WORKFLOW_12",
+      "name": "Mirror 12",
+      "cron": "3-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-12.html",
+      "articleId": "EXAMPLE_ARTICLE_12",
+      "articleTitle": "Part 12"
+    },
+    {
+      "part": "13",
+      "id": "EXAMPLE_WORKFLOW_13",
+      "name": "Mirror 13",
+      "cron": "3-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-13.html",
+      "articleId": "EXAMPLE_ARTICLE_13",
+      "articleTitle": "Part 13"
+    },
+    {
+      "part": "14",
+      "id": "EXAMPLE_WORKFLOW_14",
+      "name": "Mirror 14",
+      "cron": "3-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-14.html",
+      "articleId": "EXAMPLE_ARTICLE_14",
+      "articleTitle": "Part 14"
+    },
+    {
+      "part": "15",
+      "id": "EXAMPLE_WORKFLOW_15",
+      "name": "Mirror 15",
+      "cron": "3-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-15.html",
+      "articleId": "EXAMPLE_ARTICLE_15",
+      "articleTitle": "Part 15"
+    },
+    {
+      "part": "16",
+      "id": "EXAMPLE_WORKFLOW_16",
+      "name": "Mirror 16",
+      "cron": "3-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-16.html",
+      "articleId": "EXAMPLE_ARTICLE_16",
+      "articleTitle": "Part 16"
+    },
+    {
+      "part": "17",
+      "id": "EXAMPLE_WORKFLOW_17",
+      "name": "Mirror 17",
+      "cron": "4-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-17.html",
+      "articleId": "EXAMPLE_ARTICLE_17",
+      "articleTitle": "Part 17"
+    },
+    {
+      "part": "18",
+      "id": "EXAMPLE_WORKFLOW_18",
+      "name": "Mirror 18",
+      "cron": "4-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-18.html",
+      "articleId": "EXAMPLE_ARTICLE_18",
+      "articleTitle": "Part 18"
+    },
+    {
+      "part": "19",
+      "id": "EXAMPLE_WORKFLOW_19",
+      "name": "Mirror 19",
+      "cron": "4-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-19.html",
+      "articleId": "EXAMPLE_ARTICLE_19",
+      "articleTitle": "Part 19"
+    },
+    {
+      "part": "20",
+      "id": "EXAMPLE_WORKFLOW_20",
+      "name": "Mirror 20",
+      "cron": "4-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-20.html",
+      "articleId": "EXAMPLE_ARTICLE_20",
+      "articleTitle": "Part 20"
+    },
+    {
+      "part": "21",
+      "id": "EXAMPLE_WORKFLOW_21",
+      "name": "Mirror 21",
+      "cron": "4-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-21.html",
+      "articleId": "EXAMPLE_ARTICLE_21",
+      "articleTitle": "Part 21"
+    },
+    {
+      "part": "22",
+      "id": "EXAMPLE_WORKFLOW_22",
+      "name": "Mirror 22",
+      "cron": "4-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-22.html",
+      "articleId": "EXAMPLE_ARTICLE_22",
+      "articleTitle": "Part 22"
+    },
+    {
+      "part": "23",
+      "id": "EXAMPLE_WORKFLOW_23",
+      "name": "Mirror 23",
+      "cron": "4-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-23.html",
+      "articleId": "EXAMPLE_ARTICLE_23",
+      "articleTitle": "Part 23"
+    },
+    {
+      "part": "24",
+      "id": "EXAMPLE_WORKFLOW_24",
+      "name": "Mirror 24",
+      "cron": "4-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-24.html",
+      "articleId": "EXAMPLE_ARTICLE_24",
+      "articleTitle": "Part 24"
+    },
+    {
+      "part": "25",
+      "id": "EXAMPLE_WORKFLOW_25",
+      "name": "Mirror 25",
+      "cron": "5-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-25.html",
+      "articleId": "EXAMPLE_ARTICLE_25",
+      "articleTitle": "Part 25"
+    },
+    {
+      "part": "26",
+      "id": "EXAMPLE_WORKFLOW_26",
+      "name": "Mirror 26",
+      "cron": "5-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-26.html",
+      "articleId": "EXAMPLE_ARTICLE_26",
+      "articleTitle": "Part 26"
+    },
+    {
+      "part": "27",
+      "id": "EXAMPLE_WORKFLOW_27",
+      "name": "Mirror 27",
+      "cron": "5-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-27.html",
+      "articleId": "EXAMPLE_ARTICLE_27",
+      "articleTitle": "Part 27"
+    },
+    {
+      "part": "28",
+      "id": "EXAMPLE_WORKFLOW_28",
+      "name": "Mirror 28",
+      "cron": "5-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-28.html",
+      "articleId": "EXAMPLE_ARTICLE_28",
+      "articleTitle": "Part 28"
+    },
+    {
+      "part": "29",
+      "id": "EXAMPLE_WORKFLOW_29",
+      "name": "Mirror 29",
+      "cron": "5-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-29.html",
+      "articleId": "EXAMPLE_ARTICLE_29",
+      "articleTitle": "Part 29"
+    },
+    {
+      "part": "30",
+      "id": "EXAMPLE_WORKFLOW_30",
+      "name": "Mirror 30",
+      "cron": "5-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-30.html",
+      "articleId": "EXAMPLE_ARTICLE_30",
+      "articleTitle": "Part 30"
+    },
+    {
+      "part": "31",
+      "id": "EXAMPLE_WORKFLOW_31",
+      "name": "Mirror 31",
+      "cron": "5-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-31.html",
+      "articleId": "EXAMPLE_ARTICLE_31",
+      "articleTitle": "Part 31"
+    },
+    {
+      "part": "32",
+      "id": "EXAMPLE_WORKFLOW_32",
+      "name": "Mirror 32",
+      "cron": "5-59/15 * * * *",
+      "source": "https://example.invalid/.well-known/luxureat-knowledge/part-32.html",
+      "articleId": "EXAMPLE_ARTICLE_32",
+      "articleTitle": "Part 32"
+    }
+  ],
+  "availability": {
+    "id": "EXAMPLE_SUMMARY_WORKFLOW",
+    "name": "Summary",
+    "cron": "2-59/15 * * * *",
+    "source": "https://example.invalid/.well-known/luxureat-knowledge/availability.txt",
+    "articleId": "EXAMPLE_SUMMARY_ARTICLE",
+    "articleTitle": "Summary",
+    "steps": "mirrorSteps with this source, articleId and body",
+    "body": "{{nodes.EXAMPLE_HTTP_NODE.output.data.body}}"
+  },
+  "knowledgeBase": {
+    "siteName": "Example Help Center",
+    "articleStatus": "published",
+    "articleVisibility": "public",
+    "category": "Uncategorized",
+    "agentSourceEnabled": true
+  },
+  "limits": {
+    "parts": 32,
+    "exportMaxBytesBeforeCompletionMarker": 45000,
+    "httpObservedTruncationBytes": 49152,
+    "availabilityMaxCharacters": 900,
+    "workflowAIProcessing": false
+  },
+  "retiredSources": {
+    "datedTextSnapshots": "disabled",
+    "manualFAQs": "disabled",
+    "oldWebsiteResults": "disabled",
+    "imageAndPdfReferences": "background only; no automatic OCR refresh",
+    "externalReferences": "kept separate from current China-site facts"
+  }
+}

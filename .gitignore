@@ -15,3 +15,8 @@ __pycache__/
 /theme/assets/fonts/KingHwa*
 /theme/assets/fonts/LuxurEatZhiSong*
 /theme/assets/fonts/LXGWNeoZhiSong*
+
+# Local integration recovery material
+*.fernet.key
+sync-config.json
+sync-config.*.local.json

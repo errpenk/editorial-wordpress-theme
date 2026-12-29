@@ -7,7 +7,8 @@
 - `theme/pages/` 与 `theme/layouts/` 提供中英文页面模板和文章阅读布局。
 - `theme/assets/css/`、`theme/integration.css` 与 `theme/assets/js/` 负责样式、响应式布局与交互。中文使用系统字体。
 - `theme/*.php` 连接 WordPress 的菜单、产品、文章、媒体与后台编辑功能。商品图、Logo、正文等由 WordPress 提供，安装包没有业务内容备份。
-- `scripts/`、`tools/` 和 `qa/` 负责构建和离线验证。独立运行的站点插件由原有系统管理。
+- `scripts/`、`tools/` 和 `qa/` 负责构建和离线验证。
+- [integrations/](integrations/) 保存运行稳定性插件、Yoast 中文分词插件及 Tawk 知识库恢复配置。该目录不进入主题包，单独更新它不会触发主题发布。
 
 ## 本地构建
 

@@ -1,0 +1,8 @@
+# Only the encrypted export and the placeholder template belong in Git.
+*
+!.gitignore
+!README.md
+!agent-sync-policy.md
+!sync-config.example.json
+!sync-config.json.fernet
+!config.py
