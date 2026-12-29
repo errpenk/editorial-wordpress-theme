@@ -258,6 +258,7 @@ require_once __DIR__ . '/story-runtime.php';
 require_once __DIR__ . '/story-editor.php';
 require_once __DIR__ . '/page-background.php';
 require_once __DIR__ . '/purchase-guide.php';
+require_once __DIR__ . '/display-copy.php';
 require_once __DIR__ . '/shared-content.php';
 require_once __DIR__ . '/collection-pages.php';
 require_once __DIR__ . '/product-categories.php';
@@ -1671,7 +1672,7 @@ add_filter('the_generator', '__return_empty_string');
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="205be34791fd3a11e28a562bc51f1b019fe968b6">' . "\n";
+    echo '<meta name="luxureat-build" content="67b0a68b8a7882f1edcf1ae68ad9c1e22effbefd">' . "\n";
 }, 1);
 
 function luxureat_static_remove_xmlrpc_pingbacks($methods) {
@@ -1767,7 +1768,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '205be34791fd3a11e28a562bc51f1b019fe968b6',
+        'build' => '67b0a68b8a7882f1edcf1ae68ad9c1e22effbefd',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
