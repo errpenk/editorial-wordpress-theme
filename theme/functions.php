@@ -258,6 +258,7 @@ require_once __DIR__ . '/story-runtime.php';
 require_once __DIR__ . '/story-editor.php';
 require_once __DIR__ . '/page-background.php';
 require_once __DIR__ . '/purchase-guide.php';
+require_once __DIR__ . '/display-copy.php';
 require_once __DIR__ . '/shared-content.php';
 require_once __DIR__ . '/collection-pages.php';
 require_once __DIR__ . '/product-categories.php';

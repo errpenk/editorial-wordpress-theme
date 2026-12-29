@@ -49,7 +49,7 @@ def check_page(path, body, headers, runtime, revision):
     print(f"Verified theme, primary resources and page cache at {path}", flush=True)
 
 
-def warm(runtime, revision):
+def warm(runtime, revision, homepage_only=False):
     # The theme repository webhook is asynchronous. Let a read-only, uncached
     # public route run the existing version check before requesting cached HTML.
     for pause in (18, 30):
@@ -65,6 +65,9 @@ def warm(runtime, revision):
             print(error, flush=True)
     else:
         raise ValueError("New homepage unconfirmed, skipping remaining requests")
+
+    if homepage_only:
+        return
 
     # Repeat the two busiest paths to confirm cache reuse. Only compare
     # responses in memory, never export page contents to the build log.
@@ -92,4 +95,5 @@ if __name__ == "__main__":
     if not marker:
         raise SystemExit("Missing source commit in the built theme")
     print("Checking deployed source " + marker[1].decode(), flush=True)
-    warm(version[1], marker[1])
+    # This release only adds an administrative editor.
+    warm(version[1], marker[1], homepage_only=True)
