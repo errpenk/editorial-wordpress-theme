@@ -265,6 +265,13 @@ function luxureat_category_content($content, $lang, $route) {
     }, $content);
     if ($current === 'all') return $content;
     $fields = luxureat_route_seo_text($route);
+    // A collection may have a shorter hero than its search description.
+    // Only an absent key uses the original introduction. Respect cleared fields.
+    $display = luxureat_display_text($lang);
+    $key = 'collection-' . $current . '-intro';
+    if (isset($display[$key]) && is_string($display[$key]) && ($fields['intro'] ?? '') !== '') {
+        $fields['intro'] = str_replace('{count}', (string) count($meta['members']), $display[$key]);
+    }
     $guide = luxureat_category_guide($meta);
     $GLOBALS['luxureat_category_image'][$route] = $guide['image'] ?? '';
     $content = preg_replace_callback('~(<h1\b[^>]*>).*?(</h1>)~is', function ($m) use ($meta, $route) {
