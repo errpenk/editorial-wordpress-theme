@@ -20,14 +20,19 @@ npm run check
 
 构建目录为 `.deploy/luxureat-static/`，WordPress 安装包为 `.deploy/luxureat-static-theme.zip`。安装包沿用现有主题标识，方便与站点配置兼容。空白 WordPress 安装没有官网的图文、菜单或媒体。
 
-## 构建和上线
+## 单仓库自动发布
 
-向主分支推送主题或构建相关变更时会运行 [GitHub Actions](https://github.com/errpenk/luxureat-editorial-source/actions/workflows/publish-theme.yml)，检查 PHP、构建主题并运行离线测试。可在成功任务的 Artifacts 区下载主题包。若下载的是外层压缩包，解开后使用里面的 `luxureat-static-theme.zip`。
+| 分支 | 用途 |
+| --- | --- |
+| [source](https://github.com/errpenk/luxureat-wordpress-theme/tree/source) | 默认分支。在这里维护新版主题源码、测试和发布流程。 |
+| [main](https://github.com/errpenk/luxureat-wordpress-theme/tree/main) | WordPress 安装分支。由 GitHub Actions 生成，根目录直接包含 style.css 和 functions.php。 |
 
-本仓库的 `main` 是官网唯一的主题源码发布入口。检查通过后，Actions 将生成文件推送到 [WordPress 主题发布仓库](https://github.com/errpenk/luxureat-wordpress-theme)，由现有的 Deployer for Git 连接更新官网。请勿手动修改发布仓库。拉取请求只运行检查，不发布。仅变更仓库说明不会更新网站。
+向 `source` 推送主题或构建相关变更后，[发布流程](https://github.com/errpenk/luxureat-wordpress-theme/actions/workflows/publish-theme.yml) 运行 PHP 检查、构建和离线测试。通过后，流程将已验证的主题包解压发布至 `main`，再由 Deployer for Git 拉取该分支并更新官网。拉取请求只运行检查。仅修改仓库说明不会更新网站。
 
-发布任务会比对页面中记录的源码提交号、核心脚本版本和缓存状态。遇到访问限制、超时或服务器错误时停止检查，不并发抓取页面。回退代码时在本仓库撤销相应改动，核对构建差异后经主分支正常发布。内容和媒体在 WordPress 内独立维护。
+源码与安装文件使用独立分支历史。请勿在两个分支间发起合并，也不要直接修改 `main`。回退代码时在 `source` 撤销变更并重新发布。业务图文在 WordPress 里维护和恢复。
 
-## 初始版本
+## 发布核验
 
-分离基准为 2026 年 12 月 29 日已发布的源码版本 `2d0393e`，对应[官网主题构建 3f2e5ba](https://github.com/errpenk/luxureat-wordpress-theme/commit/3f2e5ba7f1d1c592c9fcc303f4a7135108edbabc)。初次分离时已逐文件核对。保留现有展示逻辑与兼容处理，移除未加载的一次性元数据迁移脚本，主题资料中的网址指向品牌官网。每次 Actions 构建会写入当前提交号，供线上验收核对。
+每次安装包包含对应的源码提交号。任务会核对中英文首页、产品、博客及食谱页面的版本、脚本和缓存。遇到访问限制、超时或服务器错误即停止检查。若安装未获确认，请先查看 WordPress 中的部署日志与线上版本，避免重复安装。
+
+仓库使用内置的 GitHub Actions 令牌更新 `main`。仅发布步骤使用 `WORDPRESS_DEPLOY_URL` 密钥通知 WordPress。不要再配置对所有分支生效的推送 Webhook。更换站点时，须一起核对域名、主题目录、WordPress 部署分支和密钥。

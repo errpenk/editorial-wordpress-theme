@@ -1,5 +1,5 @@
 {
-  "name": "luxureat-editorial-source",
+  "name": "luxureat-wordpress-theme",
   "private": true,
   "scripts": {
     "theme:build": "node scripts/build-luxureat-theme.mjs . .deploy",

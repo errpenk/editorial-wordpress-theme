@@ -2,7 +2,7 @@ name: Publish editorial WordPress theme
 
 on:
   push:
-    branches: [main]
+    branches: [source]
     paths:
       - 'theme/**'
       - 'scripts/**'
@@ -11,7 +11,7 @@ on:
       - 'package*.json'
       - '.github/workflows/publish-theme.yml'
   pull_request:
-    branches: [main]
+    branches: [source]
   workflow_dispatch:
 
 concurrency:
@@ -39,6 +39,7 @@ jobs:
       - name: Build and verify without connecting to WordPress
         run: |
           npm run check
+          python3 -B tools/test_deploy_theme.py
           python3 -B tools/test_check_public_seo.py
           python3 -B tools/test_warm_public_pages.py
       - name: Save tested theme ZIP
@@ -49,37 +50,51 @@ jobs:
           path: .deploy/luxureat-static-theme.zip
           if-no-files-found: error
           retention-days: 14
-      - name: Confirm current production source
-        id: source
-        if: github.repository == 'errpenk/luxureat-editorial-source' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: |
-          main=$(git ls-remote origin refs/heads/main | cut -f1)
-          test "$main" = "$GITHUB_SHA" || { echo "Refusing to deploy an outdated revision."; exit 1; }
-          echo "current=true" >> "$GITHUB_OUTPUT"
-      - name: Check out the generated WordPress theme
-        if: steps.source.outputs.current == 'true'
+
+  publish:
+    needs: theme
+    if: github.repository == 'errpenk/luxureat-wordpress-theme' && github.ref == 'refs/heads/source' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out verification tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: errpenk/luxureat-wordpress-theme
+          persist-credentials: false
+      - name: Retrieve the tested theme
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: luxureat-editorial-${{ github.sha }}
+          path: .deploy
+      - name: Check out the installation branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
           ref: main
-          ssh-key: ${{ secrets.THEME_REPO_DEPLOY_KEY }}
           path: .publish/theme
-      - name: Publish only the validated WordPress files
-        if: steps.source.outputs.current == 'true'
-        id: mirror
+      - name: Publish only the validated WordPress theme files
         run: |
-          test -s .deploy/luxureat-static/style.css
-          test -s .deploy/luxureat-static/functions.php
+          test "$(git ls-remote origin refs/heads/source | cut -f1)" = "$GITHUB_SHA"
+          unzip -q .deploy/luxureat-static-theme.zip -d .deploy
+          for file in style.css functions.php index.php routes.php content-runtime.php; do
+            test -s ".deploy/luxureat-static/$file"
+          done
+          grep -Fq "name=\"luxureat-build\" content=\"$GITHUB_SHA\"" .deploy/luxureat-static/functions.php
           rsync -a --delete --exclude='.git' .deploy/luxureat-static/ .publish/theme/
           cd .publish/theme
           git add -A
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Publish theme from ${GITHUB_REPOSITORY}@${GITHUB_SHA}"
-          git push origin HEAD:main
-          echo "published=true" >> "$GITHUB_OUTPUT"
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish theme from source@${GITHUB_SHA}"
+            git push origin HEAD:main
+          fi
+      - name: Request one WordPress deployment
+        env:
+          WORDPRESS_DEPLOY_URL: ${{ secrets.WORDPRESS_DEPLOY_URL }}
+        run: python3 -B tools/deploy_theme.py
       - name: Verify the deployed revision and public page cache
-        if: steps.mirror.outputs.published == 'true'
         timeout-minutes: 5
         run: python3 -B tools/warm_public_pages.py
