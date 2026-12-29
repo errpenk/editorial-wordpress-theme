@@ -449,7 +449,7 @@ body.lux-vision-site .lux-newsletter{border-top:0}
   #tincaviar .tc-contact{position:absolute;inset:0}
 }
 @media(max-width:767px){
-  #tincaviar .centered-intro{display:flex;flex-direction:column;align-items:center}
+  #tincaviar .centered-intro{display:flex;flex-direction:column;align-items:center;row-gap:20px}
   /* The mobile photograph sits between the heading and the text. */
   #tincaviar .tc-overview{--lux-ink:#000;--vision-muted:#000;--vision-line:var(--lux-line);background:#fff}
   #tincaviar .tc-overview .tc-inner{text-shadow:none}

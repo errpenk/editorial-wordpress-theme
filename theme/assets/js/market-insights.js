@@ -5,12 +5,16 @@
     ["成都-重庆", "chengdu-chongqing"],
   ]);
   const symbols = new Set(cities.values());
+  const drawings = document.getElementById("lux-city-icons")?.content;
   for (const card of document.querySelectorAll("#cities .lux-ms-card")) {
     const name = card.dataset.cityIcon ?? card.dataset.city ?? card.querySelector("h3")?.textContent
       ?? card.querySelector("a[href]")?.pathname?.split("/").filter(Boolean).pop() ?? "";
     const key = name.trim().toLowerCase().replace(/\s*(?:&|与|、|\band\b)\s*/gu, "-");
     const symbol = cities.get(key) || key;
-    if (symbols.has(symbol)) card.dataset.luxCitySymbol = symbol;
+    if (!symbols.has(symbol)) continue;
+    const icon = drawings?.querySelector(`svg[data-city-symbol="${symbol}"]`);
+    if (icon) card.prepend(icon.cloneNode(true));
+    else card.dataset.luxCitySymbol = symbol; // Static fallback for cached markup.
   }
 }
 

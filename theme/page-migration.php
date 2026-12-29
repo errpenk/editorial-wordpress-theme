@@ -127,6 +127,14 @@ add_filter('template_include', function ($template) {
         require_once __DIR__ . '/outline-icons.php';
         $content = luxureat_outline_icons($content);
     }
+    if (in_array($route, array('zh/china-market-insights', 'en/china-market-insights'), true) && strpos($content, 'id="cities"') !== false) {
+        // Share the line art between languages without fetching five more assets.
+        $content .= '<template id="lux-city-icons">';
+        foreach (array('shanghai', 'beijing', 'guangzhou', 'shenzhen', 'chengdu-chongqing') as $city) {
+            $content .= file_get_contents(__DIR__ . '/assets/media/market-cities/' . $city . '.svg');
+        }
+        $content .= '</template>';
+    }
     $GLOBALS['luxureat_font_view'] = $content;
     header('X-LuxurEat-Content-Source: wordpress');
     ob_start(function ($html) use ($content) { return luxureat_migration_replace($html, $content); });

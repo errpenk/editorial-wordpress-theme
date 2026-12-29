@@ -8,17 +8,21 @@ const icon = () => ({
   classList: Object.assign(new Set(), {remove(name) { this.delete(name); }}),
 });
 const first = icon(), inserted = icon();
+inserted.dataset = {citySymbol:"test"};
+const listeners = {};
+const card = {addEventListener(type, fn) { listeners[type] = fn; }, querySelector: () => inserted};
 const targets = new Set(), pending = new Set();
 const reduced = {matches: false, addEventListener(event, callback) { this.change = callback; }};
 let intersect, mutate;
 const context = {
   window: {IntersectionObserver: true}, matchMedia: () => reduced,
-  document: {body:{}, querySelector: () => ({offsetHeight:64}), querySelectorAll: () => [first]},
+  document: {body:{}, querySelector: () => ({offsetHeight:64}),
+    querySelectorAll: selector => selector === "#cities .lux-ms-card" ? [card] : [first]},
   IntersectionObserver: class {
     constructor(callback, options) {
       intersect = callback;
       assert.equal(options.rootMargin, "-64px 0px 0px");
-      assert(options.threshold.includes(0) && options.threshold.includes(.6));
+      assert(options.threshold.includes(0) && options.threshold.includes(.05) && options.threshold.includes(.6));
     }
     observe(target) { targets.add(target); }
     unobserve(target) { targets.delete(target); }
@@ -53,6 +57,20 @@ mutate([{addedNodes:[panel], removedNodes:[]}]);
 assert(targets.has(inserted));
 move(inserted, 1);
 assert(playing(inserted) && pending.size === 2);
+for (let visit = 0; visit < 3; visit++) {
+  intersect([{target:inserted, isIntersecting:true, intersectionRatio:0}]);
+  assert(!playing(inserted) && inserted.classList.has("is-icon-away"));
+  move(inserted, .8);
+  assert(playing(inserted) && !inserted.classList.has("is-icon-away"));
+}
+pending.forEach(callback => callback());
+listeners.pointerenter({type:"pointerenter", pointerType:"touch"});
+assert(!playing(inserted));
+listeners.pointerenter({type:"pointerenter", pointerType:"mouse"});
+listeners.focusin({type:"focusin"});
+assert(playing(inserted) && pending.size === 1);
+move(first, 0);
+move(first, 1);
 panel.isConnected = inserted.isConnected = false;
 mutate([{addedNodes:[], removedNodes:[panel]}]);
 assert(!targets.has(inserted) && !playing(inserted) && pending.size === 1);

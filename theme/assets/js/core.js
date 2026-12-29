@@ -456,6 +456,8 @@ const luxWeChat = (() => {
   const contactLabel = window.LUXUREAT_SHARED?.copy?.["guide-wechat"];
   if (contact && contactLabel && document.querySelector('[data-footer-modal="wechat"]')) {
     const show = button(contactLabel, "lux-wx-action lux-wx-contact");
+    // Keep the arrow in the same line style as the phone and email icons on mobile.
+    show.insertAdjacentHTML("beforeend", '<svg class="lux-lucide shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>');
     show.dataset.footerModal = "wechat";
     show.setAttribute("aria-haspopup", "dialog");
     contact.before(show);
@@ -1043,7 +1045,7 @@ const initLuxMobileParallax = () => {
 const initLuxIconMotion = () => {
   if (!("IntersectionObserver" in window)) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const selector = "svg:is(.lux-symbol,.lux-lucide,.lux-brand-promise-icon,.lux-filmstrip-icon,.tc-icon,.tc-check," +
+  const selector = "svg:is(.lux-symbol,.lux-city-symbol,.lux-lucide,.lux-brand-promise-icon,.lux-filmstrip-icon,.tc-icon,.tc-check," +
     "[aria-hidden=true][stroke=currentColor])";
   const playing = new Map();
   let visible = new WeakSet();
@@ -1053,28 +1055,43 @@ const initLuxIconMotion = () => {
     icon.classList.remove("is-icon-playing");
   };
   const leave = icon => {
-    visible.delete(icon);
+    if (visible.delete(icon)) icon.classList.add("is-icon-away");
     if (playing.has(icon)) release(icon);
   };
+  const play = icon => {
+    if (playing.has(icon)) return;
+    icon.classList.remove("is-icon-away");
+    icon.classList.add("is-icon-playing");
+    // The stepped city drawings finish later than the regular .85s strokes.
+    playing.set(icon, setTimeout(() => release(icon), icon.dataset?.citySymbol ? 1600 : 900));
+  };
+  document.querySelectorAll("#cities .lux-ms-card").forEach(card => {
+    const replay = event => {
+      if (event.type === "pointerenter" && event.pointerType !== "mouse") return;
+      const icon = card.querySelector(".lux-city-symbol");
+      if (icon && visible.has(icon)) play(icon);
+    };
+    card.addEventListener("pointerenter", replay);
+    card.addEventListener("focusin", replay);
+  });
   const header = document.querySelector(".lux-header")?.offsetHeight || 0;
   const observer = new IntersectionObserver(entries => {
     if (reduced.matches) return;
     for (const {target, isIntersecting, intersectionRatio} of entries) {
-      if (!isIntersecting || !target.isConnected) {
+      // Edge contact may still count as intersecting with zero pixels visible.
+      if (!isIntersecting || intersectionRatio < .05 || !target.isConnected) {
         leave(target);
       } else if (intersectionRatio >= .6 && !visible.has(target)) {
         visible.add(target);
-        target.classList.add("is-icon-playing");
-        // Allow the longest stroke (.85s) to finish. A real hover or focus
-        // continues to hold the pose independently of this short pulse.
-        playing.set(target, setTimeout(() => release(target), 900));
+        play(target);
       }
     }
-  }, {threshold: [0, .6], rootMargin: `-${header}px 0px 0px`});
+  }, {threshold: [0, .05, .6], rootMargin: `-${header}px 0px 0px`});
   const watch = icon => observer.observe(icon);
   const forget = icon => {
     observer.unobserve(icon);
     leave(icon);
+    icon.classList.remove("is-icon-away");
   };
   const scan = (node, visit) => {
     if (node.nodeType !== 1) return;

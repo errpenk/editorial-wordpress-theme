@@ -354,21 +354,76 @@ html[lang="en"] .lux-market-insights-page #market-overview .lux-ms-stat[data-mar
   border: none;
   box-shadow: none;
 }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol]::before {
-  content: "";
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol]::before,
+.lux-market-insights-page #cities .lux-city-symbol {
   display: block;
   width: 92px;
   height: 92px;
   margin: 0 auto 20px;
+  overflow: visible;
+}
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol]::before {
+  content: "";
   background: transparent center / contain no-repeat;
 }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shanghai"]::before { background-image: url("../media/market-cities/shanghai.svg?v=outline"); }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="beijing"]::before { background-image: url("../media/market-cities/beijing.svg?v=outline"); }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="guangzhou"]::before { background-image: url("../media/market-cities/guangzhou.svg?v=outline"); }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shenzhen"]::before { background-image: url("../media/market-cities/shenzhen.svg?v=outline"); }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="chengdu-chongqing"]::before { background-image: url("../media/market-cities/chengdu-chongqing.svg?v=outline"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shanghai"]::before { background-image: url("../media/market-cities/shanghai.svg?v=line2"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="beijing"]::before { background-image: url("../media/market-cities/beijing.svg?v=line2"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="guangzhou"]::before { background-image: url("../media/market-cities/guangzhou.svg?v=line2"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shenzhen"]::before { background-image: url("../media/market-cities/shenzhen.svg?v=line2"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="chengdu-chongqing"]::before { background-image: url("../media/market-cities/chengdu-chongqing.svg?v=line2"); }
 .lux-market-insights-page #cities .lux-ms-card h3 { margin: 0 0 12px; }
 .lux-market-insights-page #cities .lux-ms-card p { color: #444; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lux-city-broadcast {
+    0% { opacity: 0; transform: scale(.45); }
+    38% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.45); }
+  }
+  @keyframes lux-city-roof {
+    35% { transform: translateY(-5px); }
+    62% { transform: translateY(0); }
+    78% { transform: translateY(-1px); }
+  }
+  @keyframes lux-city-weave {
+    from { stroke-dashoffset: 42; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes lux-city-lights {
+    45% { stroke: #00857b; transform: translateY(-2px); stroke-width: 1.6; }
+  }
+  @keyframes lux-city-rise {
+    0% { opacity: .15; transform: translate(0,6px); stroke-dashoffset: 26; }
+    40% { opacity: 1; transform: translate(1px,0); stroke-dashoffset: 0; }
+    72% { opacity: 0; transform: translate(-2px,-7px); }
+    73% { opacity: 0; transform: translate(0,4px); }
+    100% { opacity: 1; transform: translate(0,0); stroke-dashoffset: 0; }
+  }
+  .lux-city-symbol.is-icon-playing {
+    & .lux-city-signal {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lux-city-broadcast .68s ease-out 2;
+    }
+    & .lux-city-eaves { animation: lux-city-roof 1.15s ease-in-out; }
+    & .lux-city-lattice path {
+      stroke-dasharray: 42;
+      animation: lux-city-weave .85s ease-in-out backwards;
+    }
+    & .lux-city-lattice path:nth-child(2) { animation-delay: .15s; }
+    & .lux-city-lattice path:nth-child(3) { animation-delay: .3s; }
+    & .lux-city-floors path { animation: lux-city-lights .68s ease-in-out; }
+    & .lux-city-floors path:nth-child(2) { animation-delay: .15s; }
+    & .lux-city-floors path:nth-child(3) { animation-delay: .3s; }
+    & .lux-city-floors path:nth-child(4) { animation-delay: .45s; }
+    & .lux-city-floors path:nth-child(5) { animation-delay: .6s; }
+    & .lux-city-steam path {
+      stroke-dasharray: 30;
+      animation: lux-city-rise 1.15s ease-in-out;
+    }
+    & .lux-city-steam path:first-child { animation-delay: .13s; }
+    & .lux-city-steam path:last-child { animation-delay: .26s; }
+  }
+}
 .lux-market-growth { margin-top: clamp(72px, 9vw, 118px); }
 .lux-market-growth > .lux-ms-eyebrow {
   display: block;

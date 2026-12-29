@@ -81,7 +81,7 @@ option { background-color: var(--lux-panel); color: var(--lux-ink); }
     & .lux-ink { animation: lux-draw-line .85s ease-in; }
   }
   /* The existing line art on cards and reader tools keeps its own geometry. */
-  svg.is-icon-playing:not(.lux-symbol,.lux-home-field-controls svg),
+  svg.is-icon-playing:not(.lux-symbol,.lux-city-symbol,.lux-home-field-controls svg),
   :is(.lux-brand-promise-card,.lux-cert-network-marks > span,.lux-cert-capability-grid article,
     .lux-cert-partnership-notes article,.lux-channel-service-grid article,.lux-ms-card,
     .lux-footprint-card,.lux-market-metric,.lux-why-image-strip > span,.lux-flip-orbit,
@@ -93,6 +93,9 @@ option { background-color: var(--lux-panel); color: var(--lux-ink); }
   :is(.lux-lucide,.lux-filmstrip-icon,.tc-icon,.lux-brand-promise-icon):hover {
     & > path:last-of-type { animation: lux-draw-line .85s ease-in; }
   }
+  /* Reset a persistent touch hover or keyboard focus while the icon is offscreen. */
+  svg.is-icon-away :is(.lux-ink,path:last-of-type) { animation: none !important; }
+  svg.lux-symbol.is-icon-away > [style] { transform: none !important; }
   :is(.lux-global-search-trigger,.lux-event-meta,.lux-search-field,.lux-caviar-search,.lux-faq-search) > svg circle,
   :is(.lux-view-icon,.lux-gallery-layout button) svg rect, .lux-back-to-top svg path:last-child {
     transition: transform .3s ease;

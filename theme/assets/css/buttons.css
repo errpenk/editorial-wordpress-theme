@@ -1011,7 +1011,6 @@
 @layer lux-studio {
   .lux-contact-main .lux-contact-left {
     & .lux-wx-contact { flex-direction: row !important; }
-    & .lux-wx-contact::after { content: "↗" / ""; font: 400 20px/1 var(--lux-sans); }
   }
   /* The WordPress cover precedes the title, then the service or story content. */
   :is(main.lux-vision-page,main:has(> .lux-gifting-hero)) {
@@ -1180,8 +1179,9 @@
 
 /* Global service directory. Keep the existing newsletter and legal controls. */
 @layer lux-studio {
-  .lux-footer:has(.lux-directory) { padding:0 !important; }
+  .lux-footer:has(.lux-directory) { padding:0 !important; border-top:0 !important; }
   .lux-footer .lux-footer-grid.lux-directory {
+    border-top: 0;
     display:grid !important; grid-template-columns:1.12fr .86fr 1.28fr .74fr !important;
     padding:0 clamp(32px, 6vw, 100px) 42px !important; margin:0 auto !important; gap:42px 4vw !important;
     max-width:1640px !important; width:100% !important; text-align:left !important;
@@ -1210,10 +1210,21 @@
     &:lang(zh) { text-wrap: balance; }
   }
   .lux-directory-intro {
+    --lux-ink: #fff;
+    --lux-muted: #ccc;
+    --lux-tiffany: var(--lux-aqua);
+    --lux-action-edge: var(--lux-aqua);
+    color-scheme: dark;
+    background: #000;
+    color: var(--lux-ink);
     grid-column: 1 / -1;
     width: 100%;
     padding: clamp(36px, 3.5vw, 60px) 0;
-    border-bottom: 1px solid #dadddf !important;
+    /* Extend the band through the desktop grid gutters without widening the page. */
+    @media (min-width: 1024px) {
+      box-shadow: 0 0 0 50vw #000;
+      clip-path: inset(0 -50vw);
+    }
   }
   .lux-directory-intro :is(.lux-newsletter,.lux-newsletter-inner,.lux-newsletter-intro,.lux-newsletter-copy) {
     padding: 0 !important;
@@ -1221,7 +1232,7 @@
     border: 0 !important;
     min-width: 0 !important;
     width: 100% !important;
-    background: white !important;
+    background: transparent !important;
     transform: none !important;
     text-align: center !important;
     display: block !important;
@@ -1235,14 +1246,14 @@
   .lux-directory-intro .lux-newsletter .lux-newsletter-copy h2 {
     font: 600 clamp(20px, 1.65vw, 24px)/1.35 var(--lux-sans) !important;
     margin: 0 !important;
-    color: #111 !important;
+    color: var(--lux-ink) !important;
     text-align: center !important;
   }
   html body .lux-footer .lux-directory-intro .lux-newsletter .lux-newsletter-copy p {
     font: 400 14px/1.7 var(--lux-sans) !important;
     max-width: 46em;
     text-align: center !important;
-    color: #444 !important;
+    color: var(--lux-muted) !important;
     text-wrap: balance;
     margin: 14px auto 0 !important;
   }
@@ -1252,17 +1263,19 @@
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) 44px !important;
     gap: 0 !important;
-    border-bottom: 1px solid #111 !important;
+    border-bottom: 1px solid var(--lux-muted) !important;
   }
   .lux-directory-intro .lux-newsletter-form > div:focus-within { box-shadow: 0 2px var(--lux-aqua); }
   .lux-directory-intro .lux-newsletter-form :is(input[type=email], button) {
     padding: 0 !important; margin: 0 !important;
     min-width: 0 !important; width: 100% !important; min-height: 46px !important;
-    background: transparent !important; color: #111 !important;
+    background: transparent !important; color: var(--lux-ink) !important;
     border: 0 !important; font: 400 16px/24px var(--lux-sans) !important;
   }
   .lux-footer .lux-directory-intro .lux-newsletter-form button[type=submit] {
     font-size: 0 !important; height: 46px !important; line-height: 1 !important;
+    text-decoration: none !important;
+    &:is(:hover,:focus-visible,:active):enabled { color: var(--lux-aqua) !important; }
   }
   .lux-directory-intro .lux-newsletter-form button::after { content: "→"; font: 400 28px/1 Arial; }
   .lux-footer .lux-directory .lux-footer-social {
@@ -1294,6 +1307,8 @@
     transition: filter .2s ease, transform .2s ease;
   }
   .lux-footer .lux-directory .lux-footer-social img[src*="rednote.svg"] { --mono: grayscale(1) contrast(5); }
+  /* Social links move into the dark band only when the directory collapses. */
+  .lux-footer .lux-directory-intro .lux-footer-social img { filter: var(--mono) invert(1) !important; }
   .lux-footer .lux-directory .lux-footer-social :is(a,button):is(:hover,:focus-visible,:active) img {
     filter: var(--mono) invert(22%) sepia(100%) saturate(137%) hue-rotate(125deg) brightness(289%) !important;
     @media (prefers-reduced-motion: no-preference) { transform: translateY(-2px); }
@@ -1334,7 +1349,7 @@
   }
   @media(max-width:1023px) {
     .lux-footer .lux-footer-grid.lux-directory { display:block !important; padding:0 !important; }
-    .lux-directory-intro { padding: 36px 20px 24px; border-bottom: 0 !important; }
+    .lux-directory-intro { padding: 36px 20px 24px; }
     .lux-directory-intro .lux-newsletter-copy p:lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
     .lux-directory-copyright { overflow-wrap: anywhere; }
     @media (max-width: 640px) {
