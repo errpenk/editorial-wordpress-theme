@@ -15,17 +15,19 @@
 <?php echo luxureat_inline_style('gallery-viewer'); ?>
 <?php echo luxureat_inline_style('newsletter'); ?>
 <?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('zh')); ?>"><?php endif; ?>
-<link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
+<link rel="ard" href="<?php echo esc_url(home_url('/.well-known/ard.json')); ?>">
 <?php wp_head(); ?>
 </head>
 <body class="lux-gallery-page">
 <!-- lux:header:start -->
 <header class="lux-header">
-  <a class="lux-brand" href="<?php echo esc_url(luxureat_static_url('zh', '')); ?>"><?php echo luxureat_shared_html('header-logo', 'zh'); ?></a>
+  <?php echo luxureat_header_logo('zh'); ?>
   <nav class="lux-nav" aria-label="navigation"><?php echo luxureat_page_navigation('zh'); ?></nav>
   <div class="lux-actions">
     <button class="lux-icon-action lux-global-search-trigger" type="button" data-global-search-open aria-label="全站搜索" aria-haspopup="dialog"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
-    <span class="lux-lang"><a class="active" href="<?php echo esc_url(luxureat_language_url('zh')); ?>">ZH</a><span>/</span><a href="<?php echo esc_url(luxureat_language_url('en')); ?>">EN</a></span>
+    <?php if (($lux_zh_url = luxureat_language_url('zh')) && ($lux_en_url = luxureat_language_url('en'))) : ?>
+    <span class="lux-lang"><a class="active" href="<?php echo esc_url($lux_zh_url); ?>">ZH</a><span>/</span><a href="<?php echo esc_url($lux_en_url); ?>">EN</a></span>
+    <?php endif; ?>
     <button class="lux-menu" type="button" data-open="关闭" data-closed="菜单" aria-expanded="false">菜单</button>
   </div>
 </header>
@@ -35,7 +37,7 @@
 <?php echo luxureat_shared_html('newsletter', 'zh'); ?>
 <footer class="lux-footer">
   <div class="lux-footer-grid">
-    <div class="lux-footer-brand"><?php echo luxureat_shared_html('footer-brand', 'zh'); ?><div class="lux-footer-legal"><button type="button" class="lux-with-icon" data-footer-modal="privacy"><svg class="lux-lucide lux-inline-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.68 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>隐私政策</button><button type="button" class="lux-with-icon" data-footer-modal="cookie"><svg class="lux-lucide lux-inline-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path><circle cx="8.5" cy="8.5" r=".5" fill="currentColor"></circle><circle cx="9" cy="15" r=".5" fill="currentColor"></circle><circle cx="15" cy="13" r=".5" fill="currentColor"></circle></svg>Cookie政策</button><button type="button" class="lux-with-icon" data-footer-modal="terms"><svg class="lux-lucide lux-inline-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>销售条款</button><button type="button" class="lux-with-icon" data-footer-modal="shipping"><svg class="lux-lucide lux-inline-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg>配送说明</button></div></div>
+    <div class="lux-footer-brand"><?php echo luxureat_shared_html('footer-brand', 'zh'); ?><?php echo luxureat_footer_policies('zh'); ?></div>
     <nav><?php echo luxureat_page_navigation('zh', true); ?></nav>
     <?php echo luxureat_shared_html('footer-social', 'zh'); ?>
     <?php echo luxureat_shared_html('footer-contact', 'zh'); ?>

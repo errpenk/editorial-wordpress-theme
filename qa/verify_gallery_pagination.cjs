@@ -21,14 +21,21 @@ const albumCode = script.slice(script.indexOf('  const escapeHtml ='),script.ind
 const groupCode = script.slice(script.indexOf('  const group ='),script.indexOf('  const filterMatches ='));
 const event = {en: {articleTitle:'Current title', city:'Location'}};
 const overrides = {sample:{intro:'Edited & current',flag:'demo',productUrl:'/en/product/',productLabel:'Current catalogue'}};
-const context = {window:{LUXUREAT_PAGE_PANELS:overrides},events:new Map([['sample',event]]),document:{querySelector:()=>({pathname:'/en/brand/'})},
+const shared = {pages:{brand:{url:'/en/program/'}}, copy:{'gallery-event':'Open <event>', 'gallery-related':'More & related'}};
+const context = {window:{LUXUREAT_PAGE_PANELS:overrides,LUXUREAT_SHARED:shared},events:new Map([['sample',event]]),location:new URL('https://example.test/en/albums/'),
   URL,lang:'en',card:()=>'',eventCounts:new Map(),flagBase:'https://example.test/flags/'};
 const render = vm.runInNewContext(albumCode + groupCode + '\ngroup',context);
 const album = [{eventId:'sample'}];
 const eventHTML = render(album);
 assert.match(eventHTML,/Edited &amp; current/);
 assert.match(eventHTML,/demo\.svg/);
-assert.match(eventHTML,/href="\/en\/brand\/#event-sample"/);
+assert.match(eventHTML,/href="\/en\/program\/#event-sample"/);
+assert.match(eventHTML,/Open &lt;event&gt;/);
+assert.match(eventHTML,/More &amp; related/);
+for(const url of ['', '//external.test/', 'javascript:alert(1)']) {
+  shared.pages.brand.url=url;
+  assert(!render(album).includes('#event-sample'));
+}
 assert.match(eventHTML,/Current catalogue/);
 event.galleryCollection=true;
 event.en.productUrl=''; event.en.productLabel='';

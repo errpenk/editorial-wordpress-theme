@@ -16,10 +16,11 @@ const formatCode = core.slice(core.indexOf('document.addEventListener("change",'
 const brand = fs.readFileSync('theme/assets/js/brand.js', 'utf8');
 const prefillCode = brand.slice(brand.indexOf('  if (field("product_industry")) {'), brand.indexOf('  const shake ='));
 for (const lang of ['zh', 'en']) {
-  const base = `https://example.test/${lang === 'zh' ? '' : 'en/'}cooperation/`;
-  const context = {URL, URLSearchParams, location: {href: 'https://example.test/product/'}, document: {documentElement: {lang}, querySelector: () => ({href: base})}};
+  const base = `https://example.test/${lang === 'zh' ? '' : 'en/'}trade/`;
+  const pages = {cooperation:{url:base}};
+  const context = {URL, URLSearchParams, location: new URL('https://example.test/product/'), window:{LUXUREAT_SHARED:{pages}}};
   vm.runInNewContext(quoteCode + '\nthis.quoteHref = luxQuoteHref;', context);
-  const product = {title: 'Current & "quoted" product', sku: 'TEST<&001', unit: '125 g', formats: [{id:'small', label:'Small 25 g'}, {id:'large', label:'Large 125 g'}], defaultFormat: 'large'};
+  const product = {quoteUrl:base, title: 'Current & "quoted" product', sku: 'TEST<&001', unit: '125 g', formats: [{id:'small', label:'Small 25 g'}, {id:'large', label:'Large 125 g'}], defaultFormat: 'large'};
   const href = context.quoteHref(product);
   assert.equal(new URL(href).pathname, new URL(base).pathname);
   assert.equal(new URL(href).search, '');
@@ -27,9 +28,14 @@ for (const lang of ['zh', 'en']) {
   assert.equal(new URLSearchParams(new URL(href).hash.slice(1)).get('format'), 'Large 125 g');
   assert.equal(new URLSearchParams(new URL(href).hash.slice(1)).get('product'), 'Current & "quoted" product · SKU: TEST<&001 · Large 125 g');
   assert.equal(context.quoteHref(), base + '#inquiry');
-  assert.equal(new URLSearchParams(new URL(context.quoteHref({title: 'Current', unit: '125 g'})).hash.slice(1)).get('product'), 'Current · 125 g');
+  for (const quoteUrl of [undefined, '', 'javascript:alert(1)', '//outside.test/']) {
+    assert.equal(context.quoteHref({quoteUrl}), '');
+  }
+  delete pages.cooperation;
+  assert.equal(context.quoteHref(), '');
+  assert.equal(new URLSearchParams(new URL(context.quoteHref({quoteUrl:base, title: 'Current', unit: '125 g'})).hash.slice(1)).get('product'), 'Current · 125 g');
   for (const alternate of ['', ' (' + 'a'.repeat(115) + ')']) {
-    const compact = context.quoteHref({title: 'Current' + alternate + ' · 125\u00a0g', sku: 'TEST-001', unit: '125 g'});
+    const compact = context.quoteHref({quoteUrl:base, title: 'Current' + alternate + ' · 125\u00a0g', sku: 'TEST-001', unit: '125 g'});
     const values = new URLSearchParams(new URL(compact).hash.slice(1));
     assert.equal(values.get('product'), 'Current · 125 g · SKU: TEST-001');
     assert.equal(values.get('sku'), 'TEST-001');
@@ -201,13 +207,21 @@ for (const reduced of [false, true]) for (const target of ["#lux-product-informa
 }
 
 // Detail facts are independent of the later, authored product overview.
+const pricing = source.slice(0, source.indexOf('window.luxResponsiveData'));
+const copy = {
+  'product-overview':'Current & overview','product-overview-short':'Summary',
+  'product-label':'Current label','product-label-short':'Label',
+  'product-faq':'Current FAQ','product-faq-short':'FAQ',
+  'product-price-request':'Ask <us>', 'product-buy':'Current & buy', 'product-unavailable':'Sold out',
+  'product-specifications':'Current specs'
+};
 const factsStart = source.indexOf('    const facts = product.bodySlots?.facts');
 const factsEnd = source.indexOf('    const content = product.relatedContent;', factsStart);
 const factsTemplate = source.slice(0, source.indexOf('window.luxResponsiveData')) +
   source.slice(factsStart, factsEnd) + '\nspecs;';
 for (const lang of ['zh','en']) {
   const renderFacts = facts => vm.runInNewContext(factsTemplate, {
-    product: {bodySlots: {facts}}, lang, localized: (zh,en) => lang === 'zh' ? zh : en
+    product: {bodySlots: {facts}}, lang, window:{LUXUREAT_SHARED:{copy}}
   });
   assert.equal(renderFacts([]), '');
   const markup = renderFacts([
@@ -229,19 +243,36 @@ for (const summaryHtml of ['', '<section id="lux-product-information">Authored t
  if(summaryHtml)assert.equal(c.block, '<section class="lux-product-summary-block">' + summaryHtml + '</section>');
 }
 
-const linkStart = source.indexOf('    const jump = (target, full, short)');
+const linkStart = source.indexOf('    const jump = (target, key)');
 const linkEnd = source.indexOf('    const documentSuffix', linkStart);
 for (const summaryHtml of ['', '<section id="lux-product-information"><figure id="lux-product-label"></figure></section>'])
 for (const faqHtml of ['', '<section id="lux-product-faq">Current questions</section>']) {
-  const context = {product:{bodySlots:{summaryHtml, faqHtml}}, localized:zh=>zh};
-  vm.runInNewContext(source.slice(linkStart,linkEnd)+source.slice(blockStart,blockEnd)+'\nglobalThis.result=[summaryLink,summaryBlock];',context);
+  const context = {product:{bodySlots:{summaryHtml, faqHtml}}, window:{LUXUREAT_SHARED:{copy}}};
+  vm.runInNewContext(pricing+source.slice(linkStart,linkEnd)+source.slice(blockStart,blockEnd)+'\nglobalThis.result=[summaryLink,summaryBlock];',context);
   const [links,block] = context.result;
+  assert.equal(links.includes('Current &amp; overview'), !!summaryHtml);
   assert.equal(links.includes('#lux-product-faq'), !!faqHtml);
   assert(!block.includes('<hr'));
   if (faqHtml) {
     if (summaryHtml) assert.match(links, /#lux-product-information.*#lux-product-label.*#lux-product-faq/);
     assert(block.endsWith(faqHtml + '</section>'));
   }
+}
+
+// Only move shared, exact prefixes. Preserve the remaining per-option instructions.
+const headingSource = source.slice(source.indexOf('function luxFormatHeading('), source.indexOf('function luxProductPurchasePanel('));
+function compactNotes(notes) {
+  const caption = {nodeType:3, textContent:'Choice'};
+  const options = notes.map((details,i) => ({textContent:(i+1)*20 + ' g', dataset:{details}}));
+  const select = {options, selectedOptions:[options[1]], closest:()=>({firstChild:caption})};
+  const note = {textContent:notes[1]};
+  vm.runInNewContext(headingSource + 'luxFormatHeading(select, note);', {select,note,Node:{TEXT_NODE:3}});
+  return [caption.textContent, note.textContent, ...options.map(item=>item.dataset.details)];
+}
+assert.deepEqual(compactNotes(['Unit size is 20 g. A','Unit size is 40 g. B']), ['Unit size','B','A','B']);
+assert.deepEqual(compactNotes(['单份重量 20 g。','单份重量 40 g。B']), ['单份重量','B','','B']);
+for (const notes of [['A 20 g.','B 40 g.'],['A 120 g.','A 40 g.'],['A 20 g.','A 40 g pack only.']]) {
+  assert.deepEqual(compactNotes(notes), ['Choice',notes[1],...notes]);
 }
 
 // Both readers share selection rules. Fix the random draws for deterministic comparisons.
@@ -268,13 +299,18 @@ for (const faqHtml of ['', '<section id="lux-product-faq">Current questions</sec
     assert.equal(products, again);
     assert.equal(calls, 2, 'Retry succeeds and concurrent readers share the same request');
     assert.equal(Object.keys(products).length, 14);
+    context.window.LUXUREAT_SHARED.copy = copy;
     const render = standalone => context.luxProductRecommendations(products, current, products[current], lang,
-      {recent:'More',detail:'Details',add:'Buy'}, standalone);
+      vm.runInNewContext('luxProductLabels("' + lang + '")', context), standalone);
     const page = render(true), modal = render(false);
     assert.equal(modal.replace(/ data-product-open="[^"]+"/g,''), page);
     assert(modal.includes('data-product-open="' + lang + '-same-series"'));
     assert.equal((page.match(/class="lux-product-recent-card"/g)||[]).length, 10);
     assert.equal((page.match(/class="lux-product-price is-inquiry"/g)||[]).length, 10);
+    assert(page.includes('Ask &lt;us&gt;') && page.includes('Current &amp; buy'));
+    context.window.LUXUREAT_SHARED.copy = {};
+    assert.doesNotMatch(render(false), /data-buy-soon|lux-product-price/);
+    context.window.LUXUREAT_SHARED.copy = copy;
     assert(page.includes('href="' + (lang === 'zh' ? '' : '/en') + '/product/same-series/"'));
     const ids = html => Array.from(html.matchAll(/class="lux-product-recent-media" href="(?:\/en)?\/product\/([^/]+)\/"/g), m => m[1]);
     const first = ids(page);
@@ -305,3 +341,37 @@ for (const faqHtml of ['', '<section id="lux-product-faq">Current questions</sec
   }
   console.log('PASS product recommendations, permalink links, language, identity, randomized series priority, inquiry styling and retry.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+// Exercise the same editorial references as the native product page, including
+// intentional removals and independent downloadable documents.
+{
+  const documents = pricing + quoteCode + '\nconst labels = luxProductLabels(lang);\n' +
+    source.slice(source.indexOf('    const documentSuffix'), source.indexOf('    const storyAndLinks =')) +
+    '\nthis.result = {brochure, downloads, buyButton, stock, quoteUrl};';
+  const labels = {...copy, 'product-spec-download':'Box sheet', 'product-catalogue-download':'New catalogue',
+    'product-stock':'left', 'product-quote':'Ask now'};
+  const display = (fields, copy = labels) => {
+    const context = {window:{LUXUREAT_SHARED:{copy}},URL,location:new URL('https://example.test/items/'),product:fields,
+      lang:'en', localized:(_,en)=>en};
+    vm.runInNewContext(documents,context);
+    return context.result;
+  };
+  const full = {brochure:'/manual.pdf',brochureLabel:'File <name>',brochureGuide:{label:'Guide & care',href:'/notes/'},
+    cataloguePdf:'/list.pdf',specificationPdf:'/boxes.pdf',catalogueLabel:'A <name>'};
+  const shown=display(full);
+  assert.match(shown.brochure,/\/notes\/[\s\S]*Guide &amp; care[\s\S]*manual\.pdf[\s\S]*File &lt;name&gt;/);
+  assert.match(shown.downloads,/boxes\.pdf[\s\S]*list\.pdf[\s\S]*A &lt;name&gt;/);
+  assert.equal(display({...full,brochureGuide:null,brochureLabel:''}).brochure, '');
+  assert(!display({...full,brochureGuide:{label:'Gone',href:'javascript:alert(1)'}}).brochure.includes('Gone'));
+  assert(!display({...full,catalogueLabel:''}).downloads.includes('list.pdf'));
+  assert(display({...full,catalogueLabel:''}).downloads.includes('boxes.pdf'));
+  assert.match(display({...full,specificationPdf:''}).downloads, /list\.pdf.*New catalogue/);
+  const priced = display({quoteUrl:'/inquiry/', stockQuantity:3});
+  assert.match(priced.buyButton,/data-buy-soon>Current &amp; buy/);
+  assert.equal(priced.stock,'3 left');
+  assert.match(priced.quoteUrl,/inquiry\/#inquiry/);
+  const empty = display({quoteUrl:'/inquiry/',specificationPdf:'/boxes.pdf'}, {});
+  assert(!empty.downloads && !empty.quoteUrl && !empty.buyButton);
+  const unavailable = display({quoteUrl:'/inquiry/',available:false});
+  assert(!unavailable.quoteUrl && unavailable.buyButton.includes('disabled>Sold out'));
+}

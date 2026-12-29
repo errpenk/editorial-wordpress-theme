@@ -1111,8 +1111,7 @@ header:has(.lux-hero-fade-both) {
   transform: scale(1.07);
 }
 .lux-card-photo-one { --lux-card-bg: var(--lux-bg-food-safety, none); }
-.lux-card-photo-two { --lux-card-bg: url("assets/media/brand/cert-quality-products.webp"); }
-.lux-card-photo-three { --lux-card-bg: url("assets/media/brand/cert-gallery-truffle-hand.webp"); }
+.lux-card-photo-two { --lux-card-bg: var(--lux-bg-retail-standards, none); }
 .lux-muted-block {
   background: var(--lux-panel) !important;
 }
@@ -3135,8 +3134,7 @@ html[lang^="en"] .lux-home-maison-grid h3 { font-family: var(--lux-page-heading)
 .lux-home-harvest-facts p { margin-top: 0; }
 .lux-home-harvest {
   background:
-    linear-gradient(rgba(102, 100, 96, .86), rgba(102, 100, 96, .86)),
-    url("assets/media/brand/home-values-ribbed-background.webp") center / cover;
+    linear-gradient(rgba(102, 100, 96, .86), rgba(102, 100, 96, .86));
   color: #f1eee8;
 }
 .lux-home-harvest .lux-home-editorial-frame::before {
@@ -3146,8 +3144,7 @@ html[lang^="en"] .lux-home-maison-grid h3 { font-family: var(--lux-page-heading)
   align-self: stretch;
   justify-self: stretch;
   background:
-    linear-gradient(rgba(16, 16, 16, .76), rgba(16, 16, 16, .76)),
-    url("assets/media/brand/home-values-caviar-plating.webp") center / cover;
+    linear-gradient(rgba(16, 16, 16, .76), rgba(16, 16, 16, .76));
   z-index: 0;
 }
 .lux-home-harvest .lux-home-editorial-rule {
@@ -3356,18 +3353,6 @@ html[lang^="en"] .lux-home-maison-grid h3 { font-family: var(--lux-page-heading)
   position: relative;
   isolation: isolate;
   overflow: hidden;
-}
-.lux-home-why::before {
-  content: "CHINA PARTNERSHIP";
-  position: absolute;
-  z-index: 0;
-  top: 2%;
-  right: -1.5%;
-  color: rgba(129, 216, 208, 0.06);
-  font: 700 clamp(54px, 8.5vw, 150px)/.85 var(--lux-page-heading);
-  letter-spacing: -.05em;
-  white-space: nowrap;
-  pointer-events: none;
 }
 .lux-home-why::after {
   content: "";
@@ -5746,7 +5731,7 @@ html[lang^="zh"] #event-fhc-shanghai-2026 .lux-gallery-event-heading p {
   box-shadow: 0 18px 48px rgba(0, 0, 0, .22);
 }
 #core-services .lux-card-photo-one { --lux-card-bg: var(--lux-bg-bulk-supply, none); }
-#core-services .lux-card-photo-two { --lux-card-bg: url("assets/media/brand/gifting-service-private-label.webp"); }
+#core-services .lux-card-photo-two { --lux-card-bg: var(--lux-bg-private-label, none); }
 #core-services .lux-card-photo-three { --lux-card-bg: var(--lux-bg-hospitality, none); }
 .lux-cert-system-block .lux-card-photo-three { --lux-card-bg: var(--lux-bg-market-access, none); }
 #private-label [data-private-copy] {
@@ -5876,7 +5861,7 @@ html[lang^="zh"] #event-fhc-shanghai-2026 .lux-gallery-event-heading p {
   }
 }
 .lux-contact-network-thumb {
-  background: url("assets/media/brand/contact-global-network.webp") center / cover no-repeat;
+  background: var(--lux-bg-contact-global-network, none) center / cover no-repeat;
 }
 .lux-contact-service-thumb {
   outline: 1px solid transparent;
@@ -6736,7 +6721,6 @@ html[lang^="en"] .lux-partnership-cases-grid h3 {
   isolation: isolate;
   overflow: hidden;
   color: #f5f3ee;
-  background: url("assets/media/brand/contact-global-network.webp") center / cover no-repeat;
 }
 .lux-cert-network-story blockquote::before {
   content: "";
@@ -7397,7 +7381,7 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
   isolation: isolate;
   background:
     linear-gradient(rgba(17, 17, 17, 0.86), rgba(17, 17, 17, 0.9)),
-    url("assets/media/brand/gifting-importer-partnership.webp") center / cover no-repeat;
+    var(--lux-bg-importer-invite, none) center / cover no-repeat;
   color: var(--lux-ink);
 }
 .lux-importer-invite-head {
@@ -8872,7 +8856,7 @@ body {
 .lux-cert-network-story blockquote {
   background:
     linear-gradient(rgba(2, 8, 8, .78), rgba(2, 8, 8, .78)),
-    var(--lux-cert-quote-background, url("assets/media/brand/contact-global-network.webp")) center / cover no-repeat !important;
+    var(--lux-cert-quote-background, none) center / cover no-repeat !important;
   transition: background-image .35s ease;
 }
 .lux-cert-network-story blockquote::before { display: none; }
@@ -9219,7 +9203,6 @@ body {
   border-bottom: 1px solid var(--lux-line);
 }
 .lux-market-feature {
-  --lux-market-image: none;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(120px, 11vw, 172px);
@@ -9230,18 +9213,6 @@ body {
   border-top: 1px solid var(--lux-line);
   background: transparent;
   color: var(--lux-ink);
-}
-.lux-home-market-system.is-media-ready .lux-market-feature:nth-child(1) {
-  --lux-market-image: url("assets/media/brand/values-italian-heritage.webp");
-}
-.lux-home-market-system.is-media-ready .lux-market-feature:nth-child(2) {
-  --lux-market-image: url("assets/media/brand/home-values-contemporary-caviar.jpg");
-}
-.lux-home-market-system.is-media-ready .lux-market-feature:nth-child(3) {
-  --lux-market-image: url("assets/media/brand/values-sustainability.webp");
-}
-.lux-home-market-system.is-media-ready .lux-market-feature:nth-child(4) {
-  --lux-market-image: url("assets/media/brand/values-responsible-practice.webp");
 }
 .lux-market-feature:hover {
   z-index: 2;
@@ -9267,7 +9238,6 @@ body {
   background: transparent;
 }
 .lux-market-card-back {
-  background-image: var(--lux-market-image);
   min-height: 112px;
   transition: filter .3s ease, transform .45s cubic-bezier(.2,.7,.2,1);
 }
@@ -9324,11 +9294,6 @@ body {
   letter-spacing: -.065em;
   white-space: nowrap;
   pointer-events: none;
-}
-.lux-home-services::before {
-  content: "SERVICES";
-  z-index: -2;
-  color: rgba(21,21,21,.045);
 }
 .lux-home-services::after {
   content: "";
@@ -9852,18 +9817,6 @@ body {
     padding-bottom: clamp(96px, 8vw, 132px);
   }
 }
-.lux-home-timeline::before {
-  content: "BRAND JOURNEY";
-  position: absolute;
-  z-index: 0;
-  top: clamp(82px, 8vw, 126px);
-  right: clamp(-70px, 2vw, 28px);
-  color: rgba(255,255,255,.10);
-  font: 700 clamp(84px, 11vw, 176px)/.82 var(--lux-page-heading);
-  letter-spacing: -.065em;
-  white-space: nowrap;
-  pointer-events: none;
-}
 .lux-home-timeline::after {
   content: "";
   position: absolute;
@@ -9881,43 +9834,6 @@ body {
 .lux-home-timeline-layout {
   position: relative;
   z-index: 1;
-}
-.lux-home-timeline-steps article::after {
-  content: "起源";
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  right: auto;
-  left: -30px;
-  color: rgba(223, 193, 141, 0);
-  font: 700 clamp(34px, 4.4vw, 66px)/1 var(--lux-page-heading);
-  letter-spacing: .02em;
-  white-space: nowrap;
-  transform: translate(-92%, -50%);
-  transition: color .45s ease, transform .6s cubic-bezier(.22,.61,.36,1);
-  pointer-events: none;
-}
-html[lang^="zh"] .lux-home-timeline-steps article:nth-child(2)::after { content: "经验"; }
-html[lang^="zh"] .lux-home-timeline-steps article:nth-child(3)::after { content: "合作"; }
-html[lang^="zh"] .lux-home-timeline-steps article:nth-child(4)::after { content: "愿景"; }
-html[lang^="en"] .lux-home-timeline-steps article:nth-child(1)::after { content: "ORIGIN"; }
-html[lang^="en"] .lux-home-timeline-steps article:nth-child(2)::after { content: "EXPERIENCE"; }
-html[lang^="en"] .lux-home-timeline-steps article:nth-child(3)::after { content: "PARTNERSHIP"; }
-html[lang^="en"] .lux-home-timeline-steps article:nth-child(4)::after { content: "VISION"; }
-html[lang^="en"] .lux-home-timeline-steps article::after {
-  box-sizing: border-box;
-  width: clamp(86px, 7.5vw, 118px);
-  font-family: var(--lux-page-heading);
-  font-size: clamp(16px, 1.8vw, 28px);
-  line-height: .92;
-  letter-spacing: .08em;
-  overflow-wrap: anywhere;
-  text-align: right;
-  white-space: normal;
-}
-.lux-home-timeline-steps article.is-active::after {
-  color: rgba(223, 193, 141, 0.34);
-  transform: translate(-100%, -50%);
 }
 .lux-home-timeline-steps article > * {
   position: relative;
@@ -10016,10 +9932,6 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
     width: 240px;
     height: 240px;
   }
-  .lux-home-timeline-steps article::after {
-    right: 8px;
-    font-size: 112px;
-  }
   .lux-home-gifting-image img:nth-child(4) {
     z-index: 4;
     top: 16%;
@@ -10039,10 +9951,6 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
   .lux-home-timeline::before {
     top: 104px;
     font-size: 58px;
-  }
-  .lux-home-timeline-steps article::after {
-    right: 0;
-    font-size: 88px;
   }
   .lux-home-gifting-image img:nth-child(4) {
     top: 18%;
@@ -10294,27 +10202,6 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
   }
   .lux-home-timeline-steps::before {
     left: 67px;
-  }
-  .lux-home-timeline-steps article::after {
-    left: -22px;
-    right: auto;
-    font-size: 26px;
-  }
-  html[lang^="en"] .lux-home-timeline-steps article::after {
-    left: auto;
-    right: calc(100% - 68px);
-    width: min(142px, calc(100vw - 86px));
-    font-size: 12px;
-    line-height: 1.15;
-    letter-spacing: .035em;
-    overflow-wrap: normal;
-    word-break: normal;
-    white-space: normal;
-    text-align: right;
-    transform: translateY(-50%);
-  }
-  html[lang^="en"] .lux-home-timeline-steps article.is-active::after {
-    transform: translateY(-50%);
   }
   .lux-event-copy {
     box-sizing: border-box;
@@ -10770,23 +10657,8 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
     padding: 14px 0 0;
   }
 }
-.lux-latest-event-carousel::before {
-  content: "EXHIBITION";
-  position: absolute;
-  z-index: -2;
-  top: clamp(44px, 4.5vw, 72px);
-  right: clamp(-46px, 1vw, 18px);
-  color: rgba(129, 216, 208, 0.055);
-  font: 700 clamp(96px, 13vw, 210px)/.8 var(--lux-page-heading);
-  letter-spacing: -.07em;
-  white-space: nowrap;
-  pointer-events: none;
-}
 .lux-latest-event-inner {
   z-index: 2;
-}
-.lux-home-why::before {
-  content: "CHINA PARTNERSHIP";
 }
 .lux-home-why-copy::before {
   content: none;
@@ -10958,24 +10830,6 @@ html[lang^="zh"] :is(
 }
 .lux-latest-event-slide[aria-hidden="true"] {
   visibility: hidden;
-}
-html[lang^="en"] .lux-home-timeline-steps article::after,
-html[lang^="en"] .lux-home-timeline-steps article.is-active::after {
-  left: auto;
-  right: calc(100% + 30px);
-  width: clamp(86px, 7.5vw, 118px);
-  overflow-wrap: anywhere;
-  text-align: right;
-  transform: translateY(-50%);
-}
-@media (max-width: 767px) {
-  html[lang^="en"] .lux-home-timeline-steps article::after,
-  html[lang^="en"] .lux-home-timeline-steps article.is-active::after {
-    right: calc(100% + 14px);
-    width: 60px;
-    font-size: 12px;
-    line-height: 1.08;
-  }
 }
 @media (max-width: 680px) {
   .lux-academy-news-hero {
@@ -11233,8 +11087,7 @@ html[lang^="en"] .lux-reader-quote {
   background:
     radial-gradient(circle at 88% 16%, transparent 0 118px, rgba(129, 216, 208, 0.12) 119px 120px, transparent 121px),
     repeating-linear-gradient(90deg, transparent 0 84px, rgba(223, 193, 141, 0.025) 85px 86px),
-    linear-gradient(rgba(7, 7, 7, .78), rgba(7, 7, 7, .84)),
-    url("assets/media/brand/home-gifting-waves.webp") center / cover no-repeat;
+    linear-gradient(rgba(7, 7, 7, .78), rgba(7, 7, 7, .84));
 }
 .material-symbols-outlined {
   font-family: "Material Symbols Outlined" !important;
@@ -12669,27 +12522,6 @@ html[lang^="en"] .lux-home-partnership-process-inner > a {
   .lux-home-partnership-manufacturing-gallery figure[data-partnership-image]:focus-visible img {
     transform: none;
   }
-}
-@media (max-width: 720px) {
-  .lux-home-partnership-process {
-    background:
-      linear-gradient(rgba(9, 12, 13, .9), rgba(9, 12, 13, .94)),
-      url("assets/media/brand/home-partnership-process-mobile.webp?v=20261008-mobile-images-1") center / cover no-repeat;
-  }
-}
-@media (max-width: 640px) {
-  .lux-card-photo-two { --lux-card-bg: url("assets/media/brand/cert-quality-products-mobile.webp?v=20261008-mobile-images-1"); }
-  .lux-home-harvest {
-    background-image: linear-gradient(rgba(102, 100, 96, .86), rgba(102, 100, 96, .86)), url("assets/media/brand/home-values-ribbed-background-720.webp?v=20261008-mobile-images-1");
-  }
-  .lux-home-harvest .lux-home-editorial-frame::before {
-    background-image: linear-gradient(rgba(16, 16, 16, .76), rgba(16, 16, 16, .76)), url("assets/media/brand/home-values-caviar-plating-mobile.webp?v=20261008-mobile-images-1");
-  }
-  .lux-collab-mosaic-lead {
-    background-image: linear-gradient(rgba(208, 172, 45, .9), rgba(208, 172, 45, .9)), url("assets/media/brand/gifting-collab-lead-caviar-mobile.webp?v=20261008-mobile-images-1");
-  }
-  .lux-home-market-system.is-media-ready .lux-market-feature:nth-child(2) { --lux-market-image: url("assets/media/brand/home-values-contemporary-caviar-720.webp?v=20261008-mobile-images-1"); }
-  .lux-home-market-system.is-media-ready .lux-market-feature:nth-child(3) { --lux-market-image: url("assets/media/brand/values-sustainability-720.webp?v=20261008-mobile-images-1"); }
 }
 .lux-cert-partnership-gallery {
   width: 100vw;

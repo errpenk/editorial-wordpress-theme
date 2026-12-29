@@ -10,6 +10,7 @@ async function run(record, {ok = true, cancel = false} = {}) {
     brandNews: [{id: 'news-test', en: {title: 'Index title', opening: ['Forbidden theme body'], sections: []}}],
     returnPosition: null, lang: 'en', events: [], enterView() {}, showReaderLoading: () => {}, readerRequest: 0, currentId: '', stack: [], archiveOrigin: false,
     labels: () => ({}), newsHref: id => '/en/news/' + id + '/',
+    editorial: key => key === 'recommended-reading' ? 'Other articles' : '',
     escapeHtml: value => String(value ?? ''), formatTitle: value => value,
     body: {innerHTML: '', querySelectorAll: () => []},
     setReaderHash() {}, history: {replaceState() {}}, location: {assign: url => navigations.push(url)},
@@ -37,6 +38,7 @@ async function run(record, {ok = true, cancel = false} = {}) {
   assert.match(result.context.body.innerHTML, /lux-brand-news-meta[\s\S]*Current WP title[\s\S]*lux-brand-news-intro">Edited summary/);
   const suggestions = () => [...result.context.body.innerHTML.matchAll(/data-news-open="([^"]+)"/g)].map(m => m[1]);
   const first = suggestions();
+  assert(result.context.body.innerHTML.includes('Other articles'));
   assert.equal(first.length, 3);
   assert.equal(new Set(first).size, 3);
   assert(first.every(id => ['one', 'two', 'three', 'four'].includes(id)));

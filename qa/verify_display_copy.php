@@ -32,3 +32,14 @@ $existing = array();
 expect_display(luxureat_display_backgrounds(array('en/contact'=>array('contact-global-network'=>50))) === false);
 expect_display(luxureat_display_backgrounds(array('en/contact'=>array('unrelated'=>17))) === false);
 echo "PASS localized display fields, permission checks, explicit empty values and media selection.\n";
+
+require __DIR__ . '/../theme/shared-content.php';
+function luxureat_public_page_url($lang,$slug) { return $slug === 'product' ? '/' . $lang . '/' . $slug . '/' : ''; }
+function luxureat_public_page_label($lang,$slug) { return $lang . '-edited'; }
+$settings['previous'] = array('private-note'=>array('zh'=>'prior'));
+$settings['current']['sample-id'] = array('key'=>'sample-id','label'=>'admin','zh'=>'8','en'=>'12');
+$payload = luxureat_public_display('zh');
+expect_display($payload['copy'] === array('sample'=>''));
+expect_display($payload['pages'] === array('product'=>array('url'=>'/zh/product/','label'=>'zh-edited')));
+expect_display(luxureat_public_display('en')['copy'] === array('sample'=>'Sample'));
+echo "PASS localized public display omits editor-only labels, IDs, revisions and unavailable pages.\n";

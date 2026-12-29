@@ -5,7 +5,6 @@ if (!defined('ABSPATH')) {
 
 status_header(200);
 $page_language = determine_locale() === 'en_US' ? 'en' : 'zh';
-$is_zh_page = $page_language === 'zh';
 ?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -16,15 +15,7 @@ $is_zh_page = $page_language === 'zh';
 </head>
 <body <?php body_class('lux-wp-page-shell'); ?>>
 <?php wp_body_open(); ?>
-<header class="lux-wp-page-header">
-    <a class="lux-wp-page-brand" href="<?php echo esc_url(home_url('/')); ?>">
-        <img src="<?php echo esc_url(luxureat_shared_logo_url($page_language)); ?>" alt="LuxurEat">
-        <span>LuxurEat <i aria-hidden="true">｜</i> <small>露意膳</small></span>
-    </a>
-    <nav class="lux-wp-page-actions" aria-label="<?php echo esc_attr($is_zh_page ? '页面导航' : 'Page navigation'); ?>">
-        <a class="lux-wp-page-home" href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html($is_zh_page ? '返回首页' : 'Return to home'); ?></a>
-    </nav>
-</header>
+<?php luxureat_shell_header($page_language); ?>
 <main class="lux-wp-page-main">
 <?php while (have_posts()) : the_post(); ?>
     <header class="lux-wp-page-title">

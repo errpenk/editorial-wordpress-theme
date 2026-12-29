@@ -2,7 +2,7 @@
 define('ABSPATH', __DIR__);
 $hooks = array(); $mapping = array();
 function add_action($name, $callback) { $GLOBALS['hooks'][] = $name; }
-function luxureat_migration_pages() { return array('en/china-market-insights'=>(object) array('ID'=>1), 'zh/cooperation'=>(object) array('ID'=>2), 'en/cooperation'=>(object) array('ID'=>3), 'zh/certification'=>(object) array('ID'=>4), 'en/certification'=>(object) array('ID'=>5), 'zh/import-export-services'=>(object) array('ID'=>6), 'en/import-export-services'=>(object) array('ID'=>7)); }
+function luxureat_migration_pages() { return array('en/china-market-insights'=>(object) array('ID'=>1), 'zh/cooperation'=>(object) array('ID'=>2), 'en/cooperation'=>(object) array('ID'=>3), 'zh/certification'=>(object) array('ID'=>4), 'en/certification'=>(object) array('ID'=>5), 'zh/import-export-services'=>(object) array('ID'=>6), 'en/import-export-services'=>(object) array('ID'=>7), 'zh/contact'=>(object) array('ID'=>8), 'en/contact'=>(object) array('ID'=>9)); }
 function get_post_meta($id, $key, $single = false) { return $key === '_luxureat_migration_route' ? 'en/china-market-insights' : $GLOBALS['mapping']; }
 class WP_Error {}
 function is_wp_error($value) { return $value instanceof WP_Error; }
@@ -30,19 +30,32 @@ check(is_wp_error(luxureat_page_background_editor_data($post, array('china-marke
 check(is_wp_error(luxureat_page_background_editor_data($post, array('china-market-hero'=>array(array('src'=>array()))))), 'Malformed media rejected');
 $mapping = '';
 foreach (array('zh/cooperation', 'en/cooperation') as $route) {
-    check(luxureat_page_background_roles($route) === array('quote-desktop', 'quote-mobile', 'bulk-supply', 'hospitality', 'catalogue-texture'), 'Cooperation pickers available before assignment');
+    check(luxureat_page_background_roles($route) === array('quote-desktop', 'quote-mobile', 'bulk-supply', 'private-label', 'hospitality', 'importer-invite', 'catalogue-texture'), 'Cooperation pickers available before assignment');
     check(luxureat_page_background_css($post, $route) === '', 'No quote background before assignment');
+}
+foreach (array('zh/', 'en/') as $lang) {
+    check(luxureat_page_background_roles($lang . 'certification') === array('food-safety', 'retail-standards', 'market-access'), 'Certification pickers available before assignment');
+    check(luxureat_page_background_roles($lang . 'contact') === array('contact-global-network'), 'Contact picker available before assignment');
+}
+$mapping = array('contact-global-network'=>42);
+foreach (array('zh/contact', 'en/contact') as $route) {
+    $css = luxureat_page_background_css($post, $route);
+    check(substr_count($css, '--lux-bg-contact-global-network:') === 2 && str_contains($css, '/current.webp') && str_contains($css, '/mobile.webp'), 'One contact image with responsive variants');
+}
+$mapping = array_fill_keys(array('retail-standards', 'private-label', 'importer-invite', 'contact-global-network'), 0);
+foreach (array('zh/contact', 'en/contact', 'zh/certification', 'en/certification', 'zh/cooperation', 'en/cooperation') as $route) {
+    check(luxureat_page_background_css($post, $route) === '', 'Cleared page images stay empty');
 }
 $mapping = array('quote-desktop'=>42, 'quote-mobile'=>0);
 $css = luxureat_page_background_css($post, 'zh/cooperation');
 check(str_contains($css, '--lux-bg-quote-desktop:') && !str_contains($css, '--lux-bg-quote-mobile:'), 'Respect cleared mobile quote selection');
 check(luxureat_page_background_css($post, 'en/china-market-insights') === '', 'Quote roles stay on cooperation pages');
-$mapping = array_fill_keys(array('bulk-supply', 'hospitality', 'catalogue-texture', 'food-safety', 'market-access'), 42);
+$mapping = array_fill_keys(array('bulk-supply', 'private-label', 'hospitality', 'importer-invite', 'catalogue-texture', 'food-safety', 'retail-standards', 'market-access'), 42);
 foreach (array('zh/', 'en/') as $lang) {
     $cert = luxureat_page_background_css($post, $lang . 'certification');
     $coop = luxureat_page_background_css($post, $lang . 'cooperation');
     foreach ($mapping as $role=>$id) {
-        $is_cert = in_array($role, array('food-safety','market-access'), true);
+        $is_cert = in_array($role, array('food-safety','retail-standards','market-access'), true);
         $key = '--lux-bg-' . $role . ':';
         check(substr_count($is_cert ? $cert : $coop, $key) === 2, 'Desktop and mobile variants for ' . $role);
         check(!str_contains($is_cert ? $coop : $cert, $key), 'Background must stay on the selected page');

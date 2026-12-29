@@ -124,3 +124,27 @@ check(str_contains($menu,'Editor label') && !str_contains($menu,'Home &amp; more
 $availability['zh/new']=$availability['zh']=false;
 check(!str_contains(luxureat_page_navigation('zh'), 'Latest') && !str_contains(luxureat_page_navigation('zh',true),'Editor label'), 'Both menus omit unpublished destinations.');
 echo "PASS native navigation, editor precedence, public categories, language labels, URL and markup validation.\n";
+
+
+function luxureat_shared_html($role,$lang){return $GLOBALS['logo_markup'] ?? '';}
+$path='en/blog/current';
+$availability['blog/current']=false;
+$logo_markup='<img alt="Fixture">';
+$availability['zh']=true;
+check(str_contains(luxureat_header_logo('zh'), 'href="https://example.test/"'), 'Published native home receives the logo link.');
+$availability['zh']=false;
+check(strpos(luxureat_header_logo('zh'), '<a')===false && luxureat_language_url('zh')==='', 'Absent home has no fallback link.');
+$availability['zh']=true; $logo_markup='';
+check(luxureat_header_logo('zh')==='', 'Intentionally cleared logo stays empty.');
+$availability['zh/new-section']=true;
+$catalog['zh/new-section']['lang']='zh';
+$titles[99]='Current title';
+$bodies[99]='<main></main>';
+$navigation_options['current']['pages']['zh/new-section']['label']='Edited';
+check(luxureat_public_page_label('zh','new-section')==='Edited', 'Shared links use the same label as native navigation.');
+$bodies[99]='<main data-lux-nav-label="From page"></main>';
+check(luxureat_public_page_label('zh','new-section')==='From page', 'Page label overrides shared choice.');
+$availability['zh/new-section']=false;
+check(luxureat_public_page_label('zh','new-section')==='' && luxureat_public_page_url('zh','new-section')==='', 'Unpublished pages supply neither label nor destination.');
+check(luxureat_public_page_url('en','blog/current')==='' && luxureat_public_page_url('other','')==='', 'Posts and unknown languages are not page links.');
+echo "PASS localized public links, same-language labels, cleared logo and offline page suppression.\n";

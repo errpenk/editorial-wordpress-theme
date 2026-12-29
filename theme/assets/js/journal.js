@@ -120,9 +120,11 @@ async function initLuxReader() {
   const formatTitle = (value) => lang === "en"
     ? escapeHtml(value).replace(/([\u3400-\u9fff]+)/g, '<span lang="zh-CN">$1</span>')
     : escapeHtml(value);
+  const shared = window.LUXUREAT_SHARED || {};
+  const editorial = key => shared.copy?.[key] || "";
   const labels = () => document.documentElement.lang?.startsWith("zh")
-    ? { back: "返回", close: "关闭", related: "延伸阅读", read: "阅读详情", archive: "往期随笔" }
-    : { back: "Back", close: "Close", related: "Further Reading", read: "View Details", archive: "Archive" };
+    ? { back: "返回", close: "关闭", related: editorial("journal-related"), read: "阅读详情", archive: editorial("journal-archive") }
+    : { back: "Back", close: "Close", related: editorial("journal-related"), read: "View Details", archive: editorial("journal-archive") };
   const archiveGroups = () => {
     const groups = new Map();
     for (const [id, article] of Object.entries(articles).sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0))) {
@@ -135,16 +137,37 @@ async function initLuxReader() {
   const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
   const requestedRecipe = new URLSearchParams(location.search).get("recipe");
   const localized = (zh, en) => lang === "zh" ? zh : en;
-  const pageHref = (page) => document.querySelector(`.lux-nav a[href$="${page}.html"], .lux-nav a[href$="/${page}/"]`)?.href || `${page}.html`;
-  const eventHref = (id) => `${published ? lang === "zh" ? "/brand/" : "/en/brand/" : pageHref("brand")}#event-${encodeURIComponent(id)}`;
-  const newsHref = (id) => location.pathname.endsWith(".html") ? `${pageHref("brand")}#news-${encodeURIComponent(id)}` : `${lang === "zh" ? "/" : "/en/"}news/${encodeURIComponent(id)}/`;
-  const detailHref = (page, hash) => `${pageHref(page)}#${hash}`;
-  const safeDetailHref = (href) => href
-    .replace(/^blog\.html\?article=([^&#]+).*$/, (_, slug) => detailHref("blog", `reader-${lang}-academy-${slug}`))
-    .replace(/^recipe\.html\?recipe=([^&#]+).*$/, (_, slug) => detailHref("recipe", `reader-${lang}-recipe-${slug}`))
-    .replace(/^product\.html\?product=([^&#]+).*$/, (_, slug) => detailHref("product", `product-${lang}-${slug}`))
-    .replace(/^([a-z-]+)\.html(?=[?#]|$)/, (_, page) => pageHref(page));
-  const safeLink = (link) => link ? { ...link, href: safeDetailHref(link.href) } : link;
+  const nativeHref = href => {
+    if (typeof href !== "string" || !href.trim()) return "";
+    try {
+      const url = new URL(href, location.href);
+      if (url.origin === location.origin && /^https?:$/.test(url.protocol)) return url.href;
+    } catch { /* Missing and unavailable destinations have no link. */ }
+    return "";
+  };
+  const pageHref = page => nativeHref(shared.pages?.[page]?.url);
+  const detailHref = (page, hash) => {
+    const url = pageHref(page);
+    return url ? url.split("#")[0] + "#" + hash : "";
+  };
+  const eventHref = id => detailHref("brand", "event-" + encodeURIComponent(id));
+  const newsLinks = new Map(brandNews.map(item => [item.id, nativeHref(item.url)]));
+  const newsHref = id => newsLinks.get(id) || "";
+  const safeLink = link => {
+    const legacy = /^([a-z-]+)\.html([?#].*)?$/.exec(link.href);
+    if (!legacy) return link;
+    const [, page, suffix = ""] = legacy;
+    const url = pageHref(page);
+    if (!url) return null;
+    const slug = /^\?(?:article|recipe|product)=([^&#]+)/.exec(suffix)?.[1];
+    if (slug && page === "product") return {...link, href: detailHref(page, `product-${lang}-${slug}`)};
+    if (slug && ["blog", "recipe"].includes(page)) {
+      const type = page === "blog" ? "academy" : "recipe";
+      const href = window.luxTextPageHref?.(`${lang}-${type}-${slug}`);
+      return href ? {...link, href} : null;
+    }
+    return {...link, href: url + suffix};
+  };
   const renderRecipeLibrary = () => {
     if (!recipeLibraryMount) return;
     const copy = lang === "zh"
@@ -185,7 +208,7 @@ async function initLuxReader() {
       return [regionGroups.slice(9).find(([, pattern]) => pattern.test(value))?.[0] || "italy"];
     };
     const recipes = Object.entries(articles)
-      .filter(([, article]) => article.type === "recipe" && article.lang === lang && article.recipe)
+      .filter(([, article]) => article.type === "recipe" && article.lang === lang && article.recipe && nativeHref(article.url))
       .map(([id, article]) => {
         const searchable = [article.title, article.recipe.ingredients.join(" "), article.recipe.products || ""].join(" ");
         return { id, article, regions: recipeRegions(article.recipe.region), ingredients: ingredientGroups.filter(([key, pattern]) => ingredientNames[key] && pattern.test(searchable)).map(([key]) => key) };
@@ -209,11 +232,11 @@ async function initLuxReader() {
     const update = () => {
       const filtered = recipes.filter(({ regions, ingredients }) => (!regionSelect.value || regions.includes(regionSelect.value)) && (!ingredientSelect.value || ingredients.includes(ingredientSelect.value)));
       grid.innerHTML = filtered.map(({ id, article, ingredients }) => {
-        const slug = id.replace(/^(?:zh|en)-recipe-/, "");
-        const href = location.pathname.endsWith(".html") ? `recipe.html?recipe=${encodeURIComponent(slug)}` : `${encodeURIComponent(slug)}/`;
+        const href = nativeHref(article.url);
+        if (!href) return "";
         return `
-        <a href="${href}" class="lux-recipe-library-card" data-reader-open="${escapeHtml(id)}">
-          <span class="lux-recipe-library-media"><img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${escapeHtml(article.imageAlt || article.title)}"><span class="lux-reader-cta">${copy.read}</span></span>
+        <a href="${escapeHtml(href)}" class="lux-recipe-library-card" data-reader-open="${escapeHtml(id)}">
+          <span class="lux-recipe-library-media"><img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${escapeHtml(article.imageAlt ?? article.title)}"><span class="lux-reader-cta">${copy.read}</span></span>
           <span class="lux-recipe-library-copy"><small>${escapeHtml(article.recipe.region || article.eyebrow)}</small><strong>${escapeHtml(article.title)}</strong><span>${escapeHtml(article.recipe.time)} · ${escapeHtml(article.recipe.difficulty)}</span><span class="lux-recipe-library-tags">${ingredients.map((key) => `<i>${escapeHtml(ingredientNames[key])}</i>`).join("")}</span></span>
         </a>`;
       }).join("");
@@ -231,18 +254,8 @@ async function initLuxReader() {
   };
   renderRecipeLibrary();
   const localizeArchiveLabel = (value) => {
-    if (lang !== "zh") return value;
-    const labels = {
-      GROUP: "品牌",
-      MASTERCLASS: "大师课",
-      RECIPE: "食谱",
-      ATLAS: "产业版图",
-      MARKET: "市场",
-      RITUAL: "品鉴",
-      PAIRING: "配餐",
-      SERVICE: "服务",
-    };
-    return labels[value] || value;
+    if (!value || !/^[A-Z]+$/.test(value)) return value;
+    return shared.copy?.["journal-archive-" + value.toLowerCase()] ?? value;
   };
   const panelFields = (mount, key) => {
     const fields = window.LUXUREAT_PAGE_PANELS?.[key];
@@ -301,7 +314,7 @@ async function initLuxReader() {
 
   const storyArrow = '<svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
   const renderRecentEvents = () => {
-    if (!eventMount) return;
+    if (!eventMount || !pageHref("brand")) return;
     const { active: latest, past } = window.LUXUREAT_EVENT_UTILS.groupBrandEvents(events);
     eventMount.innerHTML = `
       <div class="lux-recent-events-inner">
@@ -315,8 +328,8 @@ async function initLuxReader() {
             const card = event.cardImageHtml && event.cardImageMobile
               ? `<picture><source media="(max-width: 480px)" srcset="${escapeHtml(event.cardImageMobile)}">${event.cardImageHtml}</picture>`
               : event.cardImageHtml;
-            return copy ? `<a href="${eventHref(event.id)}" class="lux-event-card" data-event-open="${escapeHtml(event.id)}">
-              ${card || `<img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(event.brandCardImage || event.cardImage || event.image, true))}" alt="${escapeHtml(copy.cardTitle || copy.articleTitle)}">`}
+            return copy ? `<a href="${escapeHtml(eventHref(event.id))}" class="lux-event-card" data-event-open="${escapeHtml(event.id)}">
+              ${card || `<img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(event.brandCardImage || event.cardImage || event.image, true))}" alt="${escapeHtml(event.imageAlt ?? (copy.cardTitle || copy.articleTitle))}">`}
               <span class="lux-event-card-copy">
                 <small>${escapeHtml(copy.dateIso)} · ${escapeHtml(copy.city)}</small>
                 <strong>${formatTitle(copy.cardTitle || copy.articleTitle)}</strong>
@@ -329,7 +342,7 @@ async function initLuxReader() {
         ${past.length ? `<div class="lux-past-events">
           <div class="lux-past-events-grid">${past.map((event) => {
             const copy = event[lang];
-            return `<a href="${eventHref(event.id)}" class="lux-event-card" data-event-open="${escapeHtml(event.id)}">${event.cardImageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(event.brandCardImage || event.cardImage || event.image)}" alt="${escapeHtml(copy.cardTitle || copy.articleTitle)}">`}<span class="lux-event-card-copy"><small>${escapeHtml(copy.dateIso)} · ${escapeHtml(copy.city)}</small><strong>${formatTitle(copy.cardTitle || copy.articleTitle)}</strong></span></a>`;
+            return `<a href="${escapeHtml(eventHref(event.id))}" class="lux-event-card" data-event-open="${escapeHtml(event.id)}">${event.cardImageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(event.brandCardImage || event.cardImage || event.image)}" alt="${escapeHtml(event.imageAlt ?? (copy.cardTitle || copy.articleTitle))}">`}<span class="lux-event-card-copy"><small>${escapeHtml(copy.dateIso)} · ${escapeHtml(copy.city)}</small><strong>${formatTitle(copy.cardTitle || copy.articleTitle)}</strong></span></a>`;
           }).join("")}</div>
         </div>` : ""}
       </div>`;
@@ -337,11 +350,11 @@ async function initLuxReader() {
   renderRecentEvents();
 
   const renderExhibitionMap = () => {
-    if (!mapMount) return;
+    if (!mapMount || !pageHref("brand")) return;
     const mapLabels = {
       ...panelFields(mapMount, "map"),
-      upcoming: localized("即将开始", "Upcoming"), ended: localized("已结束", "Ended"), detail: localized("查看详情", "View details"),
-      reset: localized("返回中国地图视角", "Reset to China view"),
+      upcoming: editorial("event-map-upcoming"), ended: editorial("event-map-ended"), detail: localized("查看详情", "View details"),
+      reset: editorial("event-map-reset"),
       unavailable: localized("地图暂时无法加载，请稍后重试。", "The map is temporarily unavailable. Please try again shortly."),
     };
     const mappedEvents = events.filter((event) => Array.isArray(event.coordinates)).map((event) => ({
@@ -358,10 +371,10 @@ async function initLuxReader() {
     const details = (group) => group.events.map((event) => {
       const copy = event[lang];
       const image = event.cardImage || event.previewImage || event.image;
-      return `<article style="--lux-map-event-image:url('${escapeHtml(image)}')"><small class="${event.isEnded ? "is-ended" : "is-upcoming"}">${event.isEnded ? mapLabels.ended : mapLabels.upcoming}</small><strong>${escapeHtml(copy.articleTitle)}</strong><span>${escapeHtml(copy.date)} · ${escapeHtml(copy.city)}</span><button type="button" data-event-open="${escapeHtml(event.id)}">${mapLabels.detail}</button></article>`;
+      return `<article style="--lux-map-event-image:url('${escapeHtml(image)}')"><small class="${event.isEnded ? "is-ended" : "is-upcoming"}">${escapeHtml(event.isEnded ? mapLabels.ended : mapLabels.upcoming)}</small><strong>${escapeHtml(copy.articleTitle)}</strong><span>${escapeHtml(copy.date)} · ${escapeHtml(copy.city)}</span><button type="button" data-event-open="${escapeHtml(event.id)}">${mapLabels.detail}</button></article>`;
     }).join("");
 
-    mapMount.innerHTML = `<div class="lux-exhibition-map-head"><span>${escapeHtml(mapLabels.kicker)}</span><h2>${escapeHtml(mapLabels.title)}</h2><p>${escapeHtml(mapLabels.intro)}</p><div><span><i class="is-upcoming"></i>${mapLabels.upcoming}</span><span><i class="is-ended"></i>${mapLabels.ended}</span></div></div><div class="lux-amap-shell"><div class="lux-amap-canvas" data-osm-map role="application" aria-label="${escapeHtml(mapLabels.title)}"></div><button type="button" class="lux-map-reset" data-map-reset aria-label="${escapeHtml(mapLabels.reset)}" title="${escapeHtml(mapLabels.reset)}"><svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.42 1.42"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path><circle cx="12" cy="12" r="2"></circle></svg></button><div class="lux-map-popover" data-map-popover hidden></div></div>`;
+    mapMount.innerHTML = `<div class="lux-exhibition-map-head"><span>${escapeHtml(mapLabels.kicker)}</span><h2>${escapeHtml(mapLabels.title)}</h2><p>${escapeHtml(mapLabels.intro)}</p><div><span><i class="is-upcoming"></i>${escapeHtml(mapLabels.upcoming)}</span><span><i class="is-ended"></i>${escapeHtml(mapLabels.ended)}</span></div></div><div class="lux-amap-shell"><div class="lux-amap-canvas" data-osm-map role="application" aria-label="${escapeHtml(mapLabels.title)}"></div><button type="button" class="lux-map-reset" data-map-reset aria-label="${escapeHtml(mapLabels.reset)}" title="${escapeHtml(mapLabels.reset)}"><svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.42 1.42"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path><circle cx="12" cy="12" r="2"></circle></svg></button><div class="lux-map-popover" data-map-popover hidden></div></div>`;
 
     const popover = mapMount.querySelector("[data-map-popover]");
     const mapCanvas = mapMount.querySelector("[data-osm-map]");
@@ -431,7 +444,7 @@ async function initLuxReader() {
   const renderNewsCenter = () => {
     if (!newsMount) return;
     const stories = brandNews
-      .filter((item) => item[lang])
+      .filter((item) => item[lang] && newsHref(item.id))
       .sort((a, b) => window.LUXUREAT_WP_CONTENT ? 0 : b.date.localeCompare(a.date));
     newsMount.innerHTML = `
       <div class="lux-recent-events-inner">
@@ -439,8 +452,8 @@ async function initLuxReader() {
         <div class="lux-news-grid">
           ${stories.map((item, index) => {
             const story = item[lang];
-            return `<a href="${newsHref(item.id)}" class="lux-event-card lux-news-card${index === 0 ? " lux-news-feature" : ""}" data-news-open="${escapeHtml(item.id)}">
-            <img loading="lazy" decoding="async" ${item.imageSrcset ? `srcset="${escapeHtml(item.imageSrcset)}" sizes="auto, (max-width: 767px) 100vw, 600px"` : ""} src="${escapeHtml(window.luxImageSource(item.cardImage, true))}" alt="${escapeHtml(item.imageAlt || story.title)}">
+            return `<a href="${escapeHtml(newsHref(item.id))}" class="lux-event-card lux-news-card${index === 0 ? " lux-news-feature" : ""}" data-news-open="${escapeHtml(item.id)}">
+            <img loading="lazy" decoding="async" ${item.imageSrcset ? `srcset="${escapeHtml(item.imageSrcset)}" sizes="auto, (max-width: 767px) 100vw, 600px"` : ""} src="${escapeHtml(window.luxImageSource(item.cardImage, true))}" alt="${escapeHtml(item.imageAlt ?? story.title)}">
             <span class="lux-event-card-copy">
               <small>${escapeHtml(story.date)} · ${escapeHtml(story.category)}</small>
               <strong>${escapeHtml(story.title)}</strong>
@@ -598,7 +611,7 @@ async function initLuxReader() {
         }
         if (!sameImage) image.removeAttribute("data-lux-page-alt");
         if (image.getAttribute("data-lux-page-alt") !== "1" || !image.alt.trim()) {
-          image.alt = article.cardImageAlt || article.imageAlt || article.cardTitle || article.title;
+          image.alt = article.cardImageAlt ?? article.imageAlt ?? article.cardTitle ?? article.title;
         }
         if (article.cardPosition || article.coverPosition) image.style.objectPosition = article.cardPosition || article.coverPosition;
       } else if (background) {
@@ -635,7 +648,10 @@ async function initLuxReader() {
   // parent page. Keep one ordinary main landmark, reusing the original list
   // when the browser traverses back. Static HTML retains its original reader.
   const parent = document.querySelector("main");
-  if (published && (!parent || !/^\/(?:en\/)?(?:brand|about-us)\/?$/.test(location.pathname))) return;
+  if (published && (!parent || !["brand", "about-us"].some(page => {
+    const href = pageHref(page);
+    return href && new URL(href).pathname === location.pathname;
+  }))) return;
   if (!published) {
   reader.className = "lux-reader";
   reader.hidden = true;
@@ -778,8 +794,8 @@ async function initLuxReader() {
             const item = articles[id];
             return item ? `
               <button type="button" class="lux-reader-archive-card" data-reader-archive-item="${escapeHtml(id)}" data-reader-archive-category="${escapeHtml(title)}">
-                <span class="lux-reader-archive-media" style="--lux-story-card-position: ${escapeHtml(item.cardPosition || "center")}">${item.imageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt || item.title)}">`}<span class="lux-reader-archive-cta">${copy.read}</span></span>
-                <span class="lux-reader-archive-copy"><span>${escapeHtml(item.eyebrow)}</span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(lang === "zh" ? item.meta.split("·").map((part, index) => index ? part.trim() : localizeArchiveLabel(part.trim())).join(" · ") : item.meta)}</small></span>
+                <span class="lux-reader-archive-media" style="--lux-story-card-position: ${escapeHtml(item.cardPosition || "center")}">${item.imageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt ?? item.title)}">`}<span class="lux-reader-archive-cta">${copy.read}</span></span>
+                <span class="lux-reader-archive-copy"><span>${escapeHtml(item.eyebrow)}</span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta.split("·").map((part, index) => index ? part.trim() : localizeArchiveLabel(part.trim())).filter(Boolean).join(" · "))}</small></span>
               </button>` : "";
           }).join("")}
         </div>
@@ -788,7 +804,7 @@ async function initLuxReader() {
   };
 
   const topicArt = (article) => article.imageHtml || (article.image
-    ? `<img loading="lazy" decoding="async" src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt || article.title)}">`
+    ? `<img loading="lazy" decoding="async" src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt ?? article.title)}">`
     : `<div class="lux-reader-cover-art ${escapeHtml(article.artClass || "is-caviar")}" role="img" aria-label="${escapeHtml(article.title)}"></div>`);
 
   const relatedArt = (id, article) => {
@@ -797,7 +813,7 @@ async function initLuxReader() {
     const card = window.LUXUREAT_ACADEMY_DATA?.articles?.[id];
     if (!card?.image) return topicArt(article);
     const sizes = card.imageSrcset ? `srcset="${escapeHtml(card.imageSrcset)}" sizes="auto, 310px"` : "";
-    return `<img loading="lazy" decoding="async" ${sizes} src="${escapeHtml(card.image)}" alt="${escapeHtml(card.imageAlt || card.title)}">`;
+    return `<img loading="lazy" decoding="async" ${sizes} src="${escapeHtml(card.image)}" alt="${escapeHtml(card.imageAlt ?? card.title)}">`;
   };
 
   const textHero = (metadata, title, summary, cover) => `<section class="lux-reader-hero">
@@ -853,7 +869,7 @@ async function initLuxReader() {
     }
     if (article.cmsHtml !== undefined && article.slug && article.type !== "recipe") {
       const cmsDoc = document.createElement("div");
-      cmsDoc.innerHTML = article.cmsHtml.replaceAll(/https?:\/\/i\d\.wp\.com\/luxureat\.cn\/wp-content\/uploads\//g, "https://luxureat.cn/wp-content/uploads/");
+      cmsDoc.innerHTML = article.cmsHtml;
       const cmsHeadings = [...cmsDoc.querySelectorAll("h2, h3")];
       cmsHeadings.forEach((heading, index) => { heading.id = `lux-reader-section-${index}`; });
       const plainText = `${article.intro} ${cmsDoc.textContent}`;
@@ -861,10 +877,10 @@ async function initLuxReader() {
       const readTime = article.lang === "zh" ? `${Math.max(1, Math.ceil(units))} 分钟阅读` : `${Math.max(1, Math.ceil(units))} min read`;
       const metaParts = (article.meta || "").split("·").map((part) => part.trim()).filter(Boolean);
       const date = article.date || article.publishedAt || (metaParts.find((part) => /^(?:19|20)\d{2}(?:[-./年]\d{1,2})?/.test(part)));
-      const metadata = [article.lang === "zh" ? "知识博客" : "Knowledge Blog", article.column || article.eyebrow, readTime, article.keyword || metaParts.find((part) => !/^(?:19|20)\d{2}/.test(part)) || article.topicLabel];
+      const metadata = [shared.pages?.blog?.label, article.column || article.eyebrow, readTime, article.keyword || metaParts.find((part) => !/^(?:19|20)\d{2}/.test(part)) || article.topicLabel];
       const sidebar = [[article.lang === "zh" ? "栏目" : "Column", article.column || article.eyebrow], [article.lang === "zh" ? "档案" : "Series", article.archive || article.topicLabel], [article.lang === "zh" ? "日期" : "Date", date]];
       const tocLabel = article.lang === "zh" ? "目录" : "Contents";
-      body.innerHTML = `<article class="lux-reader-layout lux-academy-reader${article.wideCover ? " is-wide-cover" : ""}">${textHero(metadata, article.title, article.intro, article.image ? topicArt(article) : "")}<section class="lux-reader-content"><aside class="lux-reader-aside">${sidebar.map(([label, value]) => `<span>${escapeHtml(label)}：${escapeHtml(value)}</span>`).join("")}</aside><aside class="lux-reader-pull"><p>${escapeHtml(article.asideSummary || article.intro)}</p><nav class="lux-reader-toc" aria-label="${escapeHtml(tocLabel)}"><span>${escapeHtml(tocLabel)}</span>${cmsHeadings.map((heading) => `<a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.textContent.trim())}</a>`).join("")}</nav></aside><div class="lux-reader-copy lux-cms-prose">${cmsDoc.innerHTML}</div></section>${article.related?.length ? `<section class="lux-reader-related"><div class="lux-reader-related-head"><h3>${copy.related}</h3></div><div class="lux-reader-related-grid">${article.related.map((relatedId) => { const related = articles[relatedId]; const isCaviarSpecies = caviarSpeciesSlugs.has(related?.slug); return related ? `<button type="button"${related.wideCover || isCaviarSpecies ? ` class="${[related.wideCover && "is-wide-cover", isCaviarSpecies && "is-caviar-species-related"].filter(Boolean).join(" ")}"` : ""} data-reader-related="${escapeHtml(relatedId)}"><span class="lux-reader-related-media">${relatedArt(relatedId, related)}<span class="lux-reader-related-cta">${copy.read}</span></span><span>${escapeHtml(article.topicLabel || related.topicLabel)}</span><strong>${escapeHtml(related.title)}</strong></button>` : ""; }).join("")}</div></section>` : ""}</article>`;
+      body.innerHTML = `<article class="lux-reader-layout lux-academy-reader${article.wideCover ? " is-wide-cover" : ""}">${textHero(metadata, article.title, article.intro, article.image ? topicArt(article) : "")}<section class="lux-reader-content"><aside class="lux-reader-aside">${sidebar.map(([label, value]) => `<span>${escapeHtml(label)}：${escapeHtml(value)}</span>`).join("")}</aside><aside class="lux-reader-pull"><p>${escapeHtml(article.asideSummary || article.intro)}</p><nav class="lux-reader-toc" aria-label="${escapeHtml(tocLabel)}"><span>${escapeHtml(tocLabel)}</span>${cmsHeadings.map((heading) => `<a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.textContent.trim())}</a>`).join("")}</nav></aside><div class="lux-reader-copy lux-cms-prose">${cmsDoc.innerHTML}</div></section>${article.related?.length ? `<section class="lux-reader-related"><div class="lux-reader-related-head"><h3>${escapeHtml(copy.related)}</h3></div><div class="lux-reader-related-grid">${article.related.map((relatedId) => { const related = articles[relatedId]; const isCaviarSpecies = caviarSpeciesSlugs.has(related?.slug); return related ? `<button type="button"${related.wideCover || isCaviarSpecies ? ` class="${[related.wideCover && "is-wide-cover", isCaviarSpecies && "is-caviar-species-related"].filter(Boolean).join(" ")}"` : ""} data-reader-related="${escapeHtml(relatedId)}"><span class="lux-reader-related-media">${relatedArt(relatedId, related)}<span class="lux-reader-related-cta">${copy.read}</span></span><span>${escapeHtml(article.topicLabel || related.topicLabel)}</span><strong>${escapeHtml(related.title)}</strong></button>` : ""; }).join("")}</div></section>` : ""}</article>`;
       window.luxPrioritizeReaderImages?.(body.firstElementChild, ".lux-reader-copy img");
       showReader(copy);
       return;
@@ -892,10 +908,10 @@ async function initLuxReader() {
       const productCategories = article.productCategories?.length
         ? article.productCategories
         : [article.productCategory].filter(Boolean);
-      const productIndex = document.querySelector('.lux-nav a[href$="product.html"], .lux-nav a[href$="/product/"]')?.href || "product.html";
-      const productUrl = new URL(productIndex, location.href);
-      if (productCategories.length) productUrl.searchParams.set("category", productCategories.join(","));
-      const productHref = productUrl.href;
+      const productIndex = pageHref("product");
+      const productUrl = productIndex && new URL(productIndex);
+      if (productUrl && productCategories.length) productUrl.searchParams.set("category", productCategories.join(","));
+      const productHref = productUrl?.href;
       const productCta = recipe.products;
       // Values in WP nutrition slots are already rendered HTML, including inline links.
       const recipeTable = (title, rows) => rows.length
@@ -908,7 +924,7 @@ async function initLuxReader() {
       const detailRows = [[recipeLabels.region, recipe.region], [recipeLabels.oil, recipe.oil], [recipeLabels.professionalTip, recipe.professionalTip], [recipeLabels.foodSafety, recipe.foodSafety], [recipeLabels.allergens, recipe.allergens], [recipeLabels.substitutions, recipe.substitutions]]
         .filter(([, value]) => value).map(([label, value]) => [label, escapeHtml(value)]);
       if (relatedKnowledge.length) detailRows.push([recipeLabels.knowledge, `<nav class="flex flex-col items-start gap-2" aria-label="${recipeLabels.knowledge}">${relatedKnowledge.map((link) => `<a class="lux-recipe-product-link" href="${escapeHtml(link.href)}">${escapeHtml(link.label)}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`).join("")}</nav>`]);
-      if (productCta) detailRows.push([recipeLabels.products, `<a class="lux-recipe-product-link" href="${escapeHtml(productHref)}" data-lux-cta data-lux-cta-type="product" data-lux-cta-id="${escapeHtml(id)}" data-lux-cta-location="recipe-details">${escapeHtml(productCta)}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`]);
+      if (productCta && productHref) detailRows.push([recipeLabels.products, `<a class="lux-recipe-product-link" href="${escapeHtml(productHref)}" data-lux-cta data-lux-cta-type="product" data-lux-cta-id="${escapeHtml(id)}" data-lux-cta-location="recipe-details">${escapeHtml(productCta)}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`]);
       body.innerHTML = `
         <article class="lux-reader-layout lux-recipe-reader">
           ${textHero([article.eyebrow, recipe.region], article.title, article.intro, topicArt(article))}
@@ -928,7 +944,7 @@ async function initLuxReader() {
             ${recipe.nutritionNote ? `<p class="lux-recipe-nutrition-note">${escapeHtml(recipe.nutritionNote)}</p>` : ""}
             ${recipeTable(recipeLabels.nutrition, nutritionRows)}
             ${article.video ? `<figure class="lux-recipe-video">
-              <video controls playsinline preload="none" poster="${escapeHtml(article.video.poster || article.image)}" aria-label="${escapeHtml(article.title)} — ${article.lang === "zh" ? "菜品相关素材画面" : "related stock footage"}"><source src="${escapeHtml(article.video.src)}" type="${escapeHtml(article.video.mime || "video/mp4")}"></video>
+              <video controls playsinline preload="none" poster="${escapeHtml(article.video.poster || article.image)}" aria-label="${escapeHtml([article.title, editorial("journal-stock-footage")].filter(Boolean).join(" — "))}"><source src="${escapeHtml(article.video.src)}" type="${escapeHtml(article.video.mime || "video/mp4")}"></video>
               <figcaption>${escapeHtml(article.video.description)}</figcaption>
             </figure>` : ""}
             ${article.extraVideos?.length ? `<div class="lux-recipe-extra-videos">${article.extraVideos.map((src, index) => `<video style="flex-grow: ${article.extraVideoRatios[index]}; aspect-ratio: ${article.extraVideoRatios[index]}" data-lux-autoplay muted loop playsinline preload="none" controls aria-label="${escapeHtml(article.title)} ${index + 1}"><source data-src="${escapeHtml(src)}" type="${escapeHtml(article.extraVideoMimes?.[index] || "video/mp4")}"></video>`).join("")}</div>` : ""}
@@ -980,13 +996,13 @@ async function initLuxReader() {
     const metaItems = [issue, article.eyebrow, readTime, metaParts[1] || metaParts[0] || ""];
     const asideRows = [
       [article.lang === "zh" ? "栏目" : "Column", article.column || article.eyebrow],
-      [article.lang === "zh" ? "档案" : "Series", article.archive || localizeArchiveLabel(metaParts[0]) || copy.archive],
+      [article.lang === "zh" ? "档案" : "Series", article.archive ?? localizeArchiveLabel(metaParts[0]) ?? copy.archive],
       [article.lang === "zh" ? "日期" : "Date", article.date || article.publishedAt || (metaParts.find((part) => /^(?:19|20)\d{2}(?:[-./年]\d{1,2})?/.test(part)))],
     ].filter(([, value]) => value);
     const tocLabel = article.lang === "zh" ? "目录" : "Contents";
     const figureLabel = article.lang === "zh" ? "图" : "Figure";
     const openingHtml = opening.length ? `<section class="lux-reader-section lux-reader-section-opening">${paragraphs(opening, Boolean(article.slug))}</section>` : "";
-    const articleLinks = [article.cta].filter(item => item?.label && typeof item.href === "string" && /^(?:https?:|\/(?![\/\\])|[a-z-]+\.html)/i.test(item.href)).map(safeLink);
+    const articleLinks = [article.cta].filter(item => item?.label && typeof item.href === "string" && /^(?:https?:|\/(?![\/\\])|[a-z-]+\.html)/i.test(item.href)).map(safeLink).filter(Boolean);
     const primaryArticleLink = articleLinks[0];
     const secondaryArticleLinks = articleLinks.slice(1);
     const middleSectionIndex = Math.max(0, Math.ceil(articleSections.length / 2) - 1);
@@ -1000,7 +1016,7 @@ async function initLuxReader() {
             ${media.length ? `<div class="lux-reader-section-media">${media.map((item, mediaIndex) => `
               <figure>
                 <button type="button" class="lux-reader-image-button" data-reader-image="${escapeHtml(item.src)}" aria-label="${escapeHtml(article.lang === "zh" ? `放大查看：${item.alt || heading}` : `View full size: ${item.alt || heading}`)}">
-                  ${item.imageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || heading)}">`}
+                  ${item.imageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt ?? heading)}">`}
                 </button>
                 <figcaption>${figureLabel} ${String(mediaIndex + 1).padStart(2, "0")} / ${escapeHtml(heading)}</figcaption>
               </figure>`).join("")}</div>` : ""}
@@ -1021,7 +1037,7 @@ async function initLuxReader() {
             <p class="lux-reader-summary">${escapeHtml(article.intro)}</p>
           </div>
           <figure class="lux-reader-cover">
-            ${article.imageHtml || (article.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt || article.title)}"${article.coverPosition ? ` style="object-position: ${escapeHtml(article.coverPosition)}"` : ""}>` : topicArt(article))}
+            ${article.imageHtml || (article.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt ?? article.title)}"${article.coverPosition ? ` style="object-position: ${escapeHtml(article.coverPosition)}"` : ""}>` : topicArt(article))}
             <figcaption>${figureLabel} 01 / ${escapeHtml(article.archive || article.eyebrow)}</figcaption>
           </figure>
         </section>
@@ -1045,7 +1061,7 @@ async function initLuxReader() {
         </section>
           <section class="lux-reader-related">
             <div class="lux-reader-related-head">
-              <h3>${copy.related}</h3>
+              <h3>${escapeHtml(copy.related)}</h3>
             </div>
             <div class="lux-reader-related-grid">
               ${article.related.map((relatedId) => {
@@ -1053,7 +1069,7 @@ async function initLuxReader() {
                 return item ? `
                   <button type="button"${item.wideCover || caviarSpeciesSlugs.has(item.slug) ? ` class="${[item.wideCover && "is-wide-cover", caviarSpeciesSlugs.has(item.slug) && "is-caviar-species-related"].filter(Boolean).join(" ")}"` : ""} data-reader-related="${escapeHtml(relatedId)}">
                     <span class="lux-reader-related-media">
-                      ${item.imageHtml || (item.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt || item.title)}">` : topicArt(item, true))}
+                      ${item.imageHtml || (item.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt ?? item.title)}">` : topicArt(item, true))}
                       <span class="lux-reader-related-cta">${copy.read}</span>
                     </span>
                     <span>${escapeHtml(item.archive || item.eyebrow || item.topicLabel)}</span>
@@ -1094,15 +1110,14 @@ async function initLuxReader() {
     archiveOrigin = false;
     const copy = labels();
     const status = window.LUXUREAT_EVENT_UTILS?.getEventStatus(event);
-    const eventLabel = (lang === "zh"
-      ? {upcoming: "展会预告", current: "展会进行中", past: "活动回顾"}
-      : {upcoming: "Upcoming exhibition", current: "Now showing", past: "Event Journal"})[status] || article.category;
-    const relatedNews = brandNews.filter((story) => story.eventId === id && story[lang]);
-    const allEvents = events.map((item) => ({ item, copy: item[lang] })).filter(({ copy: itemCopy }) => itemCopy);
+    const eventLabel = status ? editorial("event-" + status) : article.category;
+    const relatedNews = brandNews.filter(story => story.eventId === id && story[lang]?.title && newsHref(story.id));
+    const allEvents = events.map(item => ({ item, copy: item[lang] })).filter(({ item, copy }) => copy && eventHref(item.id));
     const videoHtml = event.video ? `<figure class="lux-brand-news-media is-video"><video controls playsinline webkit-playsinline preload="metadata" width="${event.videoWidth || 720}" height="${event.videoHeight || 768}" poster="${escapeHtml(event.videoPoster || event.previewImage || event.image)}"><source src="${escapeHtml(event.video)}" type="video/mp4"></video><figcaption>${escapeHtml(event.videoSource?.[lang] || "")}</figcaption></figure>` : "";
-    const eventMedia = galleryItems.filter((media) => media.eventId === id);
-    const galleryRoute = location.protocol === "file:" || location.pathname.endsWith(".html") ? "gallery.html?v=20261025-gallery15" : lang === "zh" ? "/gallery/" : "/en/gallery/";
-    const galleryHref = `${galleryRoute}#event-${encodeURIComponent(id)}`;
+    const media = galleryItems.find(item => item.eventId === id);
+    const galleryHref = media && editorial("event-gallery-cta") && detailHref("gallery", "event-" + encodeURIComponent(id));
+    const heading = escapeHtml(editorial("event-related-news"));
+    const preview = (src, alt) => src ? `<img loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}">` : "";
     body.innerHTML = `
       <article class="lux-event-reader">
         <header class="lux-event-reader-intro">
@@ -1115,9 +1130,9 @@ async function initLuxReader() {
         </header>
         <div class="lux-event-reader-layout">
           <section class="lux-event-reader-article">
-            ${event.previewImage || event.image ? `<figure><img loading="lazy" decoding="async" src="${escapeHtml(event.previewImage || event.image)}" alt="${escapeHtml(article.articleTitle)}"></figure>` : ""}
+            ${event.previewImage || event.image ? `<figure><img loading="lazy" decoding="async" src="${escapeHtml(event.previewImage || event.image)}" alt="${escapeHtml(event.imageAlt ?? article.articleTitle)}"></figure>` : ""}
             <div class="lux-event-reader-copy">
-              <aside class="lux-event-reader-meta" aria-label="${lang === "zh" ? "活动信息" : "Event information"}">
+              <aside class="lux-event-reader-meta" aria-label="${escapeHtml(editorial("event-information"))}">
                 <span>${escapeHtml(article.dateIso)}<br>${escapeHtml(article.city)}<br>${escapeHtml(article.category)}</span>
                 <span>${escapeHtml(eventLabel)}<br>${escapeHtml(article.location)}</span>
               </aside>
@@ -1125,13 +1140,23 @@ async function initLuxReader() {
                 ${event.cmsHtml !== undefined ? event.cmsHtml : `${article.sections.map(([heading, text]) => `<section><h3>${escapeHtml(heading)}</h3>${(Array.isArray(text) ? text : [text]).map((paragraph) => `<p>${formatEmphasis(paragraph)}</p>`).join("")}</section>`).join("")}
                 ${videoHtml}
                 <blockquote>${escapeHtml(article.quote)}</blockquote>`}
-                ${relatedNews.length || eventMedia.length ? `<nav class="lux-brand-news-links" aria-label="${lang === "zh" ? "相关品牌新闻" : "Related Brand News"}"><strong>${lang === "zh" ? "相关品牌新闻" : "Related Brand News"}</strong>${relatedNews.map((story) => `<a href="${newsHref(story.id)}" data-news-open="${escapeHtml(story.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(story.cardImage)}" alt="${escapeHtml(story[lang].title)}"><span><small>${lang === "zh" ? "新闻中心" : "News Centre"}</small><strong>${escapeHtml(story[lang].title)}</strong></span><span aria-hidden="true">→</span></a>`).join("")}${eventMedia.length ? `<a href="${galleryHref}"><img loading="lazy" decoding="async" src="${escapeHtml(eventMedia[0].poster || eventMedia[0].src)}" alt="${escapeHtml(eventMedia[0][lang]?.title || event[lang].title)}"><span><small>${lang === "zh" ? "企业画廊" : "Company Gallery"}</small><strong>${lang === "zh" ? "查看这场展会的影像" : "Explore media from this exhibition"}</strong></span><span aria-hidden="true">→</span></a>` : ""}</nav>` : ""}
+                ${relatedNews.length || galleryHref ? `<nav class="lux-brand-news-links" aria-label="${heading}">
+                  <strong>${heading}</strong>
+                  ${relatedNews.map(story => `<a href="${escapeHtml(newsHref(story.id))}" data-news-open="${escapeHtml(story.id)}">
+                    ${preview(story.cardImage, story.imageAlt ?? story[lang].title)}
+                    <span><small>${escapeHtml(editorial("event-news-centre"))}</small><strong>${escapeHtml(story[lang].title)}</strong></span><span aria-hidden="true">→</span>
+                  </a>`).join("")}
+                  ${galleryHref ? `<a href="${escapeHtml(galleryHref)}">
+                    ${preview(media.poster || media.src, media.imageAlt ?? media[lang]?.title ?? article.articleTitle)}
+                    <span><small>${escapeHtml(editorial("event-gallery"))}</small><strong>${escapeHtml(editorial("event-gallery-cta"))}</strong></span><span aria-hidden="true">→</span>
+                  </a>` : ""}
+                </nav>` : ""}
               </div>
             </div>
           </section>
           <aside class="lux-event-reader-index">
-            <div><h3>${lang === "zh" ? "所有活动" : "All Events"}</h3></div>
-            ${allEvents.map(({ item, copy: itemCopy }) => `<a href="${eventHref(item.id)}" data-event-open="${escapeHtml(item.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(item.poster || item.image)}" alt="${escapeHtml(itemCopy.articleTitle)}"><span><strong>${formatTitle(itemCopy.articleTitle)}</strong><small>${escapeHtml(itemCopy.city)} / ${escapeHtml(itemCopy.dateIso)}</small></span></a>`).join("")}
+            <div><h3>${escapeHtml(editorial("event-index"))}</h3></div>
+            ${allEvents.map(({ item, copy: itemCopy }) => `<a href="${escapeHtml(eventHref(item.id))}" data-event-open="${escapeHtml(item.id)}">${preview(item.poster || item.image, item.imageAlt ?? itemCopy.articleTitle)}<span><strong>${formatTitle(itemCopy.articleTitle)}</strong><small>${escapeHtml(itemCopy.city)} / ${escapeHtml(itemCopy.dateIso)}</small></span></a>`).join("")}
           </aside>
         </div>
       </article>`;
@@ -1171,14 +1196,14 @@ async function initLuxReader() {
     const cmsHtml = window.LUXUREAT_CMS?.news?.[`${id}:${lang}`]?.cmsHtml;
     const linkedEvent = events.find((event) => event.id === item.eventId);
     const alternatives = new Map(brandNews
-      .filter(story => story.id && story.id !== id && story[lang]?.title)
+      .filter(story => story.id && story.id !== id && story[lang]?.title && newsHref(story.id))
       .map(story => [story.id, story]));
     const suggested = luxDrawThree("lux-news-draw:" + id, [...alternatives.keys()], lang,
       preserveStack || returnPosition?.id === "news:" + id).map(key => alternatives.get(key));
-    const heading = lang === "zh" ? "推荐阅读" : "Recommended reading";
+    const heading = escapeHtml(editorial("recommended-reading"));
     const renderMedia = (entry) => {
       if (entry.type === "video") return `<figure class="lux-brand-news-media is-video"><video controls playsinline webkit-playsinline preload="metadata" width="${item.videoWidth || 1080}" height="${item.videoHeight || 1920}" poster="${escapeHtml(item.videoPoster || item.cardImage)}"><source src="${escapeHtml(item.video)}" type="video/mp4"></video><figcaption>${lang === "zh" ? "视频来源：" : "Video source: "}${item.videoSourceUrl ? `<a href="${escapeHtml(item.videoSourceUrl)}" target="_blank" rel="noopener">arsial.lazio</a>` : "arsial.lazio"}</figcaption></figure>`;
-      const alt = entry.alt?.[lang] || article.title;
+      const alt = entry.alt?.[lang] ?? article.title;
       const imageCredit = entry.sourceUrl
         ? `<figcaption>${lang === "zh" ? "图片来源：" : "Image source: "}<a href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(entry.sourceName?.[lang] || entry.sourceUrl)}</a></figcaption>`
         : entry.note?.[lang] ? `<figcaption>${escapeHtml(entry.note[lang])}</figcaption>` : "";
@@ -1187,7 +1212,7 @@ async function initLuxReader() {
     const renderParagraph = (paragraph) => paragraph?.type === "table"
       ? `<div class="lux-reader-table-wrap"><table><tbody>${paragraph.rows.map((row, index) => `<tr>${row.map((cell) => `<${index ? "td" : "th"}>${escapeHtml(cell)}</${index ? "td" : "th"}>`).join("")}</tr>`).join("")}</tbody></table></div>`
       : `<p>${escapeHtml(paragraph)}</p>`;
-    const cover = item.imageHtml || (item.cardImage ? `<img loading="eager" decoding="async" src="${escapeHtml(item.cardImage)}" alt="${escapeHtml(article.imageAlt || article.title)}">` : "");
+    const cover = item.imageHtml || (item.cardImage ? `<img loading="eager" decoding="async" src="${escapeHtml(item.cardImage)}" alt="${escapeHtml(article.imageAlt ?? article.title)}">` : "");
     body.innerHTML = `
       <article class="lux-brand-news-reader">
         ${cover ? `<figure class="lux-brand-news-hero">${cover}</figure>` : ""}
@@ -1211,10 +1236,10 @@ async function initLuxReader() {
             </section>`).join("")}
             ${(item.relatedLinks || []).filter((link) => link[`${lang}Href`].includes("?category=caviar")).map((link) => `<p><a class="lux-brand-news-source" href="${escapeHtml(link[`${lang}Href`])}">${escapeHtml(link[lang])}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>`).join("")}
             `}
-            ${linkedEvent ? `<a href="${eventHref(linkedEvent.id)}" class="lux-brand-news-event-link" data-event-open="${escapeHtml(linkedEvent.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(linkedEvent.thumbnail || linkedEvent.poster || linkedEvent.image)}" alt="${escapeHtml(linkedEvent.imageAlt || linkedEvent[lang].articleTitle)}"><span><small>Exhibitions &amp; Events</small><strong>${formatTitle(linkedEvent[lang].articleTitle)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
+            ${linkedEvent && eventHref(linkedEvent.id) ? `<a href="${escapeHtml(eventHref(linkedEvent.id))}" class="lux-brand-news-event-link" data-event-open="${escapeHtml(linkedEvent.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(linkedEvent.thumbnail || linkedEvent.poster || linkedEvent.image)}" alt="${escapeHtml(linkedEvent.imageAlt ?? linkedEvent[lang].articleTitle)}"><span><small>Exhibitions &amp; Events</small><strong>${formatTitle(linkedEvent[lang].articleTitle)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
             ${suggested.length ? `<nav class="lux-brand-news-links" aria-label="${heading}">
               <strong>${heading}</strong>
-              ${suggested.map(story => `<a href="${newsHref(story.id)}" data-news-open="${escapeHtml(story.id)}">
+              ${suggested.map(story => `<a href="${escapeHtml(newsHref(story.id))}" data-news-open="${escapeHtml(story.id)}">
                 ${story.cardImage ? `<img loading="lazy" decoding="async" src="${escapeHtml(story.cardImage)}" alt="">` : "<span></span>"}
                 <span><small>${escapeHtml(story[lang].category || "")}</small><strong>${escapeHtml(story[lang].title)}</strong></span>
                 <span aria-hidden="true">→</span>
@@ -1378,7 +1403,8 @@ async function initLuxReader() {
   });
   const dismiss = () => {
     if (window.luxCloseLinkedPage?.("reader")) return;
-    if (entry) location.replace(entry.querySelector(".lux-breadcrumb a").href);
+    const parent = entry?.querySelector(".lux-breadcrumb a")?.href;
+    if (parent) location.replace(parent);
     else close();
   };
   closeButtons.forEach((button) => button.addEventListener("click", dismiss));

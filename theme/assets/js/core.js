@@ -70,7 +70,6 @@ const luxContentTriggerUrl = (trigger) => {
   const kind = data.newsOpen ? 'news' : data.eventOpen ? 'event' : /-academy-/.test(id) ? 'blog' : /-recipe-/.test(id) ? 'recipe' : 'story';
   // Full document navigation cannot use the in-memory JSON cache.
   if (window.luxTextPageHref && kind !== 'story' && kind !== 'event') return '';
-  if (kind === 'blog' && window.luxLoadAcademyArticle && !luxIsMobile) return '';
   const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
   return `${window.LUXUREAT_WP_CONTENT}${kind}/${lang}/${id}`;
 };
@@ -454,8 +453,9 @@ const luxWeChat = (() => {
   init();
   window.addEventListener("lux:product-rendered", init);
   const contact = document.querySelector("#brand-consultation [data-contact-form]:not(.lux-quote-form)");
-  if (contact && document.querySelector('[data-footer-modal="wechat"]')) {
-    const show = button(zh ? "通过微信咨询" : "Contact us on WeChat", "lux-wx-action lux-wx-contact");
+  const contactLabel = window.LUXUREAT_SHARED?.copy?.["guide-wechat"];
+  if (contact && contactLabel && document.querySelector('[data-footer-modal="wechat"]')) {
+    const show = button(contactLabel, "lux-wx-action lux-wx-contact");
     show.dataset.footerModal = "wechat";
     show.setAttribute("aria-haspopup", "dialog");
     contact.before(show);
@@ -2299,7 +2299,10 @@ function luxArrangeFooter() {
   const newsletterTitle = signup.querySelector(".lux-newsletter-copy h2");
   if (newsletterTitle && !newsletterTitle.children.length) {
     const parts = newsletterTitle.textContent.split(/[｜|]/);
-    if (parts.length === 2 && parts[1].trim()) newsletterTitle.textContent = parts[1].trim();
+    const brand = window.LUXUREAT_SHARED?.copy?.brand;
+    if (brand && parts.length === 2 && parts[0].trim().toLowerCase().startsWith(brand.toLowerCase()) && parts[1].trim()) {
+      newsletterTitle.textContent = parts[1].trim();
+    }
   }
   // Split only the separated registry suffix. Preserve links, partner blocks
   // and controls, regardless of the order the support scripts load in.

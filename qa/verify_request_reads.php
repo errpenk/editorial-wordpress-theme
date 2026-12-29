@@ -51,7 +51,7 @@ foreach (array(3=>'header-logo', 4=>'header-logo', 5=>'newsletter', 6=>'footer-c
 }
 check(luxureat_shared_payload('zh')['welcomeHtml'] === 'fixture-9', 'Welcome shares the language lookup');
 check(luxureat_shared_html('header-logo', 'zh') === 'fixture-3', 'Correct language');
-foreach (array('newsletter', 'footer-contact', 'footer-social', 'footer-bottom', 'footer-brand') as $role) {
+foreach (array('newsletter', 'footer-contact', 'footer-social', 'footer-bottom', 'footer-brand', 'cookie', 'privacy', 'terms', 'shipping') as $role) {
     check(luxureat_shared_html($role, 'zh') === '', 'No draft, protected, missing or ambiguous block');
 }
 check($queries['wp_block'] === 1 && luxureat_shared_post('newsletter', 'zh', false)->ID === 5, 'One lookup, separate editor access');

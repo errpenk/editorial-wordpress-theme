@@ -80,8 +80,8 @@ for (const lang of ['en', 'zh']) {
     querySelector: key => key === '[data-product-page-reader]' ? page : null,
     addEventListener(name, callback) { if (name === 'DOMContentLoaded') initialized = callback; }
   };
-  vm.runInNewContext(source.slice(source.indexOf('function luxBindProductGallery')), {
-    document, navigator: {}, matchMedia: () => ({matches: true}),
+  vm.runInNewContext(source.slice(0,source.indexOf('window.luxResponsiveData')) + source.slice(source.indexOf('function luxBindProductGallery')), {
+    document, window: {LUXUREAT_SHARED:{copy:{'product-recommendations':'Other items'}}}, navigator: {}, matchMedia: () => ({matches: true}),
     IntersectionObserver: class { constructor(cb) { observeStorage = cb; } disconnect() {} observe() {} },
     ResizeObserver: class { disconnect() {} observe(node) { observed.push(node); } }
   });

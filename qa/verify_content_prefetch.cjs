@@ -90,10 +90,12 @@ vm.createContext(c);vm.runInContext(code+'\nglobalThis.warm=luxPrefetchContent;'
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
 {
- const scope={window:{LUXUREAT_WP_CONTENT:'/api/',luxLoadAcademyArticle(){}},document:{documentElement:{lang:'zh'}},luxIsMobile:false};
+ const scope={window:{LUXUREAT_WP_CONTENT:'/api/',luxTextPageHref(){}},document:{documentElement:{lang:'zh'}},luxIsMobile:false};
  vm.runInNewContext(source.slice(source.indexOf('const luxContentTriggerUrl ='),source.indexOf("['pointerover', 'focusin', 'touchstart']"))+'globalThis.resolve=luxContentTriggerUrl;',scope);
  assert.equal(scope.resolve({dataset:{readerOpen:'zh-academy-test'}}),'');
  assert.equal(scope.resolve({dataset:{readerRelated:'zh-academy-test'}}),'');
+ assert.equal(scope.resolve({dataset:{readerOpen:'zh-recipe-test'}}),'');
+ delete scope.window.luxTextPageHref;
  assert.equal(scope.resolve({dataset:{readerOpen:'zh-recipe-test'}}),'/api/recipe/zh/zh-recipe-test');
  scope.luxIsMobile=true;
  assert.equal(scope.resolve({dataset:{readerOpen:'zh-academy-test'}}),'/api/blog/zh/zh-academy-test');

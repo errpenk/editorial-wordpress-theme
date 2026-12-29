@@ -31,7 +31,7 @@ function setup(kind, {hash = '', connection = {}, host = base, lang = 'zh', resp
   const initial = requests.slice();
   vm.runInContext(core.slice(core.indexOf('const luxContentPrefetch ='), core.indexOf('const luxFirstVisitDialog =')), context);
   assert.equal(context.window.luxEntryPrefetch, undefined);
-  vm.runInContext(academy.slice(academy.indexOf('let academyIndexRequest;'), academy.indexOf('window.luxLoadAcademyArticle =')) +
+  vm.runInContext(academy.slice(academy.indexOf('let academyIndexRequest;'), academy.indexOf('function academyArticleUrl(')) +
     '\nglobalThis.open = loadAcademyArticle;', context);
   return {initial, requests, source, url, index, context, expire: () => { now = 30001; },
     body: () => context.window.luxFetchContent(url, {cache: 'no-store'})};

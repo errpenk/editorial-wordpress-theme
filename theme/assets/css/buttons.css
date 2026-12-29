@@ -1189,6 +1189,8 @@
   }
   .lux-directory summary::-webkit-details-marker { display:none; }
   .lux-directory-column :is(div,nav) { display:block !important; margin:0 !important; padding:0 !important; }
+  .lux-footer .lux-footer-legal:empty,
+  .lux-footer .lux-directory-column:has(> .lux-footer-legal:empty) { display:none !important; }
   .lux-footer .lux-directory details :is(button,a) {
     display:block !important; text-align:left; font:400 14px/22px var(--lux-sans) !important;
     padding:6px 0 !important; margin:0 !important; min-height:0 !important; color:#111 !important;

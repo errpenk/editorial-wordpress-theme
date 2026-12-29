@@ -83,6 +83,7 @@ function esc_url($s) { return htmlspecialchars($s, ENT_QUOTES); }
 function esc_attr($s) { return htmlspecialchars($s, ENT_QUOTES); }
 function esc_html($s) { return htmlspecialchars($s, ENT_QUOTES); }
 function luxureat_static_url($route) { return 'https://example.test/' . $route . '/'; }
+function luxureat_public_page_url($lang, $slug) { return !empty($GLOBALS['hide_brand']) ? '' : luxureat_static_url($lang . '/' . $slug); }
 $GLOBALS['posts'] = array();
 foreach (range(1,4) as $i) {
     $item = clone $post; $item->ID = 100 + $i; $GLOBALS['posts'][] = $item;
@@ -129,9 +130,20 @@ foreach (range(1,4) as $i) {
     $item['endDate'] = '2099-12-31';
     $item['en']['paragraphs'] = array('**First** text', '<script>Second</script>');
     $item['en']['detail'] = 'Read more';
+    $item['en']['location'] = 'Place ' . $i;
+    $item['mapQuery'] = $i === 1 ? 'Example place' : '';
+    $item['en']['date'] = 'Test date ' . $i;
+    if ($i === 2) unset($item['calendar'], $item['mediaAttachmentIds']['calendar']);
     $GLOBALS['meta'][$id]['_luxureat_event_data'] = json_encode($item);
 }
 $output = luxureat_home_exhibition_strip($both, 'en');
+check(!str_contains($output, 'href=""') && str_contains($output, 'https://maps.apple.com/?q=Example%20place'));
+check(str_contains($output, 'Place 2') && str_contains($output, 'Test date 2'));
+$GLOBALS['hide_brand'] = true;
+$offline = luxureat_home_exhibition_strip($both, 'en');
+check(!str_contains($offline, '#event-') && !str_contains($offline, 'data-event-open') && !str_contains($offline, 'lux-event-detail-link'));
+check(str_contains($offline, 'Place 2') && str_contains($offline, 'lux-home-exhibition-card'));
+unset($GLOBALS['hide_brand']);
 check(strpos($output, 'data-recent-exhibition-strip') < strpos($output, 'data-latest-event'));
 check(substr_count($output, 'class="lux-latest-event-slide"') === 2 && substr_count($output, '<img loading="lazy" decoding="async"') === 2);
 check(str_contains($output, 'poster-8-medium_large.webp') && str_contains($output, 'poster-8.webp 768w'));

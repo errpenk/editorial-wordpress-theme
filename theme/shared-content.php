@@ -9,7 +9,7 @@ function luxureat_shared_roles() {
 // lookups narrow and never cache rendered blocks or public access decisions.
 function luxureat_prime_shared_blocks($lang) {
     if (isset($GLOBALS['luxureat_shared_index'][$lang]) || !in_array($lang, array('zh', 'en'), true)) return;
-    $roles = array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'newsletter', 'cookie-banner', 'product-wechat', 'seasonal-welcome');
+    $roles = array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'newsletter', 'cookie-banner', 'product-wechat', 'seasonal-welcome', 'privacy', 'cookie', 'terms', 'shipping');
     $posts = get_posts(array(
         'post_type' => 'wp_block', 'post_status' => array_keys(get_post_stati()),
         'numberposts' => -1, 'update_post_term_cache' => false,
@@ -69,6 +69,40 @@ function luxureat_shared_logo_url($lang) {
     return $html->next_tag('IMG') ? (string) $html->get_attribute('src') : '';
 }
 
+function luxureat_shell_header($lang) {
+    $home = luxureat_public_page_url($lang, '');
+    if (!$home) return;
+    $brand = luxureat_copy($lang, 'brand');
+    $name = luxureat_copy($lang, 'brand-cn');
+    $logo = new WP_HTML_Tag_Processor(luxureat_shared_html('footer-brand', $lang));
+    $src = $logo->next_tag('IMG') ? $logo->get_attribute('src') : '';
+    $zh = $lang === 'zh';
+    echo '<header class="lux-wp-page-header">';
+    if ($src || $brand !== '' || $name !== '') {
+        echo '<a class="lux-wp-page-brand" href="' . esc_url($home) . '">';
+        if ($src) echo '<img src="' . esc_url($src) . '" alt="' . esc_attr((string) $logo->get_attribute('alt')) . '">';
+        echo '<span>' . esc_html($brand);
+        if ($brand !== '' && $name !== '') echo ' <i aria-hidden="true">｜</i> ';
+        if ($name !== '') echo '<small>' . esc_html($name) . '</small>';
+        echo '</span></a>';
+    }
+    echo '<nav class="lux-wp-page-actions" aria-label="' . esc_attr($zh ? '页面导航' : 'Page navigation') . '">';
+    echo '<a class="lux-wp-page-home" href="' . esc_url($home) . '">' . esc_html($zh ? '返回首页' : 'Return to home') . '</a></nav></header>';
+}
+
+function luxureat_public_display($lang) {
+    $copy = array_filter(luxureat_display_text($lang), static function ($key) {
+        return substr($key, -3) !== '-id';
+    }, ARRAY_FILTER_USE_KEY);
+    $pages = array();
+    foreach (array('product', 'brand', 'blog', 'recipe', 'gallery', 'about-us', 'contact', 'cooperation') as $slug) {
+        $url = luxureat_public_page_url($lang, $slug);
+        if ($url === '') continue;
+        $pages[$slug] = array('url'=>$url, 'label'=>luxureat_public_page_label($lang, $slug));
+    }
+    return compact('copy', 'pages');
+}
+
 function luxureat_shared_payload($lang) {
     luxureat_prime_shared_blocks($lang);
     return array(
@@ -88,7 +122,7 @@ function luxureat_shared_head() {
     $printed = true;
     $route = luxureat_current_route();
     $lang = strpos($route, 'en') === 0 ? 'en' : 'zh';
-    $payload = luxureat_shared_payload($lang);
+    $payload = luxureat_shared_payload($lang) + luxureat_public_display($lang);
     $labels = get_option('luxureat_navigation', array())['current']['labels'][$lang] ?? array();
     $payload['footer'] = $labels['footer'] ?? array();
     if ($route === $lang . '/recipe') {

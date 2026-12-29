@@ -31,14 +31,20 @@
   const searchInput = form.elements.search;
   const suggestions = form.querySelector("#gallery-suggestions");
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  const shared = window.LUXUREAT_SHARED || {};
+  const editorial = key => shared.copy?.[key] || "";
   const eventFor = (media) => events.get(media.eventId);
-  const eventName = (media) => eventFor(media)?.[lang]?.galleryTitle || eventFor(media)?.[lang]?.articleTitle || (lang === "zh" ? "企业影像" : "Company media");
+  const eventName = (media) => eventFor(media)?.[lang]?.galleryTitle ?? eventFor(media)?.[lang]?.articleTitle ?? editorial("gallery-media");
   const placeName = (media) => media.place?.[lang] || eventFor(media)?.[lang]?.city || "";
-  const brand = document.querySelector('.lux-nav a[href$="/brand/"]')?.pathname;
   const eventHref = (media) => {
     if (!eventFor(media) || eventFor(media).galleryCollection) return "";
-    if (!brand) return "";
-    return `${brand}#event-${encodeURIComponent(media.eventId)}`;
+    const href = shared.pages?.brand?.url;
+    if (!href) return "";
+    try {
+      const url = new URL(href, location.href);
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return "";
+      return url.pathname + url.search + "#event-" + encodeURIComponent(media.eventId);
+    } catch { return ""; }
   };
   const albumFields = (eventId) => window.LUXUREAT_PAGE_PANELS?.[eventId] || {};
   const relatedLinks = (collection, className, eventId) => {
@@ -49,11 +55,12 @@
     const product = [copy.productUrl, copy.productLabel];
     const blog = [copy.blogUrl, copy.blogLabel];
     const candidates = collection ? (copy === native ? [product, blog] : [blog, product])
-      : [[eventHref({ eventId }), lang === "zh" ? "展会详情" : "Event details"], product];
+      : [[eventHref({ eventId }), editorial("gallery-event")], product];
     const links = candidates.filter(([url, label]) => label && typeof url === "string" && /^\/(?![\/\\])\S+$/.test(url));
     if (!links.length) return "";
-    const label = className === "lux-gallery-caption-related" ? "" : `<span>${lang === "zh" ? "相关搜索：" : "Related searches: "}</span>`;
-    return `<nav class="${className}" aria-label="${lang === "zh" ? "相关搜索" : "Related searches"}">${label}${links.map(([href, name]) => `<a href="${escapeHtml(href)}">${escapeHtml(name)} <span aria-hidden="true">→</span></a>`).join("")}</nav>`;
+    const title = escapeHtml(editorial("gallery-related"));
+    const label = !title || className === "lux-gallery-caption-related" ? "" : `<span>${title}${lang === "zh" ? "：" : ": "}</span>`;
+    return `<nav class="${className}" aria-label="${title}">${label}${links.map(([href, name]) => `<a href="${escapeHtml(href)}">${escapeHtml(name)} <span aria-hidden="true">→</span></a>`).join("")}</nav>`;
   };
   const flagBase = new URL("../media/flags/", document.currentScript?.src || location.href);
   const unique = (values) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, lang === "zh" ? "zh-CN" : "en"));
@@ -61,7 +68,7 @@
   for (const place of unique(gallery.map(placeName))) form.elements.place.add(new Option(place, place));
   for (const id of unique(gallery.map((media) => media.eventId))) {
     const event = events.get(id);
-    if (event) form.elements.event.add(new Option(event[lang].galleryTitle || event[lang].articleTitle, id));
+    if (event && eventName({eventId:id})) form.elements.event.add(new Option(eventName({eventId:id}), id));
   }
 
   const hashEvent = decodeURIComponent(location.hash).replace(/^#event-/, "");
@@ -102,7 +109,7 @@
     const wideFilm = media.kind === "video" && media.width > media.height;
     return `<article class="lux-gallery-card${wideFilm ? " lux-gallery-wide-film" : ""}">
       <button type="button" class="lux-gallery-card-media" data-gallery-open="${escapeHtml(media.id)}" aria-label="${escapeHtml(`${lang === "zh" ? "查看" : "View"} ${title}`)}">
-        <img loading="lazy" decoding="async" width="${media.width}" height="${media.height}" ${media.imageSrcset ? `srcset="${escapeHtml(media.imageSrcset)}" sizes="(max-width: 480px) calc(50vw - 24px), 360px"` : ""} src="${escapeHtml(window.luxImageSource(phone || media.thumbnail || media.poster || media.thumb || media.src, true))}" alt="${escapeHtml(media.imageAlt || title)}">
+        <img loading="lazy" decoding="async" width="${media.width}" height="${media.height}" ${media.imageSrcset ? `srcset="${escapeHtml(media.imageSrcset)}" sizes="(max-width: 480px) calc(50vw - 24px), 360px"` : ""} src="${escapeHtml(window.luxImageSource(phone || media.thumbnail || media.poster || media.thumb || media.src, true))}" alt="${escapeHtml(media.imageAlt ?? title)}">
         ${media.kind === "video" ? '<span class="lux-gallery-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5 19 12 8 19Z"/></svg></span>' : ""}
       </button>
     </article>`;
@@ -215,10 +222,11 @@
     const eventCopy = event?.[lang];
     const index = eventSequence.indexOf(media);
     const href = eventHref(media);
-    const eventTitle = (eventCopy?.galleryTitle || eventCopy?.articleTitle || "").split("·")[0].trim();
+    const eventTitle = (eventCopy?.galleryTitle ?? eventCopy?.articleTitle ?? "").split("·")[0].trim();
+    const explore = eventTitle && editorial("gallery-explore").replaceAll("{title}", () => eventTitle);
     caption.innerHTML = event?.galleryCollection
       ? `<p class="lux-gallery-chapter-title">${escapeHtml(title)}</p>${relatedLinks(true, "lux-gallery-caption-related", media.eventId)}`
-      : `<div class="lux-gallery-caption-top">${index + 1} / ${eventSequence.length}</div><p>${escapeHtml(placeName(media))}${eventCopy?.date ? ` · ${escapeHtml(eventCopy.date)}` : ""}</p>${href ? `<a href="${escapeHtml(href)}" data-event-open="${escapeHtml(media.eventId)}">${lang === "zh" ? "了解" : "Explore"} ${escapeHtml(eventTitle)} <span aria-hidden="true">→</span></a>` : ""}`;
+      : `<div class="lux-gallery-caption-top">${index + 1} / ${eventSequence.length}</div><p>${escapeHtml(placeName(media))}${eventCopy?.date ? ` · ${escapeHtml(eventCopy.date)}` : ""}</p>${href && explore ? `<a href="${escapeHtml(href)}" data-event-open="${escapeHtml(media.eventId)}">${escapeHtml(explore)} <span aria-hidden="true">→</span></a>` : ""}`;
     previous.disabled = index <= 0;
     next.disabled = index >= eventSequence.length - 1;
     dialog.setAttribute("aria-label", title);

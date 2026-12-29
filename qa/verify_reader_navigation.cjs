@@ -89,3 +89,68 @@ sandbox.alignAnchor(relatedPanel, savedCard);
 assert.equal(y, savedCard.offset);
 handlers.touchstart();
 assert.equal(scheduled.size, 0);
+
+// WordPress URLs replace inferred slugs. A legacy bookmark may point to a
+// record outside the local index, so model the public detail response too.
+(async () => {
+  const block = links.slice(links.indexOf('  const language ='), links.indexOf('  redirect();')) +
+    links.slice(links.indexOf('  const controls ='), links.indexOf('  new MutationObserver', links.indexOf('  const enhance =')));
+  const root = 'https://example.test';
+  const pages = {blog:{url:'/en/reports/'},recipe:{url:'/en/dishes/'},brand:{url:'/en/calendar/'},
+    gallery:{url:'/en/photos/'},'about-us':{url:'/en/team/'}};
+  const articles = {'en-academy-one':{url:'/en/custom/?view=recent'},'en-academy-gone':{url:''}};
+  const window = {LUXUREAT_SHARED:{pages},LUXUREAT_ACADEMY_DATA:{articles},LUXUREAT_WP_CONTENT:'/api/',
+    LUXUREAT_BRAND_NEWS:[{id:'one',url:'/en/press/one-custom/'}]};
+  const location = new URL(root + '/en/');
+  let ready;
+  const document = {documentElement:{lang:'en'},readyState:'loading',addEventListener:(type,fn)=>{if(type==='DOMContentLoaded')ready=fn;}};
+  const context = {window, location, document,URL,URLSearchParams};
+  let replaced = '', calls = 0;
+  location.replace = dest => {replaced=dest;};
+  context.fetch = async path => {
+    calls++;
+    assert.equal(path, '/api/recipe/en/en-recipe-two');
+    return {ok:true,json:async()=>({source:'en-recipe-two',kind:'recipe',lang:'en',url:'/en/plates/two/'})};
+  };
+  vm.runInNewContext(block + '\nthis.resolve=redirect;this.enhance=enhance;', context);
+  assert.equal(window.luxTextPageHref('en-academy-one'), root + '/en/custom/?view=recent');
+  assert.equal(window.luxTextPageHref('en-academy-gone'), '');
+  assert.equal(window.luxTextPageHref('en-academy-missing'), '');
+  assert.equal(window.luxTextPageHref('en-recipe-two'), '');
+  for (const [incoming, expected] of [
+    ['/en/blog/?article=one&ref=demo', '/en/custom/?view=recent&ref=demo'],
+    ['/en/#reader-en-academy-one', '/en/custom/?view=recent'],
+    ['/en/calendar/#news-one', '/en/press/one-custom/'],
+    ['/en/#event-one', '/en/calendar/#event-one'],
+    ['/en/photos/#event-one', ''],
+    ['/en/calendar/#event-one', ''],
+    ['/en/blog/?article=gone', ''],
+    ['/en/#reader-en-story-one','/en/team/#reader-en-story-one'],
+    ['/en/#reader-en-academy-tartare','/en/reports/#tartare'],
+    ['/en/dishes/?recipe=two', '/en/plates/two/']
+  ]) {
+    replaced = '';
+    location.href = root + incoming;
+    await context.resolve();
+    assert.equal(replaced, expected ? root + expected : '', incoming);
+  }
+  assert.equal(calls, 1, 'Only the unloaded legacy recipe needs a public lookup');
+  for (const url of ['', 'javascript:alert(1)', '//external.test/']) {
+    articles['en-academy-one'].url = url;
+    assert.equal(window.luxTextPageHref('en-academy-one'), '');
+  }
+  const delayed = {getAttribute:()=>'#',matches:()=>true,dataset:{readerOpen:'en-recipe-late'},hasAttribute:()=>false};
+  document.querySelectorAll=()=>[delayed];
+  window.LUXUREAT_ARTICLE_DATA={articles:{'en-recipe-late':{url:'/en/plates/late/'}}};
+  ready();
+  assert.equal(delayed.href, root + '/en/plates/late/');
+  const link = {getAttribute:()=>'/edited/#reader-en-academy-one',href:root+'/edited/#reader-en-academy-one',
+    matches:()=>true,dataset:{readerOpen:'en-academy-one'}};
+  context.enhance({querySelectorAll:()=>[link]});
+  assert.equal(link.href, root + '/edited/#reader-en-academy-one');
+  context.fetch = async()=>({ok:true,json:async()=>({source:'en-recipe-other',kind:'recipe',lang:'en',url:'/wrong/'})});
+  replaced = '';
+  await context.resolve();
+  assert.equal(replaced, '');
+  console.log('PASS published permalinks, manual destinations, unavailable records and legacy bookmark lookup.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

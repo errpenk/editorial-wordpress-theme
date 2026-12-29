@@ -48,6 +48,7 @@ for (const mode of ['same-origin', 'cross-origin', 'blocked']) {
     requestAnimationFrame: fn => queue.push(fn), getComputedStyle: () => ({visibility: 'visible'}),
     setTimeout() {}, clearTimeout() {}, MutationObserver: class { observe() {} },
   };
+  ctx.LUXUREAT_SHARED = {copy:{'chat-widget':'0123456789abcdef01234567/example12'}};
   ctx.window = ctx;
   vm.runInNewContext(source, ctx);
   const trigger = document.body.children.find(node => node.className.includes('lux-chat-trigger'));

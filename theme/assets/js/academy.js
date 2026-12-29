@@ -67,57 +67,40 @@ const loadAcademyArticle = (id) => {
   if (!/^(?:zh|en)-academy-[a-z0-9-]+$/.test(id)) return Promise.resolve(false);
   const articles = window.LUXUREAT_ARTICLE_DATA?.articles || {};
   const cached = Object.hasOwn(articles, id) ? articles[id] : undefined;
-  const cms = window.LUXUREAT_CMS?.blog?.[`${id}:${id.startsWith('zh-') ? 'zh' : 'en'}`];
-  if (window.LUXUREAT_WP_CONTENT && cached?.cmsHtml !== undefined) return loadAcademyReader();
-  if (!window.LUXUREAT_WP_CONTENT && cached?.sections && (!cms || cached.cmsHtml)) return loadAcademyReader();
+  if (!window.LUXUREAT_WP_CONTENT) return Promise.resolve(false);
+  if (cached?.cmsHtml !== undefined) return loadAcademyReader();
   if (academyArticleLoading.has(id)) return academyArticleLoading.get(id);
   const loading = (async () => {
-    if (window.LUXUREAT_WP_CONTENT) {
-      try {
-        const lang = id.startsWith('zh-') ? 'zh' : 'en';
-        const [response] = await Promise.all([(window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}blog/${lang}/${encodeURIComponent(id)}`, { cache: 'no-store' }), ensureAcademyIndex()]);
-        if (!response.ok) throw new Error('Article request failed');
-        const record = await response.json();
-        if (record.source !== id || record.lang !== lang || record.kind !== 'blog' || typeof record.cmsHtml !== 'string') throw new Error('Article identity mismatch');
-        window.LUXUREAT_CMS ||= {};
-        window.LUXUREAT_CMS.blog ||= {};
-        window.LUXUREAT_CMS.blog[`${id}:${lang}`] = record;
-        const index = window.LUXUREAT_ACADEMY_DATA?.articles?.[id];
-        if (!index) return false;
-        window.LUXUREAT_ARTICLE_DATA ||= { articles: {} };
-        window.LUXUREAT_ARTICLE_DATA.articles[id] = { ...index, ...record, sections: [] };
-        warmAcademyImages(record.cmsHtml);
-        return await loadAcademyReader();
-      } catch {
-        return false;
-      }
+    try {
+      const lang = id.startsWith('zh-') ? 'zh' : 'en';
+      const [response] = await Promise.all([(window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}blog/${lang}/${encodeURIComponent(id)}`, { cache: 'no-store' }), ensureAcademyIndex()]);
+      if (!response.ok) throw new Error('Article request failed');
+      const record = await response.json();
+      if (record.source !== id || record.lang !== lang || record.kind !== 'blog' || typeof record.cmsHtml !== 'string') throw new Error('Article identity mismatch');
+      window.LUXUREAT_CMS ||= {};
+      window.LUXUREAT_CMS.blog ||= {};
+      window.LUXUREAT_CMS.blog[`${id}:${lang}`] = record;
+      const index = window.LUXUREAT_ACADEMY_DATA?.articles?.[id];
+      if (!index) return false;
+      window.LUXUREAT_ARTICLE_DATA ||= { articles: {} };
+      window.LUXUREAT_ARTICLE_DATA.articles[id] = { ...index, ...record, sections: [] };
+      warmAcademyImages(record.cmsHtml);
+      return await loadAcademyReader();
+    } catch {
+      return false;
     }
-    const ready = await loadScript(`../data/academy-articles/${encodeURIComponent(id)}.js`);
-    if (ready) {
-      applyAcademyCms();
-      if (!Object.hasOwn(window.LUXUREAT_ARTICLE_DATA?.articles || {}, id)) return false;
-      const article = window.LUXUREAT_ARTICLE_DATA.articles[id];
-      if (window.LUXUREAT_CMS?.blog?.[`${id}:${id.startsWith('zh-') ? 'zh' : 'en'}`]) {
-        try {
-          const url = new URL(`${id.startsWith('zh-') ? '' : 'en/'}blog/${encodeURIComponent(article.slug)}/`, location.origin);
-          const response = await fetch(url);
-          if (!response.ok) throw new Error('Article request failed');
-          const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-          const content = doc.querySelector('.lux-reader-copy');
-          if (!content) throw new Error('Article content missing');
-          article.cmsHtml = content.innerHTML;
-        } catch {
-          return false;
-        }
-      }
-    }
-    return ready && loadAcademyReader();
   })();
   academyArticleLoading.set(id, loading);
   loading.then((ready) => { if (!ready) academyArticleLoading.delete(id); });
   return loading;
 };
-window.luxLoadAcademyArticle = window.LUXUREAT_WP_CONTENT ? undefined : loadAcademyArticle;
+function academyArticleUrl(article) {
+  if (!article?.url) return "";
+  try {
+    const target = new URL(article.url, location.origin);
+    return target.origin === location.origin ? target.href : "";
+  } catch { return ""; }
+}
 // A published article is already present in the document. Only fetch the
 // current index for related links, never replace the server-rendered copy.
 if (window.LUXUREAT_WP_CONTENT) {
@@ -128,15 +111,15 @@ if (window.LUXUREAT_WP_CONTENT) {
     const layout = page.querySelector('.lux-reader-layout');
     if (!article || !layout || !article.topic) return;
     const items = Object.entries(index).filter(([id,item]) =>
-      id !== page.dataset.textEntry && id === article.lang + '-academy-' + item.slug &&
+      id !== page.dataset.textEntry && academyArticleUrl(item) && id === article.lang + '-academy-' + item.slug &&
       (item.topic === article.topic || item.additionalSeries === article.topic));
     if (!items.length) return;
     const related = document.createElement('section');
     related.className = 'lux-reader-related';
     related.innerHTML = '<div class="lux-reader-related-head"><h3></h3></div><div class="lux-reader-related-grid"></div>';
-    related.querySelector('h3').textContent = article.lang === 'zh' ? '延伸阅读' : 'Further reading';
+    related.querySelector('h3').textContent = window.LUXUREAT_SHARED?.copy?.['blog-related'] || '';
     for (const [id,item] of items.slice(0,3)) {
-      const href = window.luxTextPageHref?.(id);
+      const href = academyArticleUrl(item);
       if (!href) continue;
       const link = document.createElement('a');
       link.href = href;
@@ -159,10 +142,6 @@ if (window.LUXUREAT_WP_CONTENT) {
     }
     if (related.lastElementChild.children.length) layout.append(related);
   }).catch(() => { /* An unavailable index does not affect the published article. */ });
-} else {
-const academyHashId = location.hash.startsWith("#reader-") ? decodeURIComponent(location.hash.slice(8)) : document.querySelector('[data-text-kind="blog"]')?.dataset.textEntry;
-if (window.LUXUREAT_ACADEMY_DATA?.articles?.[academyHashId] || (window.LUXUREAT_ACADEMY_URL && /^(zh|en)-academy-/.test(academyHashId))) loadAcademyArticle(academyHashId);
-else if (/^(?:zh|en)-recipe-[a-z0-9-]+$/.test(academyHashId)) loadScript("../data/journal.js").then((ready) => ready && loadAcademyReader());
 }
 const academyTriggerSelector = '[data-reader-open*="-academy-"], [data-reader-related*="-academy-"]';
 const academyTriggerId = (trigger) => trigger?.dataset.readerOpen || trigger?.dataset.readerRelated;
@@ -175,8 +154,7 @@ if (!window.luxTextPageHref) document.addEventListener("click", (event) => {
   const id = academyTriggerId(trigger);
   if (!id) return;
   const article = window.LUXUREAT_ARTICLE_DATA?.articles?.[id];
-  const cms = window.LUXUREAT_CMS?.blog?.[`${id}:${id.startsWith('zh-') ? 'zh' : 'en'}`];
-  if (window.luxReaderReady && article?.sections && (window.LUXUREAT_WP_CONTENT ? article.cmsHtml !== undefined : (!cms || article.cmsHtml))) return;
+  if (window.luxReaderReady && article?.cmsHtml !== undefined) return;
   if (trigger.nextElementSibling?.classList.contains("lux-reader-load-error")) trigger.nextElementSibling.remove();
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -205,19 +183,19 @@ function initCaviarAcademy() {
 
   const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
   const copy = lang === "zh"
-    ? { read: "阅读文章", latest: "最新文章", empty: "未找到相关文章", topics: "内容专题", all: "全部" }
-    : { read: "Read article", latest: "Latest posts", empty: "No articles found", topics: "Topics", all: "All" };
+    ? { read: "阅读文章", empty: "未找到相关文章", all: "全部" }
+    : { read: "Read article", empty: "No articles found", all: "All" };
+  const display = window.LUXUREAT_SHARED?.copy || {};
+  copy.latest = display["blog-latest"] || "";
+  copy.topics = display["blog-topics"] || "";
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[char]));
-  const articles = data.order.map((slug) => data.articles[`${lang}-academy-${slug}`]).filter(Boolean)
+  const articles = data.order.map((slug) => data.articles[`${lang}-academy-${slug}`]).filter(academyArticleUrl)
     .sort((a, b) => data.ordered ? 0 : (b.date || "").localeCompare(a.date || ""));
-  const articleHref = (article) => location.pathname.endsWith(".html")
-    ? `blog.html?article=${encodeURIComponent(article.slug)}`
-    : `${encodeURIComponent(article.slug)}/`;
+  const articleHref = (article) => escapeHtml(academyArticleUrl(article));
 
   // Keep the live result count beside the search field at every width.
-  search.placeholder = lang === "zh" ? "搜索文章" : "Search articles";
   if (count) search.closest(".lux-academy-search")?.append(count);
   const art = (article, thumbnail = false) => {
     if (!article.image) return `<span class="lux-academy-card-art ${escapeHtml(article.artClass || "is-caviar")}" role="img" aria-label="${escapeHtml(article.imageAlt || article.title)}"></span>`;
@@ -261,7 +239,7 @@ function initCaviarAcademy() {
   controls.className = "lux-blog-controls";
   const directions = lang === "zh" ? ["上一组最新文章", "下一组最新文章"] : ["Previous latest posts", "Next latest posts"];
   const arrow = (step, label) => `<button type="button" data-latest-step="${step}" aria-label="${label}"><svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${step < 0 ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'}"></path></svg></button>`;
-  latest.innerHTML = `<div class="lux-blog-latest-head"><h2>${copy.latest}</h2></div><div class="lux-blog-viewport"><div class="lux-blog-page"></div></div>`;
+  latest.innerHTML = `<div class="lux-blog-latest-head"><h2>${escapeHtml(copy.latest)}</h2></div><div class="lux-blog-viewport"><div class="lux-blog-page"></div></div>`;
   const viewport = latest.querySelector(".lux-blog-viewport");
   const latestPage = viewport.firstElementChild;
   let page = 0;
@@ -317,7 +295,7 @@ function initCaviarAcademy() {
   topicNav.className = "lux-academy-topics";
   topicNav.setAttribute("aria-label", copy.topics);
   // Keep the presentation order, but list only topics with published articles and a WordPress label.
-  const topicOrder = ["culture", "caviar", "olive", "tartare", "pizza", "truffle", "gelato", "nutrition", "dictionary", "producers"];
+  const topicOrder = (display["blog-topic-order"] || "").split(",").map(key => key.trim());
   const topicNames = new Map();
   for (const {topic, topicLabel} of articles) {
     if (topic === "all" || !/^[a-z][a-z0-9-]*$/.test(topic || "") || topicNames.has(topic)) continue;

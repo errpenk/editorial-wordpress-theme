@@ -1,5 +1,6 @@
 """Warm anonymous WordPress pages once after a theme publish. No redirects or cookies."""
 from pathlib import Path
+import json
 import re
 import time
 
@@ -28,10 +29,26 @@ class StaleTheme(ValueError):
     """The site is responding but still serving the previous release."""
 
 
+def check_display(path, body):
+    """Reuse the HTML already in memory. Never log text, links or editor data."""
+    marker = re.search(rb"window\.LUXUREAT_SHARED\s*=\s*", body)
+    if not marker:
+        raise ValueError(f"Missing WordPress display settings at {path}")
+    payload, _ = json.JSONDecoder().raw_decode(body[marker.end():].decode("utf-8"))
+    copy = payload.get("copy")
+    pages = payload.get("pages")
+    if not isinstance(copy, dict) or not isinstance(pages, dict) or any(
+        key.endswith("-id") or not isinstance(value, str) for key, value in copy.items()
+    ):
+        raise ValueError(f"Unexpected display fields at {path}")
+    print(f"Verified WordPress display at {path} (fields={len(copy)}, destinations={len(pages)})", flush=True)
+
+
 def check_page(path, body, headers, runtime, revision):
     if b'<meta name="luxureat-build" content="' + revision + b'"' not in body:
         raise StaleTheme(f"Waiting for the new theme at {path}")
     inspect(path, {}, body, headers)
+    check_display(path, body)
     if re.search(r"^set-cookie:", headers, re.I | re.M) or b"</html>" not in body.lower():
         raise ValueError(f"Unexpected anonymous response at {path}")
     if b"assets/js/core.js?ver=" + runtime not in body:
@@ -49,7 +66,7 @@ def check_page(path, body, headers, runtime, revision):
     print(f"Verified theme, primary resources and page cache at {path}", flush=True)
 
 
-def warm(runtime, revision, homepage_only=False):
+def warm(runtime, revision):
     # The theme repository webhook is asynchronous. Let a read-only, uncached
     # public route run the existing version check before requesting cached HTML.
     for pause in (18, 30):
@@ -66,23 +83,12 @@ def warm(runtime, revision, homepage_only=False):
     else:
         raise ValueError("New homepage unconfirmed, skipping remaining requests")
 
-    if homepage_only:
-        return
-
-    # Repeat the two busiest paths to confirm cache reuse. Only compare
-    # responses in memory, never export page contents to the build log.
-    first = {"/": body}
-    for path in (*PAGES[1:], "/", "/product/"):
-        time.sleep(1)
+    # Give the origin time between requests. A cache marker and the release
+    # ID on each page suffice without a second fetch of busy pages.
+    for path in PAGES[1:]:
+        time.sleep(3)
         body, headers, _ = fetch(path)
         check_page(path, body, headers, runtime, revision)
-        if path in first:
-            if body != first[path]:
-                print(f"::warning::Page changed between anonymous reads at {path}")
-            else:
-                print(f"Identical cached responses at {path}", flush=True)
-        elif path == "/product/":
-            first[path] = body
 
 
 if __name__ == "__main__":
@@ -95,5 +101,4 @@ if __name__ == "__main__":
     if not marker:
         raise SystemExit("Missing source commit in the built theme")
     print("Checking deployed source " + marker[1].decode(), flush=True)
-    # This release only adds an administrative editor.
-    warm(version[1], marker[1], homepage_only=True)
+    warm(version[1], marker[1])

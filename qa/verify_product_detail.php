@@ -3,8 +3,23 @@ define('ABSPATH', __DIR__);
 require_once __DIR__ . '/../theme/image-cdn.php';
 class WP_Error {}
 function is_wp_error($value) { return $value instanceof WP_Error; }
-function luxureat_content_body($request) { return $GLOBALS['missing'] ?? false ? new WP_Error() : (object) array('data' => array('product' => $GLOBALS['product'])); }
+function luxureat_content_body($request) {
+    $product = $GLOBALS['product'] + array('quoteUrl' => luxureat_static_url($request['lang'] . '/cooperation'));
+    return $GLOBALS['missing'] ?? false ? new WP_Error() : (object) array('data' => array('product' => $product));
+}
 function luxureat_shared_html($role, $lang) { return $role === 'product-wechat' ? '<div>Contact ' . $lang . '</div>' : ''; }
+function luxureat_display_text($lang) {
+    if (!empty($GLOBALS['clear_pricing'])) return array();
+    return array(
+        'product-overview'=>'Overview ' . $lang, 'product-overview-short'=>'Info',
+        'product-label'=>'Label ' . $lang, 'product-label-short'=>'Label',
+        'product-faq'=>'Answers ' . $lang, 'product-faq-short'=>'Help',
+        'product-buy'=>'Order <now>', 'product-quote'=>'Current & quote', 'product-unavailable'=>'Sold out',
+        'product-price-request'=>'Request ' . $lang, 'product-format'=>'Pack ' . $lang,
+        'product-specifications'=>'Specifications ' . $lang, 'product-story'=>'Story ' . $lang,
+        'product-spec-download'=>'Packing sheet', 'product-catalogue-download'=>'Current catalogue',
+    );
+}
 function luxureat_static_url($path) { return 'https://example.test/' . $path . '/'; }
 function esc_html($value) { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function esc_attr($value) { return esc_html((string) $value); }
@@ -32,7 +47,9 @@ $GLOBALS['product']['bodySlots']['summaryHtml'] = '<section class="lux-product-s
 $GLOBALS['product']['bodySlots']['facts'][] = array('labelHtml'=>'Source', 'valueHtml'=>'<a href="/reference/">Reference</a>');
 $GLOBALS['product']['videoUrls'] = array('https://example.test/uploads/own-film.mp4');
 $GLOBALS['product']['videoPosters'] = array('https://example.test/uploads/own-film.mp4' => 'https://example.test/uploads/own-film-poster.webp');
+$GLOBALS['product']['brochureLabel'] = 'Current & edited brochure';
 foreach (array('zh', 'en') as $lang) {
+    $GLOBALS['product']['brochureGuide'] = array('label' => 'Current <Guide>', 'href' => luxureat_static_url(($lang === 'en' ? 'en/' : '') . 'blog/current-guide'));
     ob_start(); $ok = luxureat_render_product_detail($lang . '-current', $lang); $html = ob_get_clean();
     check(strpos($html, 'Current storage note') < strpos($html, 'Authored detail') && substr_count($html, 'Authored detail') === 1);
     $dom = new DOMDocument(); @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
@@ -67,6 +84,9 @@ foreach (array('zh', 'en') as $lang) {
     check($dialog->query('//h1')->length === 1);
     check($dialog->query($summary . '/h1[@id="lux-product-title"]')->length === 1);
     check($dialog->query($summary . '/strong[contains(@class,"is-inquiry")]')->length === 1);
+    check(str_contains($html, 'Request ' . $lang) && str_contains($html, 'Overview ' . $lang));
+    check(str_contains($html, 'Order &lt;now&gt;') && str_contains($html, 'Current &amp; quote') && str_contains($html, 'Current catalogue'));
+    check(str_contains($html, 'Story ' . $lang) && str_contains($html, 'Specifications ' . $lang));
     check($dialog->query($summary . '//*[@data-buy-soon]')->length === 1);
     check($dialog->query($summary . '/div[@class="lux-product-purchase"]/following-sibling::p[text()="Current summary"]')->length === 1);
     check($dialog->query($summary . '/div[@class="lux-product-purchase"]/following-sibling::*[1][@class="lux-product-downloads"]//a')->length === 2);
@@ -81,7 +101,8 @@ foreach (array('zh', 'en') as $lang) {
     check(count($videos[0]) > 1 && str_contains(implode('', $videos[0]), 'own-film-poster.webp') && !str_contains(implode('', $videos[0]), 'current-cover.webp') && !str_contains(implode('', $videos[0]), 'controls'));
     check($GLOBALS['responsive_calls'] === ($lang === 'zh' ? 1 : 2));
     check(str_contains($html, 'class="lux-product-nutrition"') && str_contains($html, '250 kcal; Salt &lt; 4 g'));
-    check(str_contains($html, 'href="https://example.test/' . ($lang === 'en' ? 'en/' : '') . 'blog/caviar-after-opening/"'));
+    check(str_contains($html, 'href="https://example.test/' . ($lang === 'en' ? 'en/' : '') . 'blog/current-guide/"'));
+    check(str_contains($html, 'Current &lt;Guide&gt;') && str_contains($html, 'Current &amp; edited brochure'));
     check(!str_contains($html, '/zh/blog/') && !str_contains($html, '/assets/media/'));
     foreach (array('desktop.webp', 'phone.webp', 'thumb.webp', 'current-video.mp4', 'current-poster.webp', 'current.pdf') as $file) check(str_contains($html, '/uploads/' . $file));
     check(str_contains($html, '--lux-media-ratio: 0.5625; flex-grow: 0.5625; aspect-ratio: 0.5625'));
@@ -110,12 +131,12 @@ $saved_summary = $GLOBALS['product']['bodySlots']['summaryHtml'];
 $GLOBALS['product']['bodySlots']['summaryHtml'] .= '<figure id="lux-product-label"><img src="https://example.test/label.png" alt="测试中文标签"></figure>';
 foreach (array('zh', 'en') as $lang) {
     ob_start(); luxureat_render_product_detail($lang . '-current', $lang); $with_label = ob_get_clean();
-    check(str_contains($with_label, 'href="#lux-product-label"') && str_contains($with_label, $lang === 'zh' ? '查看产品标签' : 'View Product Label'));
+    check(str_contains($with_label, 'href="#lux-product-label"') && str_contains($with_label, 'Label ' . $lang));
     check(strpos($with_label, 'href="#lux-product-information"') < strpos($with_label, 'href="#lux-product-label"'));
     check(!str_contains($with_label, '#lux-product-faq'));
     $GLOBALS['product']['bodySlots']['faqHtml'] = '<section id="lux-product-faq"><details><summary>Test?</summary></details></section>';
     ob_start(); luxureat_render_product_detail($lang . '-current', $lang); $with_faq = ob_get_clean();
-    check(str_contains($with_faq, $lang === 'zh' ? '产品常见问题' : 'Product FAQs'));
+    check(str_contains($with_faq, 'Answers ' . $lang));
     check(str_contains($with_faq, 'href="#lux-product-faq"') && !str_contains($with_faq, 'lux-product-summary-rule'));
     check(strpos($with_faq, 'href="#lux-product-information"') < strpos($with_faq, 'href="#lux-product-label"'));
     check(strpos($with_faq, 'href="#lux-product-label"') < strpos($with_faq, 'href="#lux-product-faq"'));
@@ -148,8 +169,11 @@ $GLOBALS['product']['formats'] = array(array('id'=>'small', 'label'=>'Small & 25
 $GLOBALS['product']['defaultFormat'] = 'large';
 $GLOBALS['product']['specificationPdf'] = 'https://example.test/uploads/current-spec.pdf';
 $GLOBALS['product']['cataloguePdf'] = 'https://example.test/uploads/current.pdf';
+$GLOBALS['product']['catalogueLabel'] = 'Edited & current PDF';
 foreach (array('zh', 'en') as $lang) {
     ob_start(); luxureat_render_product_detail($lang . '-current', $lang); $quote_html = ob_get_clean();
+    check(str_contains($quote_html, 'Edited &amp; current PDF'));
+    check(str_contains($quote_html, 'Packing sheet') && str_contains($quote_html, 'Pack ' . $lang));
     $doc = new DOMDocument(); @$doc->loadHTML('<?xml encoding="UTF-8">' . $quote_html);
     $xpath = new DOMXPath($doc); $links = $xpath->query('//a[@class="lux-product-quote-link"]');
     check($links->length === 1 && str_contains($quote_html, 'data-buy-soon'));
@@ -162,12 +186,23 @@ foreach (array('zh', 'en') as $lang) {
     check($query['product'] === 'Current & "quoted" product · SKU: TEST<&001 · Large 125 g');
     check($query['sku'] === 'TEST<&001' && $query['format'] === 'Large 125 g');
 }
-unset($GLOBALS['product']['specificationPdf'], $GLOBALS['product']['cataloguePdf']);
+$GLOBALS['product']['catalogueLabel'] = $GLOBALS['product']['brochureLabel'] = $GLOBALS['product']['quoteUrl'] = '';
+unset($GLOBALS['product']['brochureGuide']);
+ob_start(); luxureat_render_product_detail('en-current', 'en'); $cleared = ob_get_clean();
+check(str_contains($cleared, 'current-spec.pdf') && !str_contains($cleared, 'current.pdf') && !str_contains($cleared, 'current-guide'));
+check(str_contains($cleared, 'data-buy-soon') && !str_contains($cleared, 'lux-product-quote-link'));
+unset($GLOBALS['product']['quoteUrl']);
+$GLOBALS['clear_pricing'] = true;
+ob_start(); luxureat_render_product_detail('en-current', 'en'); $omitted = ob_get_clean();
+foreach (array('data-buy-soon', 'lux-product-price', 'lux-product-purchase', 'lux-product-downloads', 'lux-product-quote-link', 'current-spec.pdf') as $token) check(!str_contains($omitted, $token));
+check(str_contains($omitted, 'data-product-format') && str_contains($omitted, 'Authored detail'));
+unset($GLOBALS['clear_pricing']);
+unset($GLOBALS['product']['specificationPdf'], $GLOBALS['product']['cataloguePdf'], $GLOBALS['product']['quoteUrl']);
 ob_start(); luxureat_render_product_detail('en-current', 'en'); $no_documents = ob_get_clean();
 check(str_contains($no_documents, 'data-product-format') && !str_contains($no_documents, ' download>'));
 $GLOBALS['product']['available'] = false;
 ob_start(); luxureat_render_product_detail('en-current', 'en'); $unavailable = ob_get_clean();
-check(str_contains($unavailable, '<button type="button" disabled>Out of Stock</button>') && !str_contains($unavailable, 'class="lux-product-quote-link"'));
+check(str_contains($unavailable, '<button type="button" disabled>Sold out</button>') && !str_contains($unavailable, 'class="lux-product-quote-link"'));
 $GLOBALS['missing'] = true;
 ob_start(); $ok = luxureat_render_product_detail('en-current', 'en'); $html = ob_get_clean();
 check(!$ok && str_contains($html, 'Content is temporarily unavailable.') && !str_contains($html, 'Keep current text'));

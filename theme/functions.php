@@ -260,6 +260,7 @@ require_once __DIR__ . '/page-background.php';
 require_once __DIR__ . '/purchase-guide.php';
 require_once __DIR__ . '/display-copy.php';
 require_once __DIR__ . '/shared-content.php';
+require_once __DIR__ . '/footer-policies.php';
 require_once __DIR__ . '/collection-pages.php';
 require_once __DIR__ . '/product-categories.php';
 require_once __DIR__ . '/native-seo.php';
@@ -361,17 +362,17 @@ function luxureat_cms_payload($kind, $language = '') {
 function luxureat_news_suggestions($source_id, $lang) {
     $choices = array();
     foreach (luxureat_news_data($lang) as $story) {
-        if (!empty($story['id']) && $story['id'] !== $source_id && !empty($story[$lang]['title'])) {
+        if (!empty($story['id']) && $story['id'] !== $source_id && !empty($story[$lang]['title']) && !empty($story['url'])) {
             $choices[$story['id']] = $story;
         }
     }
     if (!$choices) return;
     shuffle($choices);
-    $heading = $lang === 'zh' ? '推荐阅读' : 'Recommended reading';
-    echo '<nav class="lux-brand-news-links" aria-label="' . esc_attr($heading) . '"><strong>' . esc_html($heading) . '</strong>';
+    $heading = luxureat_copy($lang, 'recommended-reading');
+    echo '<nav class="lux-brand-news-links"' . ($heading !== '' ? ' aria-label="' . esc_attr($heading) . '"' : '') . '>';
+    if ($heading !== '') echo '<strong>' . esc_html($heading) . '</strong>';
     foreach (array_slice($choices, 0, 3) as $story) {
-        $route = ($lang === 'zh' ? '' : 'en/') . 'news/' . $story['id'];
-        echo '<a href="' . esc_url(luxureat_static_url($route)) . '" data-news-open="' . esc_attr($story['id']) . '">';
+        echo '<a href="' . esc_url($story['url']) . '" data-news-open="' . esc_attr($story['id']) . '">';
         echo $story['cardImage'] ? '<img loading="lazy" decoding="async" src="' . esc_url($story['cardImage']) . '" alt="">' : '<span></span>';
         echo '<span><small>' . esc_html($story[$lang]['category'] ?? '') . '</small><strong>' . esc_html($story[$lang]['title']) . '</strong></span><span aria-hidden="true">→</span></a>';
     }
@@ -381,23 +382,24 @@ function luxureat_news_suggestions($source_id, $lang) {
 function luxureat_cms_detail($source_id, $lang, $kind) {
     $post = luxureat_cms_post($source_id, $lang, $kind);
     if (!$post) return false;
+    $image = get_the_post_thumbnail_url($post->ID, 'full');
+    $title = get_the_title($post);
+    $parent = $kind === 'news' ? 'brand' : ($kind === 'recipe' ? 'recipe' : 'blog');
+    $url = luxureat_public_page_url($lang, $parent);
+    $label = luxureat_public_page_label($lang, $parent);
+    echo '<main class="lux-article-page" data-text-entry="' . esc_attr($source_id) . '" data-text-kind="' . esc_attr($kind) . '"><nav class="lux-breadcrumb">';
+    if ($url && $label !== '') echo '<a href="' . esc_url($url) . '">' . esc_html($label) . '</a><span> / </span>';
+    echo '<span>' . esc_html($title) . '</span></nav>';
     if ($kind === 'news') {
-        $image = get_the_post_thumbnail_url($post->ID, 'full');
-        $title = get_the_title($post);
-        $parent_url = luxureat_static_url($lang . '/brand');
+        $brand = luxureat_copy($lang, 'brand');
         $category = get_post_meta($post->ID, '_luxureat_news_category', true);
-        echo '<main class="lux-article-page" data-text-entry="' . esc_attr($source_id) . '" data-text-kind="' . esc_attr($kind) . '"><nav class="lux-breadcrumb"><a href="' . esc_url($parent_url) . '">' . esc_html($lang === 'zh' ? '品牌新闻' : 'Brand News') . '</a><span> / </span><span>' . esc_html($title) . '</span></nav><article class="lux-brand-news-reader lux-brand-news-seo-page">';
+        echo '<article class="lux-brand-news-reader lux-brand-news-seo-page">';
         if ($image) echo '<figure class="lux-brand-news-hero">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, array('alt' => get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: $title, 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 760px) 100vw, 1100px'))) . '</figure>';
-        echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(luxureat_news_date($post, $lang)) . '</span><span>' . esc_html($category) . '</span><span>LuxurEat</span></p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang);
+        echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(luxureat_news_date($post, $lang)) . '</span><span>' . esc_html($category) . '</span>' . ($brand !== '' ? '<span>' . esc_html($brand) . '</span>' : '') . '</p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang);
         luxureat_news_suggestions($source_id, $lang);
         echo '</div></div></article></main>';
         return true;
     }
-    $title = get_the_title($post);
-    $image = get_the_post_thumbnail_url($post->ID, 'full');
-    $parent = $kind === 'recipe' ? ($lang === 'zh' ? '食谱艺术' : 'Recipes') : ($lang === 'zh' ? '知识博客' : 'Knowledge Blog');
-    $parent_url = luxureat_static_url($lang . '/' . ($kind === 'recipe' ? 'recipe' : 'blog'));
-    echo '<main class="lux-article-page" data-text-entry="' . esc_attr($source_id) . '" data-text-kind="' . esc_attr($kind) . '"><nav class="lux-breadcrumb"><a href="' . esc_url($parent_url) . '">' . esc_html($parent) . '</a><span> / </span><span>' . esc_html($title) . '</span></nav>';
     echo '<article class="lux-reader-layout lux-academy-reader"><section class="lux-reader-hero"><div class="lux-reader-hero-copy"><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-reader-summary">' . esc_html(get_the_excerpt($post)) . '</p></div>';
     if ($image) {
         $cover = $kind === 'blog' ? luxureat_blog_metadata($post) : array();
@@ -962,7 +964,7 @@ function luxureat_static_seo_head() {
         'eventStatus' => $meta['type'] === 'Event' ? 'https://schema.org/EventScheduled' : null,
         'eventAttendanceMode' => $meta['type'] === 'Event' ? 'https://schema.org/OfflineEventAttendanceMode' : null,
         'location' => $meta['type'] === 'Event' ? array('@type' => 'Place', 'name' => $meta['location'], 'address' => array('@type' => 'PostalAddress', 'name' => $meta['location'], 'addressLocality' => $meta['city'], 'addressCountry' => $meta['country'])) : null,
-        'organizer' => $meta['type'] === 'Event' ? array('@type' => 'Organization', 'name' => 'LuxurEat', 'url' => luxureat_static_url('zh')) : null,
+        'organizer' => $meta['type'] === 'Event' ? $publisher : null,
         'totalTime' => $meta['type'] === 'Recipe' && $meta['totalTime'] ? $meta['totalTime'] : null,
         'recipeYield' => $meta['type'] === 'Recipe' ? $meta['yield'] : null,
         'recipeIngredient' => $meta['type'] === 'Recipe' ? $meta['ingredients'] : null,
@@ -996,25 +998,19 @@ function luxureat_static_seo_head() {
     if ($schema && ($group || $content_type === 'Product')) {
         $trail = luxureat_catalogue_trail($route);
     } elseif ($schema && isset($parent_slugs[$content_type])) {
-        $is_zh = $meta['lang'] === 'zh';
-        $parent_route = ($is_zh ? 'zh/' : 'en/') . $parent_slugs[$content_type];
-        $parent_names = array(
-            'Article' => $is_zh ? '知识博客' : 'Knowledge Blog',
-            'NewsArticle' => $is_zh ? '品牌新闻' : 'Brand News',
-            'Event' => $is_zh ? '品牌新闻' : 'Brand News',
-            'Recipe' => $is_zh ? '食谱艺术' : 'Recipes',
-        );
-        $label = $meta['title'];
+        foreach (array('', $parent_slugs[$content_type]) as $slug) {
+            $name = luxureat_public_page_label($meta['lang'], $slug);
+            if ($name === '') continue;
+            $trail[] = array('@type'=>'ListItem', 'position'=>count($trail) + 1, 'name'=>$name, 'item'=>luxureat_public_page_url($meta['lang'], $slug));
+        }
+        $label = trim($post->post_title ?? '');
         if ($content_type === 'NewsArticle') {
             $nodes = $schema['@graph'] ?? array($schema);
             $key = is_array($nodes) ? luxureat_schema_page_node_key($nodes, 'NewsArticle', $canonical) : null;
             if ($key !== null && is_string($nodes[$key]['name'] ?? null)) $label = $nodes[$key]['name'];
         }
-        $trail = array(
-            array('@type' => 'ListItem', 'position' => 1, 'name' => $is_zh ? '首页' : 'Home', 'item' => luxureat_static_url($is_zh ? 'zh' : 'en')),
-            array('@type' => 'ListItem', 'position' => 2, 'name' => $parent_names[$content_type], 'item' => luxureat_static_url($parent_route)),
-            array('@type' => 'ListItem', 'position' => 3, 'name' => preg_replace('/ \| LuxurEat$/', '', $label), 'item' => $canonical),
-        );
+        if ($label !== '') $trail[] = array('@type'=>'ListItem', 'position'=>count($trail) + 1, 'name'=>$label, 'item'=>$canonical);
+        if (count($trail) < 2 || $label === '') $trail = array();
     }
     if ($trail) {
         $breadcrumb = array('@context'=>'https://schema.org', '@type'=>'BreadcrumbList', 'itemListElement'=>$trail);

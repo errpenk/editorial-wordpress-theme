@@ -27,8 +27,15 @@ function get_option($key, $default) {
 }
 function wp_strip_all_tags($value, $breaks = false) { return trim(strip_tags($value)); }
 function home_url($path) { return 'https://example.test' . $path; }
+function luxureat_copy($lang, $key) { return $GLOBALS['copy'][$lang][$key] ?? ''; }
+function luxureat_public_page_url($lang, $slug) { return !empty($GLOBALS['offline'][$slug]) ? '' : luxureat_static_url($lang . '/' . $slug); }
+function luxureat_native_post_url($post) {
+    if (!$post || $post->post_status !== 'publish' || $post->post_password !== '') return '';
+    $route = get_post_meta($post->ID, '_luxureat_route', true);
+    return $route !== '' ? luxureat_static_url($route) : '';
+}
 function luxureat_static_url($path, $suffix = '') { return 'https://example.test/' . $path . '/' . $suffix; }
-function luxureat_static_seo_catalog() { return array('en/page-live'=>array('cms_kind'=>'page','cms_source'=>'en/page-live','lang'=>'en'),'en/page-draft'=>array('cms_kind'=>'page','cms_source'=>'en/page-draft','lang'=>'en'),'en/page-disabled'=>array('cms_kind'=>'page','cms_source'=>'en/page-disabled','lang'=>'en'),'en/blog/test' => array('cms_kind' => 'blog', 'cms_source' => 'en-academy-test', 'lang' => 'en')); }
+function luxureat_static_seo_catalog() { return array('en/page-live'=>array('cms_kind'=>'page','cms_source'=>'en/page-live','lang'=>'en'),'en/page-draft'=>array('cms_kind'=>'page','cms_source'=>'en/page-draft','lang'=>'en'),'en/page-disabled'=>array('cms_kind'=>'page','cms_source'=>'en/page-disabled','lang'=>'en'),'en/blog/test' => array('native_id' => 1, 'cms_kind' => 'blog', 'cms_source' => 'en-academy-test', 'lang' => 'en')); }
 function luxureat_cms_post($id, $lang, $kind) {
     if (in_array($kind, array('gallery', 'news', 'product'), true)) {
         foreach ($GLOBALS['posts'][$kind] ?? array() as $p) if (get_post_meta($p->ID, '_luxureat_source_id', true) === $id && get_post_meta($p->ID, '_luxureat_lang', true) === $lang) return $p;
@@ -107,6 +114,14 @@ check(count(luxureat_content_search(array('lang' => 'en'))->data) === 2);
 check(count(luxureat_content_search(array('lang' => 'zh'))->data) === 0);
 $index = luxureat_academy_data('en');
 check($index['order'] === array('test') && $index['articles']->{'en-academy-test'}['title'] === 'Edited & current');
+check($index['articles']->{'en-academy-test'}['url'] === 'https://example.test/en/blog/test/');
+$GLOBALS['meta'][1]['_luxureat_route'] = 'en/blog/edited-path';
+check(luxureat_academy_data('en')['articles']->{'en-academy-test'}['url'] === 'https://example.test/en/blog/edited-path/');
+check(luxureat_content_body($request)->data['url'] === 'https://example.test/en/blog/edited-path/');
+$GLOBALS['meta'][1]['_luxureat_route'] = '';
+$cleared = luxureat_academy_data('en');
+check(!$cleared['order'] && !(array) $cleared['articles'] && luxureat_content_body($request)->data['url'] === '');
+$GLOBALS['meta'][1]['_luxureat_route'] = 'en/blog/test';
 check(!isset($index['articles']->{'en-academy-test'}['cmsHtml']));
 check($index['articles']->{'en-academy-test'}['imageSrcset'] === '');
 $GLOBALS['covers'][1] = 'https://example.test/card.webp';
@@ -114,27 +129,49 @@ $card = luxureat_academy_data('en')['articles']->{'en-academy-test'};
 check($card['imageSrcset'] === 'https://example.test/phone.webp 300w, https://example.test/card.webp 768w');
 unset($GLOBALS['covers'][1]);
 check(luxureat_content_route_available('en/blog/test') === true);
+$GLOBALS['cache_posts'][1] = $GLOBALS['post'];
+foreach (array('', '1x', '9') as $id) {
+    $GLOBALS['copy']['en']['product-brochure-guide-id'] = $id;
+    check(luxureat_product_brochure_guide('en') === null);
+}
+$GLOBALS['copy']['zh']['product-brochure-guide-id'] = $GLOBALS['copy']['en']['product-brochure-guide-id'] = '1';
+check(luxureat_product_brochure_guide('zh') === null);
+check(luxureat_product_brochure_guide('en') === array('label' => 'Edited & current', 'href' => 'https://example.test/en/blog/test/'));
+$GLOBALS['post']->post_title = '';
+check(luxureat_product_brochure_guide('en') === null);
+$GLOBALS['post']->post_title = 'Edited &amp; current';
 $old_guide = '/en/blog/#reader-en-academy-test';
 check(luxureat_product_guide_href($old_guide, 'en') === 'https://example.test/en/blog/test/');
 check(luxureat_product_guide_href($old_guide, 'zh') === $old_guide);
-foreach (array('/en/blog/test/', '/blog/#reader-en-academy-test', '/en/recipe/#reader-en-academy-test', '/en/blog/#reader-en-academy-missing', 'https://example.org/#reader-en-academy-test') as $other)
+check(luxureat_product_guide_href('/en/blog/#reader-en-academy-missing', 'en') === '');
+foreach (array('/en/blog/test/', '/blog/#reader-en-academy-test', '/en/recipe/#reader-en-academy-test', 'https://example.org/#reader-en-academy-test') as $other)
     check(luxureat_product_guide_href($other, 'en') === $other);
 foreach (array('draft', 'private', 'trash', 'future') as $status) {
     $GLOBALS['post']->post_status = $status;
     check(count(luxureat_content_search(array('lang' => 'en'))->data) === 1);
     check(luxureat_content_route_available('en/blog/test') === false);
-    check(luxureat_product_guide_href($old_guide, 'en') === $old_guide);
+    check(luxureat_product_guide_href($old_guide, 'en') === '');
+    check(luxureat_product_guide_href('https://example.test/en/blog/test/', 'en') === '');
+    check(luxureat_product_brochure_guide('en') === null);
 }
 $GLOBALS['post']->post_status = 'publish';
 $GLOBALS['post']->post_password = 'protected';
 check(count(luxureat_content_search(array('lang' => 'en'))->data) === 1);
 check(luxureat_content_route_available('en/blog/test') === false);
+check(luxureat_product_brochure_guide('en') === null);
+$GLOBALS['post']->post_password = '';
 echo "PASS current public body/search fields, route availability, language/status/password isolation, enabled pages, body-free index and no-store.\n";
 
 $GLOBALS['cache_posts'] = array(90 => (object) array('post_type' => 'revision'), 91 => (object) array('post_type' => 'post'), 92 => (object) array('post_type' => 'attachment'));
 luxureat_content_changed(90); luxureat_content_changed(91);
 foreach (array('_edit_lock', '_edit_last') as $key) foreach ($GLOBALS['hooks']['updated_post_meta'] as $callback) $callback(1, 92, $key);
 check(empty($GLOBALS['hooks']['shutdown']));
+$GLOBALS['cache_posts'][93] = (object) array('post_type'=>'wp_block');
+luxureat_content_changed(93);
+check(empty($GLOBALS['hooks']['shutdown']));
+$GLOBALS['meta'][93]['_luxureat_shared_role'] = 'privacy';
+luxureat_content_changed(93);
+check(count($GLOBALS['hooks']['shutdown']) === 1);
 luxureat_content_changed(92); luxureat_content_changed(92);
 check(count($GLOBALS['hooks']['shutdown']) === 1);
 ($GLOBALS['hooks']['shutdown'][0])();
@@ -162,11 +199,12 @@ class WP_HTML_Tag_Processor {
     function get_attribute($name) { return $this->tags[$this->index][$name] ?? null; }
 }
 $related = array(
-    'relatedContent' => array('links' => array(array('Already linked', '/en/blog/test/'), array('Another page', '/en/recipe/test/'))),
-    'relatedLinks' => array(array('href' => '/en/blog/test/')),
+    'brochureGuide' => array('label' => 'Current guide', 'href' => '/en/blog/test/'),
+    'relatedContent' => array('links' => array(array('Already linked', $old_guide), array('Another page', '/manual/'))),
+    'relatedLinks' => array(array('href' => '/en/blog/test/'), array('href' => '/en/recipe/missing/')),
 );
-luxureat_product_filter_recommendations($related, array('proseHtml' => json_encode(array(array('tag' => 'A', 'href' => 'https://example.test/en/blog/test/')))));
-check($related['relatedContent']['links'] === array(array('Another page', '/en/recipe/test/')) && !isset($related['relatedLinks']));
+luxureat_product_filter_recommendations($related, array('proseHtml' => json_encode(array(array('tag' => 'A', 'href' => 'https://example.test/en/blog/test/')))), 'en');
+check($related['relatedContent']['links'] === array(array('Another page', '/manual/')) && !isset($related['relatedLinks']) && !isset($related['brochureGuide']));
 $gallery = (object) array('ID' => 10, 'post_status' => 'publish', 'post_password' => '', 'post_title' => 'Current gallery title', 'post_content' => json_encode(array(array('tag' => 'VIDEO', 'poster' => 'https://example.test/uploads/body-poster.webp'), array('tag' => 'SOURCE', 'data-src' => 'https://example.test/uploads/current-video.mp4'))));
 $GLOBALS['posts']['gallery'] = array($gallery);
 $GLOBALS['meta'][10] = array('_luxureat_kind' => 'gallery', '_luxureat_lang' => 'en', '_luxureat_source_id' => 'gallery-test', '_luxureat_event_id' => 'edited-event', '_luxureat_date' => '2026-12-07', '_luxureat_gallery_data' => json_encode(array('src' => 'https://old-theme.test/stale.mp4', 'poster' => 'https://old-theme.test/stale.webp', 'width' => 1280, 'height' => 720, 'sequence' => 3)));
@@ -204,12 +242,20 @@ check(!isset(luxureat_gallery_editor_data($gallery, array('sequence' => ''))['se
 $news = (object) array('ID' => 20, 'menu_order' => 0, 'post_status' => 'publish', 'post_password' => '', 'post_title' => 'Current news title', 'post_excerpt' => 'Current summary', 'post_content' => '[]');
 $GLOBALS['posts']['news'] = array($news);
 $GLOBALS['meta'][20] = array('_luxureat_source_id' => 'news-test', '_luxureat_lang' => 'en', '_luxureat_news_category' => 'Current category', '_luxureat_news_data' => json_encode(array('author' => 'Current author', 'source' => 'Publisher', 'sourceUrl' => 'https://publisher.test/', 'displayIntro' => 'Existing separate public intro', 'eventId' => 'event-one', 'sourceOrder' => 7, 'custom' => 'keep')));
+check(luxureat_news_data('en')[0]['url'] === '');
+check(luxureat_content_body(array('kind' => 'news', 'lang' => 'en', 'source' => 'news-test'))->data['url'] === '');
+check(!in_array('news', array_column(luxureat_content_search(array('lang' => 'en'))->data, 'type'), true));
+$GLOBALS['meta'][20]['_luxureat_route'] = 'en/news/other-slug';
 $items = luxureat_news_data('en');
+check($items[0]['url'] === 'https://example.test/en/news/other-slug/');
+check(luxureat_product_guide_href('/en/brand/#news-news-test', 'en') === $items[0]['url']);
+check(luxureat_product_guide_href('/en/brand/#news-missing', 'en') === '');
 check($items[0]['en']['date'] === 'December 7, 2026' && $items[0]['date'] === '2026-12-07');
 check(luxureat_news_date($news, 'zh') === '2026年12月7日');
 check(count($items) === 1 && $items[0]['en']['title'] === 'Current news title' && $items[0]['en']['intro'] === 'Existing separate public intro' && $items[0]['en']['category'] === 'Current category');
 check(!isset($items[0]['zh']) && !isset($items[0]['en']['cmsHtml']) && luxureat_news_data('zh') === array());
 $response = luxureat_content_body(array('kind' => 'news', 'lang' => 'en', 'source' => 'news-test'));
+check($response->data['url'] === $items[0]['url']);
 check($response->data['displayDate'] === 'December 7, 2026');
 check($response->data['source'] === 'news-test' && $response->data['sourceLabel'] === 'Publisher' && $response->data['intro'] === 'Existing separate public intro');
 $edited = luxureat_news_editor_data($news, array('author' => '<b>Edited</b>', 'eventId' => '', 'displayIntro' => 'Ignored without checkbox'));
@@ -249,6 +295,7 @@ check(luxureat_product_image_sizes('https://example.test/new-cover-768x768.webp?
 check(luxureat_product_image_sizes($GLOBALS['covers'][30], 'single') === '(max-width: 767px) 105vw, 52.5vw');
 check(!str_contains(luxureat_card_srcset(30), '1024w'));
 $index = luxureat_product_data('en')['products'];
+check($index->{'en-test'}['quoteUrl'] === 'https://example.test/en/cooperation/');
 check($index->{'en-test'}['title'] === 'Current WP product' && $index->{'en-test'}['desc'] === 'Edited excerpt' && $index->{'en-test'}['image'] === $GLOBALS['covers'][30]);
 check(!str_contains($index->{'en-test'}['imageSrcset'], '2000w'));
 check(str_contains($index->{'en-test'}['imageSrcset'], '1024w') && str_contains($index->{'en-test'}['imageSrcset'], '1536w'));
@@ -263,6 +310,26 @@ check(isset($response->data['product']['responsiveImages'][$GLOBALS['covers'][30
 check(str_contains($response->data['product']['bodySlots']['proseHtml'], 'Current body prose') && !str_contains($response->data['product']['bodySlots']['proseHtml'], 'Old summary'));
 check($response->data['product']['trailHtml'] === '<nav>en/product/fixture</nav>');
 check($response->data['product']['bodySlots']['facts'][0]['valueHtml'] === '100 g');
+check($response->data['product']['quoteUrl'] === $index->{'en-test'}['quoteUrl']);
+$GLOBALS['cache_posts'][1] = $GLOBALS['post'];
+$saved = $GLOBALS['meta'][30]['_luxureat_product_data'];
+$GLOBALS['meta'][30]['_luxureat_product_data'] = json_encode(json_decode($saved, true) + array(
+    'brochure' => 'guide.pdf', 'specificationPdf' => 'spec.pdf', 'cataloguePdf' => 'catalogue.pdf',
+    'brochureGuide' => array('href' => '/old/'), 'catalogueLabel' => 'Old label', 'brochureLabel' => 'Old guide',
+));
+$GLOBALS['copy']['en']['product-brochure-label'] = 'New guide';
+$GLOBALS['copy']['en']['product-catalogue-label'] = 'New catalogue';
+$detail = array('kind' => 'product', 'lang' => 'en', 'source' => 'en-test');
+$item = luxureat_content_body($detail)->data['product'];
+check($item['brochureGuide']['label'] === 'Edited & current' && $item['brochureLabel'] === 'New guide' && $item['catalogueLabel'] === 'New catalogue');
+$GLOBALS['copy']['en'] = array();
+$item = luxureat_content_body($detail)->data['product'];
+check(!isset($item['brochureGuide']) && $item['brochureLabel'] === '' && $item['catalogueLabel'] === '');
+$GLOBALS['meta'][30]['_luxureat_product_data'] = $saved;
+$GLOBALS['offline']['cooperation'] = true;
+check(luxureat_product_data('en')['products']->{'en-test'}['quoteUrl'] === '');
+check(luxureat_content_body(array('kind' => 'product', 'lang' => 'en', 'source' => 'en-test'))->data['product']['quoteUrl'] === '');
+unset($GLOBALS['offline']['cooperation']);
 $product->post_content = ''; check(luxureat_content_body(array('kind' => 'product', 'lang' => 'en', 'source' => 'en-test'))->data['product']['bodySlots'] === array('proseHtml' => '', 'facts' => array()));
 $product->post_status = 'draft'; check((array) luxureat_product_data('en')['products'] === array());
 $product->post_status = 'publish'; $product->post_password = 'protected'; check((array) luxureat_product_data('en')['products'] === array());
@@ -274,6 +341,10 @@ $product_search = array_values(array_filter(luxureat_content_search(array('lang'
 check(count($product_search) === 1 && $product_search[0]['date'] === '' && $product_search[0]['sortDate'] === '');
 check($product_search[0]['readerHref'] === 'https://example.test/en/product/#product-en-test');
 check($product_search[0]['href'] === 'https://example.test/en/product/test/');
+$GLOBALS['offline']['product'] = true;
+$standalone = array_values(array_filter(luxureat_content_search(array('lang'=>'en'))->data, fn($item)=>$item['type']==='product'))[0];
+check(!isset($standalone['readerHref']) && $standalone['href'] === $product_search[0]['href']);
+unset($GLOBALS['offline']['product']);
 check($product_search[0]['summary'] === 'Edited excerpt');
 $quick = array_values(array_filter(luxureat_content_search(array('lang'=>'en','view'=>'quick'))->data, fn($item)=>$item['type']==='product'))[0];
 check($quick['text'] === '' && $quick['summary'] === 'Edited excerpt' && $quick['href'] === $product_search[0]['href']);
@@ -320,6 +391,10 @@ $auto = luxureat_catalog_links($input, 'en');
 check(!str_contains($auto, '#product-catalogue') && substr_count($auto, '?category=fruit') === 2 && str_contains($auto, 'category=fruit&amp;brand=OrchardCo">ORCHARDCO</a>'));
 check(str_contains($auto, '<a href="/manual/">Fruit</a> <code>OrchardCo</code> Fruitful ') && str_contains($auto, '>fruit</a> Fruit'));
 check(luxureat_catalog_links($input, 'zh') === $input);
+unset($GLOBALS['luxureat_catalog_terms']);
+$GLOBALS['offline']['product'] = true;
+check(luxureat_catalog_links($input, 'en') === $input);
+unset($GLOBALS['offline']['product']);
 $product->post_status = 'draft';
 unset($GLOBALS['luxureat_catalog_terms']);
 check(luxureat_catalog_links($input, 'en') === $input);

@@ -110,21 +110,20 @@ const luxSearchMatches = (records, terms) => {
   const trigger = document.querySelector("[data-global-search-open]");
   if (!trigger) return;
   const zh = document.documentElement.lang.startsWith("zh");
+  const {copy = {}, pages: destinations = {}} = window.LUXUREAT_SHARED || {};
   const labels = zh ? {
-    title: "搜索 LuxurEat", placeholder: "搜索产品、规格或服务", close: "关闭搜索",
-    sizes: "常用规格", categories: "产品系列", all: "全部", filter: "筛选内容类型", clear: "清除搜索",
-    empty: "没有找到相关内容", help: "试试其他产品名称、规格或更短的关键词。", retry: "重新加载",
+    close: "关闭搜索", all: "全部", filter: "筛选内容类型", clear: "清除搜索",
+    empty: "没有找到相关内容", retry: "重新加载",
     error: "搜索内容暂时无法加载。", count: n => `${n} 条结果`,
-    types: { page: "网页", blog: "知识博客", recipe: "食谱", article: "文章", product: "产品", news: "品牌新闻", event: "展会", gallery: "画廊" },
   } : {
-    title: "Search LuxurEat", placeholder: "Search products, sizes or services", close: "Close search",
-    sizes: "Popular sizes", categories: "Product collections", all: "All", filter: "Filter by type", clear: "Clear search",
-    empty: "No results", help: "Try a different product name, pack size or shorter keyword.", retry: "Try again",
+    close: "Close search", all: "All", filter: "Filter by type", clear: "Clear search",
+    empty: "No results", retry: "Try again",
     error: "Search is temporarily unavailable.", count: n => n === 1 ? "1 result" : `${n} results`,
-    types: { page: "Page", blog: "Knowledge Blog", recipe: "Recipe", article: "Article", product: "Product", news: "Brand News", event: "Event", gallery: "Gallery" },
   };
-  const indexUrl = window.LUXUREAT_WP_SEARCH || new URL(`../data/search-index-${zh ? "zh" : "en"}.json`, document.currentScript.src);
-  if (!window.LUXUREAT_WP_SEARCH) indexUrl.search = new URL(document.currentScript.src).search;
+  const types = Object.fromEntries(["page", "recipe", "article", "product", "event", "gallery"]
+    .map(type => [type, copy["search-type-" + type] || ""]));
+  labels.types = {...types, blog: destinations.blog?.label || "", news: destinations.brand?.label || ""};
+  const indexUrl = window.LUXUREAT_WP_SEARCH;
   const dialog = document.createElement("dialog");
   dialog.className = "lux-search-dialog";
   dialog.id = "lux-global-search";
@@ -132,28 +131,28 @@ const luxSearchMatches = (records, terms) => {
   dialog.setAttribute("aria-labelledby", "lux-search-title");
   dialog.innerHTML = `<div class="lux-search-panel">
     <header>
-      <h2 id="lux-search-title">${labels.title}</h2>
+      <h2 id="lux-search-title"></h2>
       <button type="button" class="lux-search-close" aria-label="${labels.close}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg>
       </button>
     </header>
     <div class="lux-search-field">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="8"/><path d="m16.5 16.5 5 5"/></svg>
-      <input type="search" enterkeyhint="search" autocomplete="off" aria-label="${labels.title}" placeholder="${labels.placeholder}">
+      <input type="search" enterkeyhint="search" autocomplete="off">
       <button type="button" class="lux-search-reset" hidden aria-label="${labels.clear}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
     <div class="lux-search-body">
       <div class="lux-search-suggestions" hidden>
-        <section><h3>${labels.sizes}</h3><div class="lux-search-sizes"></div></section>
-        <section><h3>${labels.categories}</h3><div class="lux-search-links"></div></section>
+        <section><h3></h3><div class="lux-search-sizes"></div></section>
+        <section><h3></h3><div class="lux-search-links"></div></section>
       </div>
       <div class="lux-search-summary">
         <span class="lux-search-status" role="status" aria-live="polite"></span>
         <select class="lux-search-types" aria-label="${labels.filter}" hidden></select>
       </div>
-      <div class="lux-search-help" hidden>${labels.help}</div>
+      <div class="lux-search-help" hidden></div>
       <button class="lux-search-retry" type="button" hidden>${labels.retry}</button>
       <div class="lux-search-results"></div>
       <nav class="lux-search-pages" hidden></nav>
@@ -162,25 +161,18 @@ const luxSearchMatches = (records, terms) => {
   document.body.append(dialog);
   trigger.setAttribute("aria-controls", dialog.id);
   const input = dialog.querySelector("input");
+  const title = (copy["search-title"] || "").replace("{brand}", () => copy.brand || "").trim();
+  dialog.querySelector("#lux-search-title").textContent = title;
+  input.setAttribute("aria-label", title || trigger.getAttribute("aria-label") || "");
+  input.placeholder = copy["search-placeholder"] || "";
   const status = dialog.querySelector(".lux-search-status");
   const results = dialog.querySelector(".lux-search-results");
   const pages = dialog.querySelector('.lux-search-pages');
-  const hrefFor = (item) => {
-    if (window.LUXUREAT_WP_SEARCH || location.pathname.endsWith(".html")) return item.href;
-    const prefix = zh ? "" : "/en";
-    const detail = item.href.match(/^(blog|recipe|product)\.html\?(?:article|recipe|product)=([^&#]+)/);
-    if (detail) return `${prefix}/${detail[1]}/${detail[2]}/`;
-    const news = item.href.match(/^brand\.html#news-(.+)$/);
-    if (news) return `${prefix}/news/${news[1]}/`;
-    const [page, suffix = ""] = item.href.split(/(?=[#?])/);
-    return `${prefix}/${page === "index.html" ? "" : `${page.replace(/\.html$/, "")}/`}${suffix}`;
-  };
   const normalize = (value) => value.normalize("NFKC").toLocaleLowerCase();
-  const blogDates = () => window.LUXUREAT_WP_SEARCH || location.pathname.endsWith(".html") ? Promise.resolve({}) : fetch("/luxureat-search-dates.json")
-    .then((response) => response.ok ? response.json() : {}).catch(() => ({}));
   let records, preview, warming;
   const waiting = zh ? "正在搜索全文…" : "Searching the full text…";
   const request = async url => {
+    if (!url) throw new Error("Missing WordPress search endpoint");
     const response = await (window.luxFetchProduct || fetch)(url, {cache: "no-cache"});
     if (!response.ok) throw new Error("Index unavailable");
     return response.json();
@@ -210,6 +202,9 @@ const luxSearchMatches = (records, terms) => {
   const retry = dialog.querySelector(".lux-search-retry");
   const help = dialog.querySelector(".lux-search-help");
   const close = dialog.querySelector(".lux-search-close");
+  help.textContent = copy["search-help"] || "";
+  sizes.previousElementSibling.textContent = copy["search-sizes"] || "";
+  links.previousElementSibling.textContent = copy["search-categories"] || "";
   const suggest = index => {
     const frequency = new Map();
     const collections = new Map();
@@ -219,7 +214,7 @@ const luxSearchMatches = (records, terms) => {
           frequency.set(size, (frequency.get(size) || 0) + 1);
         }
       } else if (item.type === "page" && item.href && item.title) {
-        collections.set(new URL(hrefFor(item), location.href).pathname, item);
+        collections.set(new URL(item.href, location.href).pathname, item);
       }
     }
     const popular = [...frequency.keys()].sort((a, b) => frequency.get(b) - frequency.get(a))
@@ -237,7 +232,7 @@ const luxSearchMatches = (records, terms) => {
       if (!item) continue;
       const link = document.createElement("a");
       link.textContent = item.title;
-      link.href = hrefFor(item);
+      link.href = item.href;
       links.append(link);
     }
     for (const group of [sizes, links]) group.parentElement.hidden = !group.childElementCount;
@@ -260,7 +255,7 @@ const luxSearchMatches = (records, terms) => {
     for (const item of batch) {
       const link = document.createElement("a");
       link.className = "lux-search-result";
-      link.href = hrefFor(item);
+      link.href = item.href;
       const meta = document.createElement("span");
       meta.className = "lux-search-result-meta";
       meta.textContent = [labels.types[item.type], item.date].filter(Boolean).join(" · ");
@@ -292,7 +287,7 @@ const luxSearchMatches = (records, terms) => {
     const query = input.value.trim();
     const terms = normalize(query).split(/\s+/).filter(Boolean);
     const all = query ? luxSearchMatches(records || preview || [], terms) : [];
-    const types = [...new Set(all.map(row => row.type))];
+    const types = [...new Set(all.map(row => row.type))].filter(key => labels.types[key]);
     if (records && !types.includes(selected)) selected = "";
     matches = selected ? all.filter(row => row.type === selected) : all;
     clear.hidden = !input.value;
@@ -337,12 +332,8 @@ const luxSearchMatches = (records, terms) => {
     failed = false;
     render();
     if (records || loading) return;
-    loading = Promise.all([request(indexUrl), blogDates()]).then(([items, dates]) => {
-      records = items.map(item => {
-        const slug = item.type === "blog" && item.href.match(/^blog\.html\?article=([^&#]+)/)?.[1];
-        const published = slug ? dates[`${zh ? "zh" : "en"}-academy-${slug}`] : undefined;
-        return { ...item, date: published?.slice(0, 10) || item.date, sortDate: published || item.sortDate || item.date };
-      });
+    loading = request(indexUrl).then(items => {
+      records = items.map(item => ({...item, sortDate: item.sortDate || item.date}));
       suggest(records);
       preview = undefined;
     }).catch(() => {

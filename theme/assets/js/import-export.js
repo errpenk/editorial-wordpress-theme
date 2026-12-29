@@ -40,7 +40,9 @@
     const summary = document.createElement("summary");
     details.className = "lux-service-directory";
     const count = list.childElementCount;
-    summary.textContent = isZh ? `服务明细（${count}）` : `Service details (${count})`;
+    const heading = window.LUXUREAT_SHARED?.copy?.["service-details"];
+    if (!heading) return;
+    summary.textContent = heading.replace("{count}", String(count));
     const title = link.querySelector("strong")?.textContent.trim();
     if (title) summary.setAttribute("aria-label", `${summary.textContent} · ${title}`);
     list.before(details);

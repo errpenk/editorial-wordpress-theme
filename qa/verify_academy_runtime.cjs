@@ -2,7 +2,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('theme/assets/js/academy.js', 'utf8');
-const loader = source.slice(source.indexOf('let academyIndexRequest;'), source.indexOf('window.luxLoadAcademyArticle ='));
+const loader = source.slice(source.indexOf('let academyIndexRequest;'), source.indexOf('function academyArticleUrl('));
+assert.doesNotMatch(source, /\.\.\/data\//);
+const resolveArticle = vm.runInNewContext(source.slice(source.indexOf('function academyArticleUrl('), source.indexOf('// A published article')) + 'academyArticleUrl', {URL, location:{origin:'https://example.test'}});
+assert.equal(resolveArticle({url:'/changed/'}), 'https://example.test/changed/');
+for (const url of [undefined, '', '//invalid.test/example', 'javascript:void(0)']) assert.equal(resolveArticle({url}), '');
 const id = 'en-academy-test';
 async function run(record, ok = true) {
   const calls = [];
@@ -105,7 +109,7 @@ async function run(record, ok = true) {
 {
   const topics = source.slice(source.indexOf('  const topicOrder ='), source.indexOf('  topicNav.innerHTML'));
   const scope = {
-    copy: {all: 'All'},
+    copy: {all: 'All'}, display: {'blog-topic-order':'culture, olive'},
     data: {topicIntros: {culture: ['Edited topic'], pizza: ['No published posts']}},
     articles: [
       {topic: 'extra', topicLabel: 'Custom topic'}, {topic: 'olive', topicLabel: 'From post'},
@@ -117,6 +121,8 @@ async function run(record, ok = true) {
   assert.deepEqual(labels(), [['all','All'],['culture','Edited topic'],['olive','From post'],['extra','Custom topic']]);
   scope.data = {};
   assert.equal(labels()[1][1], 'Older name');
+  scope.display['blog-topic-order'] = 'extra, culture';
+  assert.equal(labels()[1][1], 'Custom topic');
   scope.articles = [];
   assert.deepEqual(labels(), [['all','All']]);
   console.log('PASS published blog topic order, WordPress labels, article fallback and empty topics.');

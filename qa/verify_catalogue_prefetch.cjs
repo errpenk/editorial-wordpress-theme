@@ -52,8 +52,8 @@ function harness(saveData = false, touch = true) {
   await Promise.resolve();
   for (const file of ['theme/product-detail.php', 'theme/assets/js/products.js']) {
     const text = fs.readFileSync(file, 'utf8');
-    assert(text.includes('View Product Overview Table'));
-    assert(!text.includes('View product information table'));
+    assert(text.includes('product-overview'));
+    assert(!/view product (overview|information) table/i.test(text));
   }
-  console.log('PASS near-view and intent PDF warming, deduplication, Save-Data, same-origin restriction and exact overview link casing.');
+  console.log('PASS near-view and intent PDF warming, deduplication, Save-Data, same-origin restriction and CMS overview labels.');
 })();

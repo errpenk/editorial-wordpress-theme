@@ -10,6 +10,10 @@ function wp_get_attachment_url($id) { return 'https://example.test/uploads/curre
 function luxureat_origin_upload_images($v) { return $v; }
 function luxureat_cms_posts($kind) { return $GLOBALS['posts']; }
 function luxureat_cms_post(...$args) { return $GLOBALS['post']; }
+function luxureat_native_post_url($post) {
+    $route = get_post_meta($post->ID, '_luxureat_route', true);
+    return $route !== '' ? 'https://example.test/' . $route . '/' : '';
+}
 function get_the_title($post) { return $post->post_title; }
 function get_the_excerpt($post) { return $post->post_excerpt; }
 function get_post_thumbnail_id($id) { return 99; }
@@ -41,6 +45,7 @@ $GLOBALS['posts'] = array($GLOBALS['post']);
 $GLOBALS['meta'][1] = array('_luxureat_source_id' => 'en-recipe-current', '_luxureat_lang' => 'en', '_luxureat_recipe_data' => json_encode(array('order' => 0, 'recipe' => array('region' => 'Italy', 'nutritionNote' => 'Separate WP nutrition note'), 'video' => array('attachmentId' => 7, 'src' => 'https://stale.test/old.mp4', 'description' => 'Current WP caption'), 'extraVideoIds' => array(8), 'extraVideoRatios' => array(0.5625))));
 foreach (array(7, 8) as $id) $GLOBALS['attachments'][$id] = (object) array('ID' => $id, 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_password' => '', 'post_mime_type' => 'video/mp4');
 $GLOBALS['meta'][99]['_wp_attachment_image_alt'] = '测试料理与蔬菜摆盘';
+$GLOBALS['meta'][1]['_luxureat_route'] = 'en/recipe/edited-path';
 $cover_reads = 0;
 function luxureat_static_seo_catalog($with_text) {
     return array('en/recipe/current'=>array('cms_kind'=>'recipe', 'lang'=>'en', 'cms_source'=>'en-recipe-current'));
@@ -52,6 +57,10 @@ check($article['title'] === 'Current WP title' && $article['video']['src'] === w
 check($article['imageAlt'] === '测试料理与蔬菜摆盘');
 $index = (array) luxureat_recipe_data('en')['articles'];
 check(count($index) === 1 && $index['en-recipe-current']['recipe']['ingredients'] === array('Keep fresh eggs') && $index['en-recipe-current']['recipe']['time'] === '10 min');
+check($article['url'] === 'https://example.test/en/recipe/edited-path/' && $index['en-recipe-current']['url'] === $article['url']);
+$GLOBALS['meta'][1]['_luxureat_route'] = '';
+check(!(array) luxureat_recipe_data('en')['articles'] && luxureat_recipe_record($GLOBALS['post'])['url'] === '');
+$GLOBALS['meta'][1]['_luxureat_route'] = 'en/recipe/current';
 foreach (array('bodySlots', 'cmsHtml', 'video', 'extraVideos') as $key) check(!isset($index['en-recipe-current'][$key]));
 check((array) luxureat_recipe_data('zh')['articles'] === array());
 $html = luxureat_cms_recipe_content($body, 'en-recipe-current', 'https://example.test/current.webp');

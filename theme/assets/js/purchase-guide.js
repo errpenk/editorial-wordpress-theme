@@ -1,7 +1,22 @@
 (() => {
   const shared = window.LUXUREAT_SHARED;
-  const guide = shared?.purchaseGuide;
-  if (!guide?.groups?.length || !window.HTMLDialogElement?.prototype.showModal || document.getElementById("purchase-tab")) return;
+  if (!shared?.purchaseGuide?.groups?.length || !window.HTMLDialogElement?.prototype.showModal || document.getElementById("purchase-tab")) return;
+  const copy = key => shared.copy?.["guide-" + key] || "";
+  const page = key => {
+    const href = shared.pages?.[key]?.url;
+    if (!href) return "";
+    try {
+      const url = new URL(href, location.href);
+      if (url.origin === location.origin && /^https?:$/.test(url.protocol)) return url.href.split("#")[0];
+    } catch { /* Leave unavailable pages out of the guide. */ }
+    return "";
+  };
+  const guide = {
+    ...shared.purchaseGuide,
+    contact: copy("personal-cta") && page("contact"),
+    cooperation: copy("bulk") && copy("quote-cta") && page("cooperation")
+  };
+  if (!copy("open") || !copy("personal")) return;
 
   const en = guide.lang === "en";
   const label = (zh, english) => en ? english : zh;
@@ -13,11 +28,10 @@
   const root = host.attachShadow({mode: "open"});
   const find = selector => root.querySelector(selector);
   const close = label("关闭", "Close");
-  const personal = label("推荐选品", "Find a product");
-  const bulk = label("采购报价", "Request a quote");
-  const use = label(["餐厅", "酒店", "经销商", "其他"], ["Restaurant", "Hotel", "Distributor", "Other"]);
-  const repeat = label(["单次", "每周", "每月", "待定"], ["Once", "Weekly", "Monthly", "Not sure"]);
-  const cadence = label(["单次采购", "每周补货", "每月补货", "频率待定"], repeat);
+  const use = ["restaurant", "hotel", "distributor", "other"].map(key => copy("use-" + key));
+  const frequencies = ["once", "weekly", "monthly", "undecided"];
+  const repeat = frequencies.map(key => copy("repeat-" + key));
+  const cadence = frequencies.map(key => copy("cadence-" + key));
   const bagIcon = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 7.5h15l1 14h-17l1-14Z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg>';
   const chevron = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>';
 
@@ -27,8 +41,8 @@
     <button class="tab" id="trigger" type="button" aria-haspopup="dialog" aria-controls="purchase" aria-expanded="false">${bagIcon}</button>
     <dialog id="purchase" aria-labelledby="personal-title">
       <div class="order-nav">
-        <button type="button" data-view="personal" id="personal-title" aria-controls="personal" aria-current="step"><span>01</span> ${personal}</button>
-        <button type="button" data-view="bulk" id="bulk-title" aria-controls="bulk"><span>02</span> ${bulk}</button>
+        <button type="button" data-view="personal" id="personal-title" aria-controls="personal" aria-current="step"><span>01</span> </button>
+        <button type="button" data-view="bulk" id="bulk-title" aria-controls="bulk"><span>02</span> </button>
         <button type="button" class="close" autofocus aria-label="${close}"></button>
       </div>
       <div class="panel">
@@ -50,17 +64,17 @@
           </div>
         </article>
         <section id="personal" aria-labelledby="personal-title">
-          <fieldset id="flavors"><legend>${label("按风味挑选", "Choose a flavor")}</legend><div class="choices"></div></fieldset>
+          <fieldset id="flavors"><legend></legend><div class="choices"></div></fieldset>
           <div class="branch-actions">
-            <a class="action" id="ask">${label("个人咨询", "Personal enquiry")}</a>
-            <button type="button" class="action primary" data-view="bulk">${label("企业询价", "Business quote")} ${chevron}</button>
+            <a class="action" id="ask"></a>
+            <button type="button" class="action primary" data-view="bulk"> ${chevron}</button>
           </div>
         </section>
         <section id="bulk" hidden aria-labelledby="bulk-title">
-          <fieldset id="use"><legend>${label("采购场景", "Business type")}</legend><div class="choices"></div></fieldset>
-          <fieldset id="repeat"><legend>${label("采购频率", "Order frequency")}</legend><div class="choices"></div></fieldset>
-          <p id="bulk-help">${label("下一步填写数量和收货地。", "Next, add quantity and destination.")}</p>
-          <a class="action primary" id="quote">${label("填写询价单", "Open quote form")} ${chevron}</a>
+          <fieldset id="use"><legend></legend><div class="choices"></div></fieldset>
+          <fieldset id="repeat"><legend></legend><div class="choices"></div></fieldset>
+          <p id="bulk-help"></p>
+          <a class="action primary" id="quote"> ${chevron}</a>
         </section>
         <footer>
           <details open>
@@ -77,9 +91,9 @@
     <dialog id="weixin" autofocus aria-labelledby="qr-title">
       <button type="button" class="close" aria-label="${close}"></button>
       <div class="details">
-        <h2 id="qr-title">${label("微信咨询", "Contact us on WeChat")}</h2>
+        <h2 id="qr-title"></h2>
         <img alt="${label("微信二维码", "WeChat QR code")}">
-        <p>${label("扫码添加，或复制微信号", "Scan the code or copy our WeChat ID.")}</p>
+        <p id="qr-help"></p>
         <button id="copy-id" type="button"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="1"/><path d="M5 16H3V3h13v2"/></svg></button>
         <p id="reply" role="status"></p>
       </div>
@@ -88,7 +102,20 @@
   const trigger = find("#trigger");
   const buy = find("#purchase");
   const wx = find("#weixin");
-  trigger.setAttribute("aria-label", label("购买与咨询", "Ordering and enquiries"));
+  trigger.setAttribute("aria-label", copy("open"));
+  find("#personal-title").append(copy("personal"));
+  find("#bulk-title").append(copy("bulk"));
+  find("#flavors legend").textContent = copy("flavor");
+  find("#ask").textContent = copy("personal-cta");
+  const bulkAction = find("#personal [data-view=bulk]");
+  bulkAction.prepend(copy("bulk-cta"));
+  bulkAction.hidden = !copy("bulk-cta");
+  find("#use legend").textContent = copy("use");
+  find("#repeat legend").textContent = copy("repeat");
+  find("#bulk-help").textContent = copy("quote-help");
+  find("#quote").prepend(copy("quote-cta"));
+  find("#qr-title").textContent = copy("wechat");
+  find("#qr-help").textContent = copy("wechat-help");
   find("#caviar-title").textContent = guide.title;
   find("#intro").textContent = guide.intro;
   // Both marks belong to the guide itself.
@@ -106,6 +133,8 @@
   function choices(id, values) {
     const container = find("#" + id + " .choices");
     values.forEach((value, i) => {
+      // Keep old indices stable for in-tab selections after an option is cleared.
+      if (!value) return;
       const row = document.createElement("label");
       const radio = document.createElement("input");
       radio.type = "radio";
@@ -117,6 +146,7 @@
       row.append(radio, span);
       container.append(row);
     });
+    if (!container.childElementCount) container.parentElement.hidden = true;
   }
   choices("flavors", guide.groups.map(group => group.label));
   choices("use", use);

@@ -1,5 +1,7 @@
 (() => {
   const zh = document.documentElement.lang?.startsWith("zh");
+  const widgetId = window.LUXUREAT_SHARED?.copy?.["chat-widget"] || "";
+  if (!/^[a-f0-9]{24}\/[a-zA-Z0-9]{6,24}$/.test(widgetId)) return;
   const trigger = document.createElement("button");
   trigger.className = "lux-corner-action lux-chat-trigger";
   trigger.type = "button";
@@ -153,7 +155,7 @@
     if (state === "ready") return open();
     if (state === "failed") {
       status.hidden = true;
-      window.open("https://tawk.to/chat/6ab9ba439050213448937638/1k3inv6m0", "_blank", "noopener,noreferrer");
+      window.open("https://tawk.to/chat/" + widgetId, "_blank", "noopener,noreferrer");
       return;
     }
     state = "loading";
@@ -183,7 +185,7 @@
     const script = document.createElement("script");
     script.id = "luxureat-tawk";
     script.async = true;
-    script.src = "https://embed.tawk.to/6ab9ba439050213448937638/1k3inv6m0";
+    script.src = "https://embed.tawk.to/" + widgetId;
     script.onerror = fail;
     loadTimer = setTimeout(fail, 12000);
     // Product galleries and animations also change inline styles. Only

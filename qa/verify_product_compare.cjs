@@ -101,12 +101,25 @@ async function load({response=record,ok=true,error}={}) {
     assert(!nativeSwipe.prevented&&!captured.size&&!classes.size,'Touch and pen swipes remain entirely native');
     assert.equal(scroller.scrollLeft,beforeNativeSwipe,'JavaScript must not drive touch momentum');
   }
-  function sharedSelection(lang,hash='',stored='["en-old"]',common=null) {
+  function sharedSelection(lang,hash='',stored='["en-old"]',common=null,url=lang==='en'?'/en/items/':'/items/') {
     const context={lang,URL,URLSearchParams,Set,Array,JSON,storageKey:'selection',location:{hash,href:'https://example.test/en/product/current/?category=test#product-en-current'},localStorage:{getItem:()=>common},sessionStorage:{getItem:()=>stored}};
+    context.shared={pages:{product:{url}}};
+    context.location.origin='https://example.test';
     vm.runInNewContext(extract('  const cleanIds =','  let products')+'\nglobalThis.selection={get:()=>selected,set:ids=>selected=cleanIds(ids),url:comparisonUrl,read:sharedIds};',context);return context.selection;
   }
   const shared=sharedSelection('en','#compare=en-a,en-b,en-a,en-c,en-d,zh-other,../unsafe');assert.deepEqual([...shared.get()],['en-a','en-b','en-c']);
-  const sharedUrl=new URL(shared.url());assert.equal(sharedUrl.pathname,'/en/product/');assert.equal(sharedUrl.search,'');assert.equal(sharedUrl.hash,'#compare=en-a,en-b,en-c');
+  const sharedUrl=new URL(shared.url());assert.equal(sharedUrl.pathname,'/en/items/');assert.equal(sharedUrl.search,'');assert.equal(sharedUrl.hash,'#compare=en-a,en-b,en-c');
+  for (const url of ['', 'javascript:alert(1)', '//outside.test/']) {
+    assert.equal(sharedSelection('zh', '', '[]', null, url).url(), '');
+  }
+  for (const brand of ['', 'Demo & Co']) {
+    let hooks;
+    vm.runInNewContext(extract('  if (comparisonUrl())', '  const sync ='), {
+      title: 'Sample title', shared:{copy:{brand}}, comparisonUrl: shared.url,
+      window:{luxInitReaderShare: (...args) => {hooks=args[3];}}, dialog:{}, results:{}, lang:'en'
+    });
+    assert.equal(hooks.getTitle(), brand ? 'Sample title · Demo & Co' : 'Sample title');
+  }
   shared.set(['en-c','en-b']);assert.equal(new URL(shared.url()).hash,'#compare=en-c,en-b','Sharing follows the current selection and its order');
   assert.deepEqual([...sharedSelection('en','#compare=<script>,zh-a,../invalid').get()],['en-a']);
   assert.deepEqual([...sharedSelection('en').get()],['en-old']);
@@ -120,7 +133,7 @@ async function load({response=record,ok=true,error}={}) {
   selectionEvents.storage({key:'other'});assert.equal(savedSync.length,0);
   selectionEvents.storage({key:'selection'});assert.deepEqual([...syncContext.selected],['zh-a']);assert.deepEqual(savedSync,[false]);assert.equal(syncContext.refreshed,1);
   selectionEvents.pageshow({persisted:true});assert.equal(syncContext.refreshed,2);
-  const zhShare=sharedSelection('zh','#compare=zh-a,zh-b');assert.equal(new URL(zhShare.url()).pathname,'/product/');
+  const zhShare=sharedSelection('zh','#compare=zh-a,zh-b');assert.equal(new URL(zhShare.url()).pathname,'/items/');
   const shareSource=fs.readFileSync('theme/assets/js/reader-share.js','utf8');const helpers=shareSource.slice(shareSource.indexOf('  const shareUrl ='),shareSource.indexOf('  const showShareQr ='));
   const assetContext={URL,document:{currentScript:{src:'https://example.test/theme/assets/js/reader-share.js?ver=123'}}};
   vm.runInNewContext(shareSource.slice(0,shareSource.indexOf('window.luxInitReaderShare'))+'\nglobalThis.asset=luxShareAsset;',assetContext);

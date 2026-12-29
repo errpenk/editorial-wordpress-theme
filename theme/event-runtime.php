@@ -102,7 +102,8 @@ function luxureat_home_exhibition_strip($content, $lang) {
         return !empty($event[$lang]['title']) && !empty($event['startDate']);
     });
     $content = preg_replace('~' . $feature . '\s*' . $strip . '~i', '$2$3$1</section>', $content, 1);
-    $content = preg_replace_callback('~' . $feature . '~i', function ($match) use ($lang, $events) {
+    $brand = luxureat_public_page_url($lang, 'brand');
+    $content = preg_replace_callback('~' . $feature . '~i', function ($match) use ($lang, $events, $brand) {
         $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Shanghai')))->format('Y-m-d');
         $active = luxureat_home_active_events($events, $today);
         if (!$active) return substr($match[1], 0, -1) . ' hidden></section>';
@@ -110,7 +111,7 @@ function luxureat_home_exhibition_strip($content, $lang) {
         include __DIR__ . '/home-events.php';
         return $match[1] . ob_get_clean() . '</section>';
     }, $content, 1);
-    return preg_replace_callback('~' . $strip . '~i', function ($match) use ($lang, $events) {
+    return preg_replace_callback('~' . $strip . '~i', function ($match) use ($lang, $events, $brand) {
         usort($events, function ($a, $b) { return strcmp($b['startDate'], $a['startDate']) ?: strcmp($a['id'], $b['id']); });
         if (!$events) return substr($match[1], 0, -1) . ' hidden>' . $match[2];
         $cards = '';
@@ -130,8 +131,10 @@ function luxureat_home_exhibition_strip($content, $lang) {
                 $src = $event['brandCardImage'] ?? $event['cardImage'] ?? $event['image'] ?? '';
                 if ($src !== '') $image = '<img loading="lazy" fetchpriority="' . $priority . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($card_title) . '">';
             }
-            $href = luxureat_static_url($lang === 'zh' ? 'zh/brand' : 'en/brand') . '#event-' . rawurlencode($event['id']);
-            $cards .= '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($card_title) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';
+            $card = $image . '<span><strong>' . esc_html($card_title) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span>';
+            $cards .= $brand !== ''
+                ? '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($brand . '#event-' . rawurlencode($event['id'])) . '">' . $card . '</a>'
+                : '<div class="lux-home-exhibition-card">' . $card . '</div>';
         }
         return $match[1] . '<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>' . $cards . '</div></div>' . $match[2];
     }, $content);

@@ -74,7 +74,7 @@ function luxureat_display_admin() {
         $action = $_POST['display_action'];
         $next = false;
         $plans = array();
-        if ($action === 'restore' && !empty($state['previous'])) {
+        if ($action === 'restore' && !empty($state['previous']) && array_keys($state['previous']) === array_keys($rows)) {
             $next = $state['previous'];
         } elseif ($action === 'save' && isset($_POST['display']) && is_array($_POST['display'])) {
             $input = wp_unslash($_POST['display']);
@@ -122,11 +122,13 @@ function luxureat_display_admin() {
     if ($message) echo '<div role="status" class="notice notice-' . ($ok ? 'success' : 'error') . '"><p>' . esc_html($message) . '</p></div>';
     echo '<p>修改对应语言后保存。留空会清除该语言的文字。请保留花括号内的占位符。关联文章填文章编号，背景图片在对应页面编辑。</p>';
     if ($rows) {
-        echo '<form method="post">';
+        echo '<p><label for="lux-copy-filter">查找展示位置或文案</label> <input type="search" id="lux-copy-filter" autocomplete="off"></p>';
+        echo '<form method="post" id="lux-copy-editor">';
         wp_nonce_field($version($state));
         echo '<table class="widefat striped"><thead><tr><th>位置</th><th width="38%">简体中文</th><th width="38%">English</th></tr></thead><tbody>';
         foreach ($rows as $key=>$row) {
-            echo '<tr><th scope="row">' . esc_html($row['label']) . '</th>';
+            $note = $key === 'guide-wechat' ? '（同时用于联系页）' : '';
+            echo '<tr><th scope="row">' . esc_html($row['label'] . $note) . '</th>';
             foreach (array('zh','en') as $lang) {
                 printf('<td><textarea class="large-text" rows="2" lang="%s" aria-label="%s" name="display[%s][%s]">%s</textarea></td>',
                     $lang, esc_attr($row['label'].' '.$lang), esc_attr($key), $lang, esc_textarea($row[$lang]));
@@ -134,8 +136,22 @@ function luxureat_display_admin() {
             echo '</tr>';
         }
         echo '</tbody></table><p><button class="button button-primary" name="display_action" value="save">保存文案</button> ';
-        if (!empty($state['previous'])) echo '<button class="button" name="display_action" value="restore">恢复上一次文案</button>';
+        if (!empty($state['previous']) && array_keys($state['previous']) === array_keys($rows)) echo '<button class="button" name="display_action" value="restore">恢复上一次文案</button>';
         echo '</p></form>';
+        wp_print_inline_script_tag(<<<'JS'
+(() => {
+  const filter = document.getElementById('lux-copy-filter');
+  const rows = document.querySelectorAll('#lux-copy-editor tbody tr');
+  filter.addEventListener('input', () => {
+    const query = filter.value.trim().toLowerCase();
+    for (const row of rows) {
+      const values = Array.from(row.querySelectorAll('textarea'), field => field.value);
+      row.hidden = ![row.querySelector('th').textContent, ...values].some(text => text.toLowerCase().includes(query));
+    }
+  });
+})();
+JS
+        );
     }
     echo '<details' . ($rows ? '' : ' open') . '><summary>导入新增字段</summary><p>仅补充新字段，保留已有设置和已清空的项。</p><form method="post" enctype="multipart/form-data">';
     wp_nonce_field($version($state));

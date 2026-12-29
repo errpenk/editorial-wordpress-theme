@@ -21,6 +21,7 @@
     "verify_legacy_media",
     "verify_shared_content",
     "verify_purchase_guide",
+    "verify_footer_policies",
     "verify_footer_friends",
     "verify_request_reads",
     "verify_route_refresh",

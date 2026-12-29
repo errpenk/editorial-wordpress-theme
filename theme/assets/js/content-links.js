@@ -51,62 +51,101 @@ new MutationObserver((records) => records.forEach(({addedNodes}) => addedNodes.f
 // old share fragments on arrival, and leave ordinary links to the browser.
 if (window.LUXUREAT_WP_CONTENT) {
   const language = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
-  const base = lang => lang === 'en' ? '/en/' : '/';
+  const pages = window.LUXUREAT_SHARED?.pages || {};
+  const internal = href => {
+    if (typeof href !== 'string' || !href.trim()) return '';
+    try {
+      const url = new URL(href, location.href);
+      if (url.origin === location.origin && /^https?:$/.test(url.protocol)) return url.href;
+    } catch { /* No public destination. */ }
+    return '';
+  };
+  const page = key => internal(pages[key]?.url);
+  const onPage = (url, key) => {
+    const href = page(key);
+    return href && new URL(href).pathname === url.pathname;
+  };
+  const fragment = (key, hash) => {
+    const href = page(key);
+    return href && href.split('#')[0] + '#' + hash;
+  };
+  // The article index may be attached after this deferred script or fetched
+  // on demand. A WordPress permalink always wins over a historical slug.
+  const articleFor = id => window.LUXUREAT_ACADEMY_DATA?.articles?.[id] ?? window.LUXUREAT_ARTICLE_DATA?.articles?.[id];
+  const newsFor = id => window.LUXUREAT_BRAND_NEWS?.find(item => item.id === id);
   const pageFor = id => {
-    const match = /^(zh|en)-(academy|recipe)-([a-z0-9-]+)$/.exec(id);
-    if (match) {
-      const [, lang, kind, slug] = match;
-      if (kind === 'academy' && slug === 'tartare') return base(lang) + 'blog/#tartare';
-      return base(lang) + (kind === 'academy' ? 'blog/' : 'recipe/') + slug + '/';
-    }
-    const story = /^(zh|en)-[a-z0-9-]+$/.exec(id);
-    if (story) return base(story[1]) + 'about-us/#reader-' + id;
+    if (!/^(?:zh|en)-[a-z0-9-]+$/.test(id || '')) return '';
+    const article = articleFor(id);
+    if (article && 'url' in article) return internal(article.url);
+    if (/^(?:zh|en)-(?:academy|recipe)-/.test(id)) return '';
+    return id.startsWith(language + '-') ? fragment('about-us', 'reader-' + id) : '';
   };
   window.luxTextPageHref = pageFor;
-  const oldLink = url => {
-    if (url.origin !== location.origin) return;
-    const lang = /^\/en(?:\/|$)/.test(url.pathname) ? 'en' : 'zh';
+  // Only a bookmarked URL can require a lookup outside the current index.
+  // Never synthesize a slug when the record was removed or its URL cleared.
+  const bookmark = async (kind, lang, id) => {
+    const row = kind === 'news' ? newsFor(id) : articleFor(id);
+    if (row && 'url' in row) return internal(row.url);
+    try {
+      const endpoint = window.LUXUREAT_WP_CONTENT + kind + '/' + lang + '/' + encodeURIComponent(id);
+      const response = await (window.luxFetchContent || fetch)(endpoint, {cache:'no-store'});
+      if (!response.ok) return '';
+      const record = await response.json();
+      return record.source === id && record.kind === kind && record.lang === lang ? internal(record.url) : '';
+    } catch { return ''; }
+  };
+  const redirect = async () => {
+    const url = new URL(location.href);
     let hash;
     try { hash = decodeURIComponent(url.hash); } catch { return; }
+    const reader = /^#reader-((zh|en)-([a-z0-9-]+))$/.exec(hash);
     const params = new URLSearchParams(url.search);
-    const legacy = /^\/(?:en\/)?(blog|recipe)\/?$/.exec(url.pathname);
-    const key = legacy?.[1] === 'blog' ? 'article' : 'recipe';
+    const legacy = /^\/(?:en\/)?(blog|recipe)\/?$/.exec(url.pathname)?.[1];
+    const section = legacy || ['blog','recipe'].find(key => onPage(url, key));
+    const key = section === 'blog' ? 'article' : 'recipe';
     let dest;
-    if (/^#reader-(?:en|zh)-[a-z0-9-]+$/.test(hash)) dest = pageFor(hash.slice(8));
-    else if (/^#news-[a-z0-9-]+$/.test(hash) && /\/(?:brand|news)\/?$/.test(url.pathname)) dest = base(lang) + 'news/' + hash.slice(6) + '/';
-    else if (/^#event-[a-z0-9-]+$/.test(hash) && !/\/gallery\/?$/.test(url.pathname)) dest = base(lang) + 'brand/' + hash;
-    else if (legacy && /^[a-z0-9-]+$/.test(params.get(key) || '')) {
-      dest = pageFor(lang + (key === 'article' ? '-academy-' : '-recipe-') + params.get(key));
+    if (reader) {
+      const [, id, lang, suffix] = reader;
+      if (suffix === 'academy-tartare' && lang === language) dest = fragment('blog', 'tartare');
+      else if (suffix.startsWith('academy-')) dest = await bookmark('blog', lang, id);
+      else if (suffix.startsWith('recipe-')) dest = await bookmark('recipe', lang, id);
+      else if (!onPage(url, 'about-us')) dest = lang === language ? pageFor(id) : await bookmark('story', lang, id);
+    } else if (/^#news-[a-z0-9-]+$/.test(hash) && (onPage(url, 'brand') || /\/(?:brand|news)\/?$/.test(url.pathname))) {
+      dest = await bookmark('news', language, hash.slice(6));
+    } else if (/^#event-[a-z0-9-]+$/.test(hash) && !onPage(url, 'brand') && !onPage(url, 'gallery') && !/\/gallery\/?$/.test(url.pathname)) {
+      dest = fragment('brand', hash.slice(1));
+    } else if (section && /^[a-z0-9-]+$/.test(params.get(key) || '')) {
+      const slug = params.get(key);
+      dest = section === 'blog' && slug === 'tartare' ? fragment('blog', 'tartare') :
+        await bookmark(section, language, language + (section === 'blog' ? '-academy-' : '-recipe-') + slug);
     }
-    if (!dest) return;
-    const target = new URL(dest, location.origin);
-    params.delete('article');
-    params.delete('recipe');
-    target.search = params.toString();
-    if (target.href !== url.href) return target.href;
-  };
-  const redirect = () => {
-    const target = oldLink(new URL(location.href));
-    if (target) location.replace(target);
+    if (!dest || location.href !== url.href) return;
+    const target = new URL(dest);
+    for (const [name,value] of params) {
+      if (name !== 'article' && name !== 'recipe' && !target.searchParams.has(name)) target.searchParams.append(name,value);
+    }
+    if (target.href !== url.href) location.replace(target.href);
   };
   redirect();
   addEventListener('hashchange', redirect);
 
   const controls = '[data-reader-open], [data-reader-related], [data-reader-archive-item], [data-reader-archive], [data-news-open], [data-event-open]';
   const controlHref = el => {
-    if (!el) return;
+    if (!el) return '';
+    if (el.matches('a[href]') && el.getAttribute('href') !== '#') return internal(el.href);
     const data = el.dataset;
-    if (el.hasAttribute('data-reader-archive')) return base(language) + 'about-us/#archive';
-    if (/^[a-z0-9-]+$/.test(data.newsOpen || '')) return base(language) + 'news/' + data.newsOpen + '/';
-    if (/^[a-z0-9-]+$/.test(data.eventOpen || '')) return base(language) + 'brand/#event-' + data.eventOpen;
+    if (el.hasAttribute('data-reader-archive')) return fragment('about-us','archive');
+    if (/^[a-z0-9-]+$/.test(data.newsOpen || '')) return internal(newsFor(data.newsOpen)?.url);
+    if (/^[a-z0-9-]+$/.test(data.eventOpen || '')) return fragment('brand', 'event-' + data.eventOpen);
     return pageFor(data.readerOpen || data.readerRelated || data.readerArchiveItem);
   };
-  const candidates = controls + ', a[href*="#reader-"], a[href*="#news-"], a[href*="?article="], a[href*="?recipe="]';
   const enhance = root => {
-    const links = [...(root.matches?.(candidates) ? [root] : []), ...root.querySelectorAll(candidates)];
+    const links = [...(root.matches?.(controls) ? [root] : []), ...root.querySelectorAll(controls)];
     for (const el of links) {
       if (el.matches('a[href]')) {
-        const dest = el.getAttribute('href') === '#' ? controlHref(el) : oldLink(new URL(el.href, location.href));
+        // Existing links are editorial. Only wire up explicit placeholders.
+        if (el.getAttribute('href') !== '#') continue;
+        const dest = controlHref(el);
         if (dest) el.href = dest;
       } else if (el.matches('button') && !el.closest('a, .lux-reader-loading') && !el.parentElement?.querySelector('[role=status]')) {
         const dest = controlHref(el);
@@ -119,13 +158,17 @@ if (window.LUXUREAT_WP_CONTENT) {
       }
     }
   };
-  enhance(document);
+  // Footer indexes follow this script on recipe and new-arrival pages.
+  // Wait for their public records before resolving the original card buttons.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => enhance(document), {once:true});
+  } else enhance(document);
   new MutationObserver(records => records.forEach(({addedNodes}) => addedNodes.forEach(node => {
     if (node instanceof Element) enhance(node);
   }))).observe(document.body, {subtree:true, childList:true});
   // Recreate list controls when Back has to reload the document instead of
   // restoring it from the browser's page cache. State belongs to this entry.
-  if (/^\/(?:en\/)?(?:blog|recipe|brand)\/?$/.test(location.pathname)) {
+  if (['blog', 'recipe', 'brand'].some(key => onPage(location, key))) {
     if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
       window.luxReadingList = history.state?.luxReadingList;
     }

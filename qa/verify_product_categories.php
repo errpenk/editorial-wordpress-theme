@@ -26,6 +26,11 @@ function get_option($key,$default=null) {
 function luxureat_migration_pages() { return array('zh/product'=>get_post(1),'en/product'=>get_post(2)); }
 function luxureat_cms_post($source,$lang,$kind) { foreach ($GLOBALS['fields'] as $id=>$row) if (($row['_luxureat_source_id']??'')===$source) return get_post($id); }
 function luxureat_static_url($route,$fragment='') { return 'https://example.test/'.preg_replace('~^zh/~','',$route).'/'.$fragment; }
+function luxureat_public_page_url($lang,$slug) {
+    $route=$lang.($slug!==''?'/'.$slug:'');
+    return $slug!=='' && !luxureat_content_route_available($route) ? '' : luxureat_static_url($route);
+}
+function luxureat_public_page_label($lang,$slug) { return $GLOBALS['labels'][$slug] ?? ($slug===''?'Test Start':'Latest Index'); }
 function luxureat_current_route() { return 'caviar'; }
 function esc_html($s) { return htmlspecialchars($s); }
 function esc_attr($s) { return htmlspecialchars($s); }
@@ -140,8 +145,11 @@ check(strpos($html,'test-3/')!==false && strpos($html,'test-5/')===false && strp
 check(substr_count($html,'class="lux-catalogue-trail"')===1 && strpos($html,'<span aria-current="page">Label caviar</span>')!==false,'Visible collection trail');
 check(count(luxureat_catalogue_trail('en/caviar'))===3 && !luxureat_catalogue_trail('zh/product'),'Only collection and detail pages get the trail');
 $trail=luxureat_catalogue_trail('en/product/test-4');
-check(array_column($trail,'position')===array(1,2,3,4) && array_column($trail,'name')===array('Home','Products','Label caviar','Fixture 4'),'Localized product hierarchy');
+check(array_column($trail,'position')===array(1,2,3,4) && array_column($trail,'name')===array('Test Start','Latest Index','Label caviar','Fixture 4'),'Localized product hierarchy');
 check(array_column($trail,'item')===array_map('luxureat_static_url',array('en','en/product','en/caviar','en/product/test-4')),'Same-language public links');
+$GLOBALS['labels']['product']='';
+check(array_column(luxureat_catalogue_trail('en/product/test-4'),'name')===array('Test Start','Label caviar','Fixture 4'),'Omit a cleared parent label');
+unset($GLOBALS['labels']['product']);
 $posts[5]->post_title='Fixture &amp; "Test"';
 $nav=luxureat_catalogue_trail_html('product/test-5');
 check(strpos($nav,'href="https://example.test/olive-oil/"')!==false && strpos($nav,'flavoured-syrups')===false && substr_count($nav,'<a ')===3,'Use primary membership even if secondary is listed first');
