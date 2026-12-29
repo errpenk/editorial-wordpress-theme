@@ -1030,7 +1030,7 @@ function luxureat_content_search($request) {
                     // Reuse the published cover for the image grid without loading the product catalogue.
                     $item['image'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: '');
                     $item['imageSmall'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium') ?: '');
-                    foreach (array('sku', 'brand', 'unit', 'eyebrow') as $field) {
+                    foreach (array('sku', 'brand', 'unit', 'eyebrow', 'category') as $field) {
                         if (is_string($product[$field] ?? null)) $item[$field] = $product[$field];
                     }
                     $item['alias'] = $names[$product['id'] ?? ''] ?? '';
