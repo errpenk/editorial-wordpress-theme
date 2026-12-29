@@ -39,7 +39,7 @@ console.log('PASS welcome time zone, cutoff, first visit, reload, history, inter
 // Use only the native modal path. Like a browser, queue close separately from the click.
 function journey({campaign=true, visited=false, hash='', search='', now=start, support='native',
   mobile=false, valid=true, lang='zh', lateHash='', readyState='loading',
-  scrollY=0, otherDialog=false, productHero=false} = {}) {
+  scrollY=0, otherDialog=false, productHero=false, head=false, moved=false} = {}) {
   const shared = {welcomeHtml:campaign ? 'fixture' : '', purchaseGuide:{photo:{src:'/product.webp'}}};
   const location = {origin,hash,search};
   const slot = Object.assign(new EventTarget(), {matches:mobile});
@@ -88,6 +88,12 @@ function journey({campaign=true, visited=false, hash='', search='', now=start, s
       return node();
     }
   });
+  const classes = new Set();
+  if (head) {
+    document.body = null;
+    document.documentElement.classList = {add:c=>classes.add(c),remove:c=>classes.delete(c)};
+    Object.defineProperty(window, 'scrollY', {get() { throw Error('Head path should not force layout'); }});
+  }
   let timer, offers=0;
   document.addEventListener('lux:purchase-ready', () => offers++);
   vm.runInNewContext(source, {
@@ -99,10 +105,16 @@ function journey({campaign=true, visited=false, hash='', search='', now=start, s
   });
   if (readyState==='loading') {
     assert.equal(body.children.length,0);
+    if (head) {
+      if (!visited && valid && now===start) assert(classes.has('lux-welcome-pending'));
+      document.body=body;
+      if (moved) window.dispatchEvent(new Event('scroll'));
+    }
     if (lateHash) location.hash=lateHash;
     document.readyState='interactive';
     document.dispatchEvent(new Event('readystatechange'));
   }
+  assert(!classes.has('lux-welcome-pending'));
   const shown=body.children.length;
   if (shown) for (const control of [submit,social]) {
     assert.equal(!!control.disabled,readyState==='loading');
@@ -130,7 +142,8 @@ function journey({campaign=true, visited=false, hash='', search='', now=start, s
     }};
 }
 
-for (const options of [{visited:true},{campaign:false},{hash:'#contact'},{lateHash:'#event'},
+assert.equal(journey({head:true}).dialog.shown,1);
+for (const options of [{head:true,moved:true},{head:true,lateHash:'#event'},{head:true,visited:true},{head:true,now:end},{visited:true},{campaign:false},{hash:'#contact'},{lateHash:'#event'},
   ...['article','recipe','product','event','news','reader'].map(name=>({search:'?lang=en&'+name+'=test'})),
   {now:end},{now:start-1},{valid:false},{scrollY:10},{otherDialog:true},{support:'none'},{support:'partial'}]) {
   const skipped = journey(options);

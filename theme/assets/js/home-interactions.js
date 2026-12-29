@@ -270,6 +270,8 @@ document.querySelectorAll('.lux-home-page [data-advantage-flip]').forEach((butto
 const projectFilm = document.querySelector('.lux-home-project-banner video');
 if (projectFilm) {
   const updateAvailability = () => {
+    // A deferred source is not a failed load, even with NETWORK_NO_SOURCE.
+    if (projectFilm.dataset.src || projectFilm.querySelector('source[data-src]')) return;
     const unavailable = !projectFilm.readyState && (projectFilm.error || projectFilm.networkState === HTMLMediaElement.NETWORK_NO_SOURCE);
     projectFilm.toggleAttribute('data-media-error', Boolean(unavailable));
   };

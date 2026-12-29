@@ -49,18 +49,24 @@
     if (social.childElementCount) copy.append(social);
   }
 
-  function showWelcome(early = false) {
-    const html = window.LUXUREAT_SHARED?.welcomeHtml;
-    if (!html || !window.HTMLDialogElement?.prototype.showModal || !luxFirstVisit() || location.hash ||
-        /[?&](?:article|recipe|product|event|news|reader)=/.test(location.search)) return;
+  // Check eligibility in the head, before the parser discovers covered
+  // sections. Parse in an inert template so skipped offers cost no images.
+  const html = window.LUXUREAT_SHARED?.welcomeHtml;
+  if (!html || !window.HTMLDialogElement?.prototype.showModal || !luxFirstVisit() || location.hash ||
+      /[?&](?:article|recipe|product|event|news|reader)=/.test(location.search)) return;
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const card = template.content.querySelector(".lux-welcome-card");
+  const title = card?.querySelector("#lux-welcome-title")?.textContent.trim();
+  if (!title || !luxWelcomeActive(card.dataset, Date.now()) ||
+      card.querySelectorAll("a[href]").length !== 2) return;
 
-    if (!document.body || document.querySelector("dialog[open]") || window.scrollY > 0) return;
-    const template = document.createElement("template");
-    template.innerHTML = html;
-    const card = template.content.querySelector(".lux-welcome-card");
-    const title = card?.querySelector("#lux-welcome-title")?.textContent.trim();
-    if (!title || !luxWelcomeActive(card.dataset, Date.now()) ||
-        card.querySelectorAll("a[href]").length !== 2) return;
+  const fromHead = !document.body && document.readyState === "loading";
+  let scrolled = false;
+  const markScrolled = () => { scrolled = true; };
+  function showWelcome(early = false) {
+    if (!document.body || location.hash || document.querySelector("dialog[open]") ||
+        (fromHead ? scrolled : window.scrollY > 0) || !luxWelcomeActive(card.dataset, Date.now())) return;
 
     // Only the active first-visit dialog needs the campaign artwork.
     const image = card.querySelector("img[src]");
@@ -129,6 +135,18 @@
   // At interactive, WordPress has finished parsing the shared footer. Show
   // the dialog before deferred scripts start the background hero video.
   if (document.readyState === "loading") {
-    document.addEventListener("readystatechange", () => showWelcome(true), {once: true});
+    if (fromHead) {
+      window.addEventListener("scroll", markScrolled, {once: true, passive: true});
+      document.documentElement.classList.add("lux-welcome-pending");
+    }
+    document.addEventListener("readystatechange", () => {
+      try { showWelcome(true); }
+      finally {
+        if (fromHead) {
+          window.removeEventListener("scroll", markScrolled);
+          document.documentElement.classList.remove("lux-welcome-pending");
+        }
+      }
+    }, {once: true});
   } else showWelcome();
 })();

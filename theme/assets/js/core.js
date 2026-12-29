@@ -163,7 +163,7 @@ window.luxResponsiveData = (value) => {
   return value;
 };
 
-const luxDelayedAnalytics = document.querySelector("template[data-lux-analytics-scripts]");
+const luxDelayedAnalytics = document.querySelectorAll("template[data-lux-analytics-scripts]");
 const luxCookieConsentKey = "luxureat_cookie_consent";
 const luxCookieConsentLifetime = 180 * 24 * 60 * 60;
 const luxValidCookieConsents = new Set(["analytics", "necessary"]);
@@ -190,9 +190,10 @@ const luxGetCookieConsent = () => {
 document.documentElement.dataset.luxCookieConsent = luxGetCookieConsent() || "unset";
 let luxAnalyticsLoaded = false;
 const loadAnalytics = () => {
-  if (!luxDelayedAnalytics || luxAnalyticsLoaded || luxGetCookieConsent() !== "analytics") return;
+  if (!luxDelayedAnalytics.length || luxAnalyticsLoaded || luxGetCookieConsent() !== "analytics") return;
   luxAnalyticsLoaded = true;
-  for (const source of luxDelayedAnalytics.content.querySelectorAll("script")) {
+  const scripts = Array.from(luxDelayedAnalytics).flatMap(template => [...template.content.querySelectorAll("script")]);
+  for (const source of scripts) {
     const script = document.createElement("script");
     for (const attribute of source.attributes) script.setAttribute(attribute.name, attribute.value);
     script.textContent = source.textContent;
@@ -200,7 +201,7 @@ const loadAnalytics = () => {
   }
   // Some Google tag integrations supply only the loader, without a queue or config.
   if (typeof window.gtag !== "function") {
-    const source = luxDelayedAnalytics.content.querySelector('script[src]');
+    const source = scripts.find(tag => tag.src && new URL(tag.src).pathname === "/gtag/js");
     const id = source && new URL(source.src).searchParams.get("id");
     if (id && /^(?:G|GT|AW)-[A-Z0-9]+$/.test(id)) {
       window.dataLayer ||= [];
@@ -347,7 +348,7 @@ document.addEventListener("click", (event) => {
   window.luxTrack("select_content", params);
   window.luxTrack("cta_click", params);
 });
-if (luxDelayedAnalytics) {
+if (luxDelayedAnalytics.length) {
   const scheduleAnalytics = () => { if (!luxSaveData) setTimeout(loadAnalytics, luxIsMobile ? 15000 : 1000); };
   if (luxGetCookieConsent() === "analytics") {
     if (document.readyState === "complete") scheduleAnalytics();
@@ -841,10 +842,12 @@ const loadLuxVideoPoster = (video) => {
   video.poster = luxBackgroundSource(video, 'luxPoster');
   delete video.dataset.luxPoster;
 };
+const luxProjectFilm = ".lux-home-project-banner > video";
+const luxProjectVisibility = .55;
 const luxPosterObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
   entries.filter(entry => entry.isIntersecting).forEach(({target}) => {
     loadLuxVideoPoster(target);
-    if (!target.getAttribute('poster') && (!luxIsMobile || !luxNearbyImagePending())) {
+    if (!target.getAttribute('poster') && !target.matches(luxProjectFilm) && (!luxIsMobile || !luxNearbyImagePending())) {
       target.preload = 'metadata';
       loadLuxVideo(target);
     }
@@ -883,28 +886,34 @@ const startLuxVideo = (video) => {
   });
 };
 const luxVideoObserver = "IntersectionObserver" in window
-  ? new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+  ? new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting, intersectionRatio, boundingClientRect }) => {
     if (isIntersecting) {
+      if (target.dataset.luxVideoVisible) return;
+      // A sliver of the campaign can sit below the hero on first paint.
+      // Zero-area intersections also report a ratio of one in some layouts.
+      if (target.matches(luxProjectFilm) && !(intersectionRatio >= luxProjectVisibility &&
+          boundingClientRect.width && boundingClientRect.height)) return;
       target.dataset.luxVideoVisible = "true";
       loadLuxVideoPoster(target);
       loadLuxVideo(target);
       target.preload = "auto";
       startLuxVideo(target);
-    } else {
+    } else if (target.dataset.luxVideoVisible) {
       delete target.dataset.luxVideoVisible;
       target.pause();
     }
-  }), { threshold: .01 })
+  }), { threshold: [.01, luxProjectVisibility] })
   : null;
 const loadLuxVideo = (video) => {
   const sources = [...video.querySelectorAll("source[data-src]")];
-  if (video.matches(".lux-hero-video") && !video.dataset.src && sources.length > 1) {
+  const hero = video.matches(".lux-hero-video");
+  if ((hero || video.matches(luxProjectFilm)) && !video.dataset.src && sources.length > 1) {
     const selected = sources.find(source => !source.media || matchMedia(source.media).matches);
     if (!selected) return;
-    // Keep the universal source as a recovery path for unsupported codecs,
-    // never as a speculative parallel download.
+    // Only the hero uses a second file on codec failure. The project keeps
+    // its poster rather than downloading a desktop film on a phone.
     const fallback = sources.find(source => !source.media)?.dataset.src;
-    if (selected.media && fallback && fallback !== selected.dataset.src) {
+    if (hero && selected.media && fallback && fallback !== selected.dataset.src) {
       video.addEventListener("error", () => {
         if (!video.isConnected || video.error?.code !== 4) return;
         video.src = fallback;
@@ -931,7 +940,9 @@ const initLuxVideo = (video) => {
   prepareLuxVideo(video);
   // A modal first visit shows the poster behind the backdrop. Start the
   // actual hero only on dismissal. Do not warm a second, hidden video.
-  const welcome = video.matches(".lux-hero-video") && luxFirstVisitDialog("body");
+  const hero = video.matches(".lux-hero-video");
+  const project = !hero && video.matches(luxProjectFilm);
+  const welcome = (hero || project) && luxFirstVisitDialog("body");
   if (welcome) {
     welcome.addEventListener("close", () => {
       if (!video.isConnected) return;
@@ -942,9 +953,10 @@ const initLuxVideo = (video) => {
   }
   if (luxPosterObserver) luxPosterObserver.observe(video);
   else loadLuxVideoPoster(video);
+  if (project && !luxVideoObserver) return; // Static poster without viewport detection.
   video.addEventListener("loadeddata", () => startLuxVideo(video), { once: true });
   video.addEventListener("canplay", () => startLuxVideo(video), { once: true });
-  if (video.matches(".lux-hero-video")) {
+  if (hero) {
     const startHero = () => {
       prepareLuxVideo(video);
       video.dataset.luxVideoVisible = "true";
@@ -1547,8 +1559,11 @@ if (luxHeader && luxHomeFrame) {
   const syncHeaderSurface = () => {
     luxHeader.classList.toggle("is-scrolled", luxHomeFrame.getBoundingClientRect().bottom < luxHeader.offsetHeight);
   };
-  syncHeaderSurface();
-  window.addEventListener("pageshow", syncHeaderSurface);
+  // The initial observer delivery follows layout. Only measure synchronously
+  // on history restoration and browsers without intersection support.
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) syncHeaderSurface();
+  });
   if ("IntersectionObserver" in window) {
     let surfaceObserver;
     const watchHeaderEdge = () => {
@@ -1564,6 +1579,7 @@ if (luxHeader && luxHomeFrame) {
       window.addEventListener("resize", watchHeaderEdge);
     }
   } else {
+    syncHeaderSurface();
     window.addEventListener("scroll", syncHeaderSurface, { passive: true });
     window.addEventListener("resize", syncHeaderSurface);
   }
@@ -1818,7 +1834,7 @@ function luxInitCornerActions() {
     const hide = window.scrollY <= 360;
     if (button.hidden !== hide) button.hidden = hide;
   };
-  update();
+  button.hidden = true;
   document.body.append(button);
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("pageshow", update);

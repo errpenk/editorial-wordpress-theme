@@ -2,13 +2,13 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const core = fs.readFileSync('theme/assets/js/core.js', 'utf8');
-const analytics = core.slice(core.indexOf('const luxDelayedAnalytics ='), core.indexOf('if (luxDelayedAnalytics) {'));
+const analytics = core.slice(core.indexOf('const luxDelayedAnalytics ='), core.indexOf('if (luxDelayedAnalytics.length) {'));
 function browser(consent = 'analytics', inline = '', {store,path,search,referrer,agent}={}) {
   const listeners = {}, appended = [], queue = [];
   const loader = {src: 'https://www.googletagmanager.com/gtag/js?id=G-TEST123', attributes: [{name:'src', value:'https://www.googletagmanager.com/gtag/js?id=G-TEST123'}], textContent:''};
   const scripts = [loader, ...(inline ? [{attributes:[], textContent:inline}] : [])];
   const template = {content:{querySelectorAll:()=>scripts,querySelector:()=>loader}};
-  const c = {URL, URLSearchParams, Date, Set, JSON, Number, encodeURIComponent, decodeURIComponent, location:{origin:'https://example.test',pathname:'/product/',protocol:'https:',hash:'#inquiry&sku=TEST-001&format=125%20g&product=Private%20customer%20notes'}, localStorage:{getItem:()=>consent,setItem(){}}, window:{}, document:{cookie:'',documentElement:{lang:'en',dataset:{}},querySelector:()=>template,addEventListener:(name, fn)=>(listeners[name] ||= []).push(fn),createElement:()=>({setAttribute(name,value){this[name]=value;}}),head:{appendChild(script){appended.push(script);if(!script.src && script.textContent)vm.runInContext(script.textContent,c);}}}};
+  const c = {URL, URLSearchParams, Date, Set, JSON, Number, encodeURIComponent, decodeURIComponent, location:{origin:'https://example.test',pathname:'/product/',protocol:'https:',hash:'#inquiry&sku=TEST-001&format=125%20g&product=Private%20customer%20notes'}, localStorage:{getItem:()=>consent,setItem(){}}, window:{}, document:{cookie:'',documentElement:{lang:'en',dataset:{}},querySelectorAll:()=>[template],addEventListener:(name, fn)=>(listeners[name] ||= []).push(fn),createElement:()=>({setAttribute(name,value){this[name]=value;}}),head:{appendChild(script){appended.push(script);if(!script.src && script.textContent)vm.runInContext(script.textContent,c);}}}};
   c.sessionStorage=store;
   if(path)c.location.pathname=path;
   c.location.search=search||'';c.document.referrer=referrer||'';c.window.navigator={userAgent:agent||''};

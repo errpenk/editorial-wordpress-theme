@@ -15,11 +15,12 @@ class WP_HTML_Tag_Processor {
         $this->doc = new DOMDocument();
         $this->doc->loadHTML($html, LIBXML_NONET);
     }
-    function next_tag($name) {
+    function next_tag($name = 'IMG') {
         $this->current = $this->doc->getElementsByTagName(strtolower($name))->item($this->index++);
         return $this->current !== null;
     }
-    function get_attribute($name) { return $this->current->getAttribute($name); }
+    function get_tag() { return strtoupper($this->current->nodeName); }
+    function get_attribute($name) { return $this->current->hasAttribute($name) ? $this->current->getAttribute($name) : null; }
     function set_attribute($name, $value) { $this->current->setAttribute($name, $value); }
     function get_updated_html() { return $this->doc->saveHTML($this->doc->getElementsByTagName('body')->item(0)->firstChild); }
 }
@@ -64,6 +65,32 @@ foreach (array('zh', 'en') as $lang) {
         $post->role = $role;
         check(luxureat_shared_html($role, $lang) === $post->post_content, 'Keep first-view images unchanged');
     }
+}
+function luxureat_header_logo_candidates($src) {
+    if ($src !== 'mark.png') return array();
+    $GLOBALS['logo_calls']++;
+    return array('srcset'=>'mark.webp 96w, mark.png 192w', 'sizes'=>'(max-width: 767px) 46px, 63px');
+}
+function esc_url($s) { return htmlspecialchars($s); }
+function esc_attr($s) { return htmlspecialchars($s); }
+$php = file_get_contents(__DIR__ . '/../theme/functions.php');
+preg_match('/function luxureat_first_view_image_preload\(\$content, \$product = false\) \{.*?\n\}/s', $php, $preload);
+eval($preload[0]);
+$logo_calls = 0;
+$post->role = 'header-logo';
+$logo = '<img src="mark.png" alt="Test" width="64" height="64" loading="eager">';
+foreach (array('<picture>' . $logo . '</picture>', str_replace('<img ', '<img srcset="other.png 100w" ', $logo),
+    str_replace('<img ', '<img sizes="80px" ', $logo), str_replace('<img ', '<img crossorigin="" ', $logo)) as $authored) {
+    $post->post_content = $authored;
+    check(luxureat_shared_html('header-logo', 'en') === $authored && !$logo_calls, 'Respect authored logo candidates and request settings');
+}
+$post->post_content = $logo;
+$hint = luxureat_first_view_image_preload(luxureat_shared_html('header-logo', 'en'));
+$header = luxureat_shared_html('header-logo', 'en');
+check($logo_calls === 1 && str_contains($header, substr($logo, 0, -1)) && str_contains($hint, 'href="mark.png"'), 'One lookup, same original, dimensions and label');
+foreach (luxureat_header_logo_candidates('mark.png') as $key => $value) {
+    $attr = $key . '="' . $value . '"';
+    check(str_contains($header, $attr) && str_contains($hint, 'image' . $attr), 'Header and preload must use matching logo candidates');
 }
 $post->role = 'footer-brand';
 $post->post_content = '<div><img src="logo.png"></div>';

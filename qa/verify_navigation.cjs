@@ -97,11 +97,11 @@ console.log('PASS drawer current page, parent sections, category switches and lo
 // introduction below it. Recalculate the crossing point on breakpoint changes.
 {
   const headerBlock = source.slice(source.indexOf('const luxHeader ='), source.indexOf('if (luxNav && luxMenu)'));
-  let bottom = 520, opaqueHeader, observeSize, observeFrame, margin, disconnected = 0;
+  let bottom = 520, reads = 0, opaqueHeader, observeSize, observeFrame, margin, disconnected = 0;
   const header = {offsetHeight: 72, classList: {toggle(name, flag) {
     if (name === 'is-scrolled') opaqueHeader = flag;
   }}};
-  const frame = {getBoundingClientRect: () => ({bottom})};
+  const frame = {getBoundingClientRect: () => { reads++; return {bottom}; }};
   const listeners = {};
   const context = {
     document: {querySelector: s => s === '.lux-header' ? header : s === '.lux-home-page .lux-home-hero > .absolute' ? frame : null},
@@ -117,6 +117,9 @@ console.log('PASS drawer current page, parent sections, category switches and lo
     }
   };
   vm.runInNewContext(headerBlock, context);
+  listeners.pageshow({persisted:false});
+  assert.equal(reads, 0, 'Initial navigation waits for the observer instead of forcing layout');
+  observeFrame([{isIntersecting:true}]);
   assert.equal(opaqueHeader, false);
   assert.equal(listeners.scroll, undefined, 'No scroll handler on browsers with IntersectionObserver');
   assert.equal(margin, '-72px 0px 0px');
@@ -129,7 +132,7 @@ console.log('PASS drawer current page, parent sections, category switches and lo
   assert.equal(disconnected, 1);
   assert.equal(margin, '-56px 0px 0px');
   bottom = 40;
-  listeners.pageshow();
+  listeners.pageshow({persisted:true});
   assert.equal(opaqueHeader, true, 'History restoration uses the current media bounds');
   delete context.window.IntersectionObserver;
   vm.runInNewContext(headerBlock, {...context});

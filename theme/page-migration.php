@@ -14,6 +14,35 @@ function luxureat_migration_replace($html, $content) {
     }, $html, 1);
 }
 
+// Render the introduction with the original WordPress heading and paragraph.
+// Otherwise the deferred script inserts a heading below the photo after paint.
+function luxureat_home_intro($content) {
+    $section = strpos($content, 'class="lux-home-hero-content ');
+    if ($section === false) return $content;
+    $end = strpos($content, '</header>', $section);
+    if ($end === false) return $content;
+    $hero = substr($content, $section, $end - $section);
+    if (!preg_match('~<span class="lux-hero-brand-name">([^<]+)</span>~', $hero, $name) || trim($name[1]) === '') return $content;
+    $hero = preg_replace_callback('~(</h1>\s*)(<p class="[^"]*\blux-hero-support\b[^"]*"[^>]*>.*?</p>)~s', static function ($match) use ($name) {
+        return $match[1] . '<div class="lux-page-intro"><h2>' . $name[1] . '</h2>' . $match[2] . '</div>';
+    }, $hero, 1);
+    return substr_replace($content, $hero, $section, $end - $section);
+}
+
+// The traffic plugin prints a standalone inline logger directly in wp_footer.
+// Keep its original configuration together with the other optional analytics.
+function luxureat_home_analytics($html) {
+    $footer = strpos($html, '<!-- lux:scripts:end -->');
+    if ($footer === false || strpos($html, 'baiduseo_liuliang_log', $footer) === false) return $html;
+    $tail = substr($html, $footer);
+    $tail = preg_replace_callback('~<script>\s*function baiduseo_getBrowserType\(\).*?</script>~s', static function ($match) {
+        $script = $match[0];
+        if (!str_contains($script, 'baiduseo_liuliang_log') || !str_contains($script, 'ns.baiduseo_sendRequest()')) return $script;
+        return '<template data-lux-analytics-scripts>' . $script . '</template>';
+    }, $tail, 1);
+    return substr($html, 0, $footer) . ($tail ?? substr($html, $footer));
+}
+
 function luxureat_page_image_sizes($content) {
     $tags = new WP_HTML_Tag_Processor($content);
     while ($tags->next_tag('IMG')) {
@@ -114,6 +143,8 @@ add_filter('template_include', function ($template) {
         $message = strpos($route, 'en') === 0 ? 'Content is unavailable. Please try again later.' : '内容暂时无法访问，请稍后重试。';
         $content = '<main class="lux-article-page"><p role="status">' . $message . '</p></main>';
     }
+    $home = in_array($route, array('zh', 'en'), true);
+    if ($home) $content = luxureat_home_intro($content);
     $content = luxureat_story_card_images($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_home_exhibition_strip($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_category_links($content);
@@ -137,7 +168,9 @@ add_filter('template_include', function ($template) {
     }
     $GLOBALS['luxureat_font_view'] = $content;
     header('X-LuxurEat-Content-Source: wordpress');
-    ob_start(function ($html) use ($content) { return luxureat_migration_replace($html, $content); });
+    ob_start(function ($html) use ($content, $home) {
+        return luxureat_migration_replace($home ? luxureat_home_analytics($html) : $html, $content);
+    });
     return $template;
 }, 100);
 

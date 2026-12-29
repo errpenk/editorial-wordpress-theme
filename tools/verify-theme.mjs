@@ -53,6 +53,14 @@ for (const selector of ['.lux-product-catalog:not(.is-list){', '.lux-recipe-them
 for (const selector of ['.lux-event-frame', '.lux-partnership-lightbox', '.lux-about-program-media', '.lux-search', '.lux-footer-modal']) {
   assert(full.includes(selector), 'Missing shared component: ' + selector);
 }
+for (const selector of ['.lux-contact-action{display:none', '.lux-event-carousel-controls button{', '.lux-market-pagination',
+                        '.lux-home-hero-content>.lux-page-intro', '.lux-page-hero-subtitle{', '.lux-reader-share :is(button,a){']) {
+  assert(full.includes(selector), 'Home controls and shared selector groups must survive pruning: ' + selector);
+}
+for (const [file, selector] of [['assets/css/buttons.css', 'main:has(>.lux-contact-hero){'], ['assets/css/buttons.css', '#private-label{'],
+                                ['integration.css', '.lux-map-reset{'], ['integration.css', '.lux-news-grid{']]) {
+  assert(!full.includes(selector) && read(file).includes(selector), 'Keep inner-page layouts in their own sheets: ' + selector);
+}
 assert(read('.htaccess').includes('Cache-Control') && !read('.htaccess').includes('html|php'), 'Only cache theme assets.');
 console.log('PASS first viewport styles, shared interactions and static cache bundle.');
 

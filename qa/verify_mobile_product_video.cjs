@@ -4,9 +4,11 @@ const vm=require('node:vm');
 const source=fs.readFileSync('theme/assets/js/core.js','utf8');
 const block=source.slice(source.indexOf('const luxFirstVisitDialog ='),source.indexOf('const luxContentTriggerSelector ='))
   +source.slice(source.indexOf('const loadLuxVideoPoster ='),source.indexOf('const luxAutoplaySelector ='));
-function setup(mobile=true){
+function setup(mobile=true, document={readyState:'complete'}){
   const observers=[];
-  const context={luxIsMobile:mobile,Promise,luxNearbyImagePending:()=>false,luxBackgroundSource:(video)=>mobile && video.dataset.luxPosterMobile || video.dataset.luxPoster,window:{IntersectionObserver:true},IntersectionObserver:class {constructor(fn,options){observers.push({fn,options});} observe(){} unobserve(){}}, document:{readyState:'complete'},addEventListener(){}};
+  const context={luxIsMobile:mobile,Promise,luxNearbyImagePending:()=>false,luxBackgroundSource:(video)=>mobile && video.dataset.luxPosterMobile || video.dataset.luxPoster,
+    window:{IntersectionObserver:true},document,matchMedia:()=>({matches:mobile}),addEventListener(){},
+    IntersectionObserver:class { constructor(fn,options){this.fn=fn;this.options=options;observers.push(this);} observe(target){this.target=target;} unobserve(){} }};
   vm.runInNewContext(block+';globalThis.init=initLuxVideo;globalThis.start=startLuxVideo;',context);
   return {pending:value=>{context.luxNearbyImagePending=()=>value;},init:context.init,start:context.start,entries:entries=>observers[1].fn(entries),posterEntries:entries=>observers[0].fn(entries,{unobserve(){}}),observers};
 }
@@ -72,3 +74,50 @@ for (const mobile of [true,false]) {
   assert.equal(hero.plays,1);
   assert(sources.every(source=>!source.src));
 }
+
+const home = fs.readFileSync('theme/assets/js/home-interactions.js', 'utf8');
+const availability = home.slice(home.indexOf('const projectFilm ='), home.indexOf('const campaign ='));
+for (const mobile of [true, false]) {
+  const welcome = new EventTarget();
+  let open = true;
+  const player = setup(mobile, {querySelector: () => open ? welcome : null});
+  const film = video();
+  const files = [{media:'(max-width: 640px)',dataset:{src:'phone.mp4'}},{media:'',dataset:{src:'wide.mp4'}}];
+  film.matches = selector => selector.includes('.lux-home-project-banner');
+  film.querySelectorAll = () => files.filter(file => file.dataset.src);
+  film.querySelector = () => film.querySelectorAll()[0];
+  film.networkState = 3;
+  film.toggleAttribute = (_, value) => { film.unavailable = value; };
+  vm.runInNewContext(availability, {
+    document: {querySelector: () => film}, HTMLMediaElement: {NETWORK_NO_SOURCE:3}, setTimeout: fn => fn(),
+  });
+  assert(!film.unavailable, 'A deferred source is not an error');
+  film.dataset.luxPoster = film.poster;
+  film.poster = '';
+  player.init(film);
+  assert(player.observers.every(observer => !observer.target), 'Wait for the welcome to close');
+  open = false;
+  welcome.dispatchEvent(new Event('close'));
+  assert(player.observers.every(observer => observer.target === film));
+  assert(player.observers[1].options.threshold.includes(.55));
+  player.posterEntries([{target:film,isIntersecting:true}]);
+  assert(film.poster);
+  const enter = (ratio, height = 300) => player.entries([{target:film,isIntersecting:ratio > 0,
+    intersectionRatio:ratio, boundingClientRect:{width:400,height}}]);
+  enter(0);
+  enter(1, 0);
+  enter(.54);
+  assert.equal(film.loads + film.plays, 0, 'No film for a clipped or collapsed frame');
+  enter(.55);
+  enter(1);
+  assert.equal(film.src, mobile ? 'phone.mp4' : 'wide.mp4');
+  assert(files.every(file => !file.src), 'Only the selected URL reaches the video element');
+  assert.equal(film.loads, 1);
+  assert.equal(film.plays, 1);
+  enter(0);
+  assert.equal(film.pauses, 1);
+  film.error = {code:4};
+  film.listeners.error();
+  assert(film.unavailable && film.poster && film.loads === 1, 'Keep the poster on codec failure');
+}
+console.log('PASS home project poster, welcome gate, visibility threshold and single responsive film.');

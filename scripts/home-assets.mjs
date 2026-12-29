@@ -8,9 +8,20 @@ import {minify} from 'terser';
 const page = /^(?:academy|vision|about|certification|contact|cooperation|market-services|import-export|market-insights|gallery|recipe|product|brand|news|new|blog|journal)-page\b/;
 const component = /^(?:gallery-|cert-|caviar-|about-(?:story|carousel|content|lightbox)|ms-|catalogue-|vision-|new-arrivals-|brand-news-|recent-events-|journal-season-|academy-|product-(?!wechat)|products-|recipe-|olive-recipe-|event-reader-|contact-|collab-|importer-|footprint-|channel-|exhibition-map|amap-|map-popover|partnership-case|blog-|collection-)/;
 const archive = /^reader-(?:archive|related|layout|meta|aside|table|pagination)/;
+// The home photo also uses about-program-media, and the masthead inserts
+// contact-action at runtime. Keep those, the page intro and all shared states.
+const outsideHome = [
+  page, component, archive,
+  /^(?:article-page|wp-page-|page-top-hero|page-hero-(?:content|scroll|meta)|new-hero|brand-promise-)/,
+  /^(?:news-(?:card|center|feature|grid)|recent-events|past-events|about-(?:vr|image-button|section-divider|title-brand|program(?!-media)))/,
+  /^(?:quote-|map-reset|osm-|partner-card|partnership-cases|gift-(?:grid|nav|catalogue-section)|sort-|(?:main-)?course-card)/
+];
 function keepHomeSelector(selector) {
+  if (/^#(?:private-label|inquiry|mission-objectives|consumer-needs|global-footprint|core-services|product-catalogue|featured|luxureat-china|responsible-trade|certification-system|italian-flavor-recipes|lux-about-section-\d+|business-partnership)(?![\w-])/.test(selector)) return false;
+  if (/^(?:\.leaflet-|main:has\(>\s*\.lux-(?:contact|gifting)-hero\)|body:has\(\.lux-about-story\))/.test(selector)) return false;
+  if (/^(?:main(?:\.lux-product-detail)?)?\[data-product-page-reader\]/.test(selector)) return false;
   const match = /^(?:(?:html[^ ]*|body)\s+)*(?:body)?\.lux-([\w-]+)/.exec(selector);
-  return !match || ![page, component, archive].some(pattern => pattern.test(match[1]));
+  return !match || match[1] === 'contact-action' || !outsideHome.some(pattern => pattern.test(match[1]));
 }
 
 // The blog uses the full reader and the event carousel controls on its latest
@@ -87,7 +98,7 @@ export async function buildHomeAssets(dir) {
     const file = name === 'integration' ? 'integration.css' : 'assets/css/' + name + '.css';
     const original = read(file).replaceAll('url("../vendor/', 'url("assets/vendor/');
     const parsed = postcss.parse(original, {from:file});
-    const home = name === 'integration' ? select(parsed, keepHomeSelector) : parsed;
+    const home = name === 'integration' || name === 'buttons' ? select(parsed, keepHomeSelector) : parsed;
     full += compact(home);
   }
   if (/<\/style|url\(["']?\.\.\//i.test(full)) throw Error('Invalid inline style or relative asset URL');

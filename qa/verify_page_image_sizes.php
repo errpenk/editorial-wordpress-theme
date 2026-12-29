@@ -221,3 +221,15 @@ try {
     rmdir($fixture_uploads);
 }
 echo "PASS WordPress rendition selection, source version changes and original image preservation.\n";
+
+preg_match('/function luxureat_home_intro.*?\n\}/s', $source, $match);
+eval($match[0]);
+$name = '<span class="lux-hero-brand-name">A &amp; B</span>';
+$header = '<header><div class="lux-home-hero-content relative"><h1>' . $name . 'Title</h1>';
+$lead = '<p class="intro lux-hero-support">A <em>short</em> introduction</p>';
+$tail = '</div></header>' . $lead;
+$rendered = luxureat_home_intro($header . $lead . $tail);
+if ($rendered !== $header . '<div class="lux-page-intro"><h2>A &amp; B</h2>' . $lead . '</div>' . $tail) throw new RuntimeException('Reserve the WordPress introduction before first paint.');
+foreach (array($rendered, $lead, str_replace($name, '', $header) . $lead . $tail) as $other) {
+    if (luxureat_home_intro($other) !== $other) throw new RuntimeException('Do not synthesize missing copy or repeat the introduction.');
+}
