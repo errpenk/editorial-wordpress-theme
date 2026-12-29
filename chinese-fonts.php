@@ -13,6 +13,5 @@ function luxureat_asset_version($file) {
 
 // Preserve the page and reader stylesheet choices without a webfont dependency.
 function luxureat_chinese_font_head($route, $detail = false, $view = null) {
-    $product_view = $detail && in_array($route, array('product', 'product-caviar'), true) ? $view : null;
-    luxureat_early_page_assets($route, $product_view);
+    luxureat_early_page_assets($route, $detail ? $view : null);
 }

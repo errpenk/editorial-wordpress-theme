@@ -192,7 +192,7 @@ function luxureat_academy_data($language) {
 
 function luxureat_gallery_data($language) {
     $result = array();
-    foreach (luxureat_cms_posts('gallery') as $post) {
+    foreach (luxureat_card_posts('gallery', $language) as $post) {
         if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = json_decode(get_post_meta($post->ID, '_luxureat_gallery_data', true), true);
         if (!is_array($data) || !is_numeric($data['width'] ?? null) || !is_numeric($data['height'] ?? null) || (int) $data['width'] <= 0 || (int) $data['height'] <= 0) continue;
@@ -1003,7 +1003,9 @@ function luxureat_content_search($request) {
     $catalogue = empty($request['knowledge']) ? luxureat_public_page_url($lang, 'product') : '';
     $items = array();
     foreach (array('blog', 'recipe', 'news', 'product', 'gallery', 'event', 'story') as $kind) {
-        foreach (luxureat_cms_posts($kind) as $post) {
+        // Only product results display thumbnails. Knowledge exports use no images.
+        $posts = $kind === 'product' && empty($request['knowledge']) ? luxureat_card_posts($kind, $lang) : luxureat_cms_posts($kind);
+        foreach ($posts as $post) {
             if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $lang) continue;
             $href = luxureat_native_post_url($post);
             if ($href === '') continue;

@@ -7,7 +7,7 @@
 <!-- lux:seo:end -->
 <?php $lux_detail = luxureat_prepare_detail('en'); ?>
 <!-- lux:fonts:start -->
-<?php luxureat_early_page_assets('recipe'); luxureat_english_font_head(); ?>
+<?php luxureat_early_page_assets('recipe', $lux_detail); luxureat_english_font_head(); ?>
 <!-- lux:fonts:end -->
 <?php echo luxureat_inline_style('tailwind-site'); ?>
 <style>
