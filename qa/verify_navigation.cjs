@@ -58,3 +58,48 @@ vm.runInNewContext(source.slice(source.indexOf('  const categoryPaths ='),source
 });
 assert.deepEqual(categoryLinks.map(link => link.hash), ['', '', '#product-catalogue', '#product-catalogue']);
 console.log('PASS category menus open from the top, retaining explicit local fragments and external links.');
+
+// Keep the header transparent through the photograph, excluding the white
+// introduction below it. Recalculate the crossing point on breakpoint changes.
+{
+  const headerBlock = source.slice(source.indexOf('const luxHeader ='), source.indexOf('if (luxNav && luxMenu)'));
+  let bottom = 520, opaqueHeader, observeSize, observeFrame, margin, disconnected = 0;
+  const header = {offsetHeight: 72, classList: {toggle(name, flag) {
+    if (name === 'is-scrolled') opaqueHeader = flag;
+  }}};
+  const frame = {getBoundingClientRect: () => ({bottom})};
+  const listeners = {};
+  const context = {
+    document: {querySelector: s => s === '.lux-header' ? header : s === '.lux-home-page .lux-home-hero > .absolute' ? frame : null},
+    window: {addEventListener: (key, fn) => {listeners[key] = fn;}, scrollY: 280, IntersectionObserver: true, ResizeObserver: true},
+    ResizeObserver: class {
+      constructor(fn) {observeSize = fn;}
+      observe(target) {assert.equal(target, header); observeSize();}
+    },
+    IntersectionObserver: class {
+      constructor(fn, opts) {observeFrame = fn; margin = opts.rootMargin;}
+      observe(target) {assert.equal(target, frame);}
+      disconnect() {disconnected++;}
+    }
+  };
+  vm.runInNewContext(headerBlock, context);
+  assert.equal(opaqueHeader, false);
+  assert.equal(listeners.scroll, undefined, 'No scroll handler on browsers with IntersectionObserver');
+  assert.equal(margin, '-72px 0px 0px');
+  observeFrame([{isIntersecting:false}]);
+  assert.equal(opaqueHeader, true);
+  observeFrame([{isIntersecting:true}]);
+  assert.equal(opaqueHeader, false);
+  header.offsetHeight = 56;
+  observeSize();
+  assert.equal(disconnected, 1);
+  assert.equal(margin, '-56px 0px 0px');
+  bottom = 40;
+  listeners.pageshow();
+  assert.equal(opaqueHeader, true, 'History restoration uses the current media bounds');
+  delete context.window.IntersectionObserver;
+  vm.runInNewContext(headerBlock, {...context});
+  bottom = 250;
+  listeners.scroll();
+  assert.equal(opaqueHeader, false);
+}

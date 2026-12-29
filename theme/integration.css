@@ -73,6 +73,7 @@ option { background-color: var(--lux-panel); color: var(--lux-ink); }
     transform-origin: center;
     transition: transform .42s cubic-bezier(.22,.61,.36,1);
   }
+  .lux-symbol.is-icon-playing,
   :is(.lux-market-feature,.lux-home-partnership-manufacturing-advantages > div,
     .lux-home-why-benefits article,.lux-partnership-cases-grid article,.lux-card-photo,
     .lux-contact-services .glass-panel,button,a,li,[data-icon]):is(:hover,:focus-visible) .lux-symbol {
@@ -80,6 +81,7 @@ option { background-color: var(--lux-panel); color: var(--lux-ink); }
     & .lux-ink { animation: lux-draw-line .85s ease-in; }
   }
   /* The existing line art on cards and reader tools keeps its own geometry. */
+  svg.is-icon-playing:not(.lux-symbol,.lux-home-field-controls svg),
   :is(.lux-brand-promise-card,.lux-cert-network-marks > span,.lux-cert-capability-grid article,
     .lux-cert-partnership-notes article,.lux-channel-service-grid article,.lux-ms-card,
     .lux-footprint-card,.lux-market-metric,.lux-why-image-strip > span,.lux-flip-orbit,
@@ -97,9 +99,9 @@ option { background-color: var(--lux-panel); color: var(--lux-ink); }
     transform-origin: center;
     transform-box: fill-box;
   }
-  :is(.lux-global-search-trigger,.lux-event-meta,.lux-search-field,.lux-caviar-search,.lux-faq-search):is(:hover,:focus-within) > svg circle { transform: scale(1.16); }
-  :is(.lux-view-icon,.lux-gallery-layout button):is(:hover,:focus-visible) svg rect:not(:only-of-type) { transform: scale(.74); }
-  .lux-core-shop:is(:hover,:focus-visible) svg path:last-child { transform: translateY(-2px); }
+  :is(.lux-global-search-trigger,.lux-event-meta,.lux-search-field,.lux-caviar-search,.lux-faq-search):is(:hover,:focus-within,:has(> .is-icon-playing)) > svg circle { transform: scale(1.16); }
+  :is(.lux-view-icon,.lux-gallery-layout button):is(:hover,:focus-visible,:has(> .is-icon-playing)) svg rect:not(:only-of-type) { transform: scale(.74); }
+  .lux-core-shop:is(:hover,:focus-visible,:has(> .is-icon-playing)) svg path:last-child { transform: translateY(-2px); }
   .lux-core-shop svg path:last-child { transition: transform .32s ease; }
   .lux-chat-trigger:is(:hover,:focus-visible) svg path:last-child { animation: lux-draw-line .85s ease-in; }
   .lux-back-to-top:is(:hover,:focus-visible) svg path:last-child { transform: translateY(-2px); }

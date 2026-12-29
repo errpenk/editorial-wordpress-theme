@@ -1035,7 +1035,13 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
   html[lang] body .lux-product-panel #lux-product-title .lux-quantity { font: inherit !important; }
   html[lang] body .lux-product-panel .lux-product-summary #lux-product-title {
     font: 600 var(--lux-detail-title) var(--lux-sans) !important; letter-spacing: .2px !important;
-    text-align: left !important; color: var(--lux-ink) !important; margin: 0 !important;
+    color: var(--lux-ink) !important; margin: 0 !important;
+    @media (min-width: 768px) { text-align: left !important; }
+  }
+  @media (max-width: 767px) {
+    html[lang] body .lux-product-panel .lux-product-summary > :is(span:first-child,#lux-product-title,.lux-product-price) {
+      text-align: center !important;
+    }
   }
 }
 @media(max-width: 767px) {

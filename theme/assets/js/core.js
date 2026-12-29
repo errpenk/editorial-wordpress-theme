@@ -1038,6 +1038,70 @@ const initLuxMobileParallax = () => {
   sync();
 };
 
+// An icon can enter the viewport long after its card, including in an open
+// reader. Play its normal hover pose once, then release it back to the user.
+const initLuxIconMotion = () => {
+  if (!("IntersectionObserver" in window)) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const selector = "svg:is(.lux-symbol,.lux-lucide,.lux-brand-promise-icon,.lux-filmstrip-icon,.tc-icon,.tc-check," +
+    "[aria-hidden=true][stroke=currentColor])";
+  const playing = new Map();
+  let visible = new WeakSet();
+  const release = icon => {
+    clearTimeout(playing.get(icon));
+    playing.delete(icon);
+    icon.classList.remove("is-icon-playing");
+  };
+  const leave = icon => {
+    visible.delete(icon);
+    if (playing.has(icon)) release(icon);
+  };
+  const header = document.querySelector(".lux-header")?.offsetHeight || 0;
+  const observer = new IntersectionObserver(entries => {
+    if (reduced.matches) return;
+    for (const {target, isIntersecting, intersectionRatio} of entries) {
+      if (!isIntersecting || !target.isConnected) {
+        leave(target);
+      } else if (intersectionRatio >= .6 && !visible.has(target)) {
+        visible.add(target);
+        target.classList.add("is-icon-playing");
+        // Allow the longest stroke (.85s) to finish. A real hover or focus
+        // continues to hold the pose independently of this short pulse.
+        playing.set(target, setTimeout(() => release(target), 900));
+      }
+    }
+  }, {threshold: [0, .6], rootMargin: `-${header}px 0px 0px`});
+  const watch = icon => observer.observe(icon);
+  const forget = icon => {
+    observer.unobserve(icon);
+    leave(icon);
+  };
+  const scan = (node, visit) => {
+    if (node.nodeType !== 1) return;
+    if (node.matches(selector)) visit(node);
+    node.querySelectorAll(selector).forEach(visit);
+  };
+  const mutations = new MutationObserver(records => {
+    for (const {addedNodes, removedNodes} of records) {
+      removedNodes.forEach(node => { if (!node.isConnected) scan(node, forget); });
+      addedNodes.forEach(node => { if (node.isConnected) scan(node, watch); });
+    }
+  });
+  const sync = () => {
+    if (reduced.matches) {
+      mutations.disconnect();
+      observer.disconnect();
+      playing.forEach((_, icon) => release(icon));
+      visible = new WeakSet();
+    } else {
+      document.querySelectorAll(selector).forEach(watch);
+      mutations.observe(document.body, {childList:true, subtree:true});
+    }
+  };
+  reduced.addEventListener?.("change", sync);
+  sync();
+};
+
 const initLuxScrollReveal = (root = document) => {
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -1379,21 +1443,32 @@ const luxNav = document.querySelector(".lux-nav");
 const luxMenu = document.querySelector(".lux-menu");
 
 const luxHeader = document.querySelector(".lux-header");
-if (luxHeader) {
-  luxHeader.classList.toggle("is-light-surface", Boolean(document.querySelector(".lux-article-page")));
-  const syncHeaderSurface = () => luxHeader.classList.toggle("is-scrolled", window.scrollY > 1);
-  if ("IntersectionObserver" in window) {
-    const headerSentinel = document.createElement("span");
-    headerSentinel.setAttribute("aria-hidden", "true");
-    headerSentinel.style.cssText = "position:absolute;top:1px;width:1px;height:1px;pointer-events:none;opacity:0";
-    document.body.prepend(headerSentinel);
-    new IntersectionObserver(([entry]) => {
-      luxHeader.classList.toggle("is-scrolled", !entry.isIntersecting || window.scrollY > 1);
-    }).observe(headerSentinel);
-  }
-  window.addEventListener("scroll", syncHeaderSurface, { passive: true });
+const luxHomeFrame = document.querySelector(".lux-home-page .lux-home-hero > .absolute");
+if (luxHeader && luxHomeFrame) {
+  // The hero also contains the white introduction. Track only its dark media frame.
+  const syncHeaderSurface = () => {
+    luxHeader.classList.toggle("is-scrolled", luxHomeFrame.getBoundingClientRect().bottom < luxHeader.offsetHeight);
+  };
+  syncHeaderSurface();
   window.addEventListener("pageshow", syncHeaderSurface);
-  if (!("IntersectionObserver" in window)) syncHeaderSurface();
+  if ("IntersectionObserver" in window) {
+    let surfaceObserver;
+    const watchHeaderEdge = () => {
+      surfaceObserver?.disconnect();
+      surfaceObserver = new IntersectionObserver(([entry]) => {
+        luxHeader.classList.toggle("is-scrolled", !entry.isIntersecting);
+      }, { rootMargin: `-${luxHeader.offsetHeight}px 0px 0px` });
+      surfaceObserver.observe(luxHomeFrame);
+    };
+    if ("ResizeObserver" in window) new ResizeObserver(watchHeaderEdge).observe(luxHeader);
+    else {
+      watchHeaderEdge();
+      window.addEventListener("resize", watchHeaderEdge);
+    }
+  } else {
+    window.addEventListener("scroll", syncHeaderSurface, { passive: true });
+    window.addEventListener("resize", syncHeaderSurface);
+  }
 }
 
 if (luxNav && luxMenu) {
@@ -2205,6 +2280,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initLuxVisionCards(principles);
   initLuxMobileParallax();
   initLuxScrollReveal();
+  initLuxIconMotion();
   initLuxInfoPopovers();
   initLuxGiftScroller();
   initLuxPartnershipLightbox();

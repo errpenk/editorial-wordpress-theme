@@ -361,14 +361,12 @@ html[lang="en"] .lux-market-insights-page #market-overview .lux-ms-stat[data-mar
   height: 92px;
   margin: 0 auto 20px;
   background: transparent center / contain no-repeat;
-  filter: grayscale(1) invert(1) contrast(1.22);
-  mix-blend-mode: multiply;
 }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shanghai"]::before { background-image: url("../media/market-cities/shanghai.svg"); }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="beijing"]::before { background-image: url("../media/market-cities/beijing.svg"); }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="guangzhou"]::before { background-image: url("../media/market-cities/guangzhou.svg"); }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shenzhen"]::before { background-image: url("../media/market-cities/shenzhen.svg"); }
-.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="chengdu-chongqing"]::before { background-image: url("../media/market-cities/chengdu-chongqing.svg?v=20260902-2"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shanghai"]::before { background-image: url("../media/market-cities/shanghai.svg?v=outline"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="beijing"]::before { background-image: url("../media/market-cities/beijing.svg?v=outline"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="guangzhou"]::before { background-image: url("../media/market-cities/guangzhou.svg?v=outline"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="shenzhen"]::before { background-image: url("../media/market-cities/shenzhen.svg?v=outline"); }
+.lux-market-insights-page #cities .lux-ms-card[data-lux-city-symbol="chengdu-chongqing"]::before { background-image: url("../media/market-cities/chengdu-chongqing.svg?v=outline"); }
 .lux-market-insights-page #cities .lux-ms-card h3 { margin: 0 0 12px; }
 .lux-market-insights-page #cities .lux-ms-card p { color: #444; }
 .lux-market-growth { margin-top: clamp(72px, 9vw, 118px); }
@@ -1855,6 +1853,10 @@ html[lang] body.lux-import-export-page .lux-ms-card h3[lang="en"] { font-family:
     @media (max-width:767px) {
       & .lux-service-overview header { margin-bottom: 28px !important; text-align: left; }
       & .lux-service-overview header h2 { font-size: 20px !important; text-align: left !important; }
+      & :is(.lux-ms-card,.lux-ms-process article) > :is(h3,ul,p,.lux-ms-card-label) {
+        width: 100% !important;
+        text-align: center !important;
+      }
       & .lux-service-group > a strong, & .lux-ms-card h3 { font-size: 18px !important; }
       & #why-luxureat-china .lux-ms-card { padding: 0 !important; }
       & :is(#why-luxureat-china,#business-development) .lux-ms-card-grid { gap: 32px 16px !important; }

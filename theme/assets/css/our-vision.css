@@ -531,6 +531,11 @@ body.lux-vision-site .lux-newsletter{border-top:0}
     letter-spacing: 0;
     text-decoration: underline !important;
     text-underline-offset: 5px;
+    @media (max-width: 767px) {
+      display: flex !important;
+      width: fit-content;
+      margin-inline: auto;
+    }
     &:is(:hover,:focus-visible) { color: var(--lux-tiffany) !important; }
   }
 }
