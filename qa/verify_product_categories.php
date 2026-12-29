@@ -17,6 +17,7 @@ function get_post_meta($id,$key,$single) { return $GLOBALS['fields'][$id][$key] 
 function metadata_exists($type,$id,$key) { return isset($GLOBALS['fields'][$id][$key]); }
 function wp_strip_all_tags($html,...$unused) { return strip_tags($html); }
 function get_option($key,$default=null) {
+    if ($key==='luxureat_display_text') return $GLOBALS['display'] ?? $default;
     if ($key==='luxureat_navigation') return $GLOBALS['navigation'] ?? $default;
     if ($key==='luxureat_collection_film_caviar') return $GLOBALS['test_film'] ?? $default;
     if ($key==='luxureat_migration_enabled') return array('zh/product','en/product');
@@ -44,6 +45,7 @@ function esc_xml($s) { return htmlspecialchars($s); }
 function get_the_post_thumbnail_url($id,$type) { return 'https://example.test/cover.jpg'; }
 function luxureat_origin_upload_images($s) { return $s; }
 require __DIR__.'/../theme/content-runtime.php';
+require __DIR__.'/../theme/display-copy.php';
 require __DIR__.'/../theme/native-seo.php';
 require __DIR__.'/../theme/product-categories.php';
 require __DIR__.'/../theme/collection-pages.php';
@@ -84,6 +86,14 @@ $en_html = luxureat_category_content($posts[2]->post_content, 'en', 'en/caviar')
 check(strpos($en_html, '<span class="block lux-category-intro">Selection of 1 &amp; details.</span>')!==false, 'English intro uses the same plain text styling');
 check(luxureat_route_seo_text('en/caviar')['description']==='Selection of 1 & details.', 'English previews use the matching introduction');
 check(luxureat_route_seo_text('olive-oil')['description']==='Sample description.', 'Other collections retain their original summaries');
+$display = array('current'=>array(array('key'=>'collection-caviar-intro','zh'=>'示例 {count} & A','en'=>'')));
+$short = luxureat_category_content($posts[1]->post_content, 'zh', 'caviar');
+check(str_contains($short, '>示例 1 &amp; A</span>'), 'Use the current count and escape the localized hero');
+check(luxureat_route_seo_text('caviar')['description']==='Items: 1 & details.', 'Short hero leaves the collection search description intact');
+$cleared = luxureat_category_content($posts[2]->post_content, 'en', 'en/caviar');
+check(str_contains($cleared, 'class="block lux-category-intro"></span>'), 'Explicitly empty intro must stay blank');
+check(luxureat_route_seo_text('en/caviar')['description']==='Selection of 1 & details.', 'Clearing the hero does not clear metadata');
+unset($display);
 $sample = $c['olive-oil'];
 $sample['members']['product/test-3'] = 1;
 $text = luxureat_category_text($sample);

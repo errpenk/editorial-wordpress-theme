@@ -2446,8 +2446,7 @@ body.lux-reader-open {
   z-index: 3;
   height: 62px;
   pointer-events: none;
-  background: #fff;
-  backdrop-filter: blur(12px);
+  background-color: inherit;
 }
 .lux-footer-modal-panel.is-legal .lux-footer-modal-body {
   margin-top: 0;
@@ -2489,6 +2488,8 @@ html[lang^="en"] .lux-footer-modal-body.is-wechat { font-family: var(--lux-en-bo
   margin-top: 24px;
   object-fit: contain;
   border: 12px solid #fff;
+  /* Match the panel without cropping the QR quiet zone. */
+  mix-blend-mode: multiply;
 }
 .input-minimal {
   padding-left: 14px !important;
