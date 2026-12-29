@@ -773,7 +773,15 @@
   #selected-products > .grid > .group > div:first-of-type {
     background: linear-gradient(to top, #000d, #0009 34%, transparent 76%) !important;
   }
-  #selected-products > .grid > .group > div:last-child > h3 { font-size: var(--lux-sub-size,20px) !important; }
+  @media (min-width: 768px) {
+    #selected-products > div:first-of-type p { text-wrap: balance; }
+    /* Align each caption with the 44px bag control and leave room for its hit area. */
+    #selected-products > .grid > .group > div:last-child > h3 {
+      display: flex; align-items: center; min-height: 44px;
+      width: auto !important; right: 72px; bottom: 18px !important;
+      font-size: min(var(--lux-sub-size,20px), 2.2vw) !important;
+    }
+  }
   #selected-products > .grid > .group > div:last-child > p { font-size: 14px !important; }
   #selected-products .lux-core-shop {
     clip-path: none !important; right: 18px !important; bottom: 18px !important;
