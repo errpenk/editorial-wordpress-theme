@@ -14765,8 +14765,11 @@ html[lang] body.lux-news-page :is(.lux-recent-events-head, .lux-exhibition-map) 
 }
 .lux-academy-layout { gap: clamp(36px, 4vw, 68px); }
 .lux-academy-list, .lux-news-grid { gap: clamp(44px, 4vw, 76px) clamp(18px, 1.8vw, 32px); }
-@media (min-width: 720px) and (max-width: 900px), (min-width: 1060px) {
+@media (min-width: 720px) {
   .lux-academy-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 901px) and (max-width: 1059px) {
+  .lux-academy-layout { grid-template-columns: 26vw minmax(0, 1fr); gap: 3vw; }
 }
 .lux-academy-list .lux-academy-card { align-content: start; gap: 16px; }
 .lux-academy-list .lux-academy-card-media,
@@ -15109,7 +15112,9 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
     & > .lux-recent-events { margin-top: 0 !important; padding-top: 10px !important; }
     & .lux-academy-list .lux-academy-card-media { aspect-ratio: 3/2 !important; }
     @media(min-width:1200px) {
-      & .lux-academy-list { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+      & .lux-academy-list:not(:has(> .lux-academy-card:nth-child(4):last-child)) {
+        grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+      }
     }
     /* These captions stay on the original darkened photographs. */
     & :is(.lux-dark-photo-block.lux-reader-card,#breakfast .glass-panel.lux-reader-card,.lux-promo-banner)
