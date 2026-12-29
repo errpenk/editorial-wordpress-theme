@@ -1465,13 +1465,23 @@
     & .lux-home-brand-logos a:is(:hover,:focus-visible) { opacity: .7; }
     @media (max-width:767px) {
       --frame: clamp(288px, min(92vw, 56svh), 440px);
-      --shade: linear-gradient(transparent 25%, rgb(0 0 0/.15) 48%, rgb(0 0 0/.72));
-      --foot: 92px;
+      --shade: linear-gradient(rgb(0 0 0/.08),rgb(0 0 0/.54) 36% 64%,rgb(0 0 0/.24));
       & img.lux-home-maison-media { display: block !important; object-position: 34% center; }
       & h2 { font-size: 20px !important; line-height: 24px !important; }
       & :is(.lux-home-maison-head > div:first-child,.lux-feature-intro) {
+        /* Reserve the photo height across four rows. Equal outer tracks
+           center wrapped captions while the copy flows below the photo. */
+        grid-template-rows: 1fr max-content max-content 1fr !important;
+        grid-template-columns: 1fr auto auto 1fr !important;
         gap: 0 16px !important;
-        & .lux-home-maison-actions { gap: 20px !important; }
+        &::before { content: ""; grid-area: 1 / 1 / 5 / -1; height: var(--frame); pointer-events: none; }
+        & h2 { grid-row: 2; }
+        & .lux-home-maison-actions, & > a { grid-row: 3; }
+        & > a:first-of-type { grid-column: 2; }
+        & > a:last-of-type { grid-column: 3; }
+        & .lux-home-maison-actions { gap: 20px !important; align-items: center; }
+        & :is(h2,a) { text-shadow: 0 1px 4px #0008; }
+        & a { justify-content: center; text-wrap: balance; }
         & > p { padding-inline: 4px !important; line-height: 1.75 !important; text-wrap: balance; }
         & > p:first-of-type { padding-top: 32px !important; }
       }
@@ -1565,7 +1575,8 @@
     & > video { transition: opacity .32s ease; }
     @media (max-width: 767px) {
       min-height: clamp(270px, min(86vw, 48svh), 410px) !important;
-      & .lux-home-project-content { padding-bottom: 32px !important; }
+      place-items: center !important;
+      & .lux-home-project-content { padding-bottom: 0 !important; }
     }
     /* Avoid an empty black frame when a campaign film cannot start. */
     &:not(:has(video)), &:has(video:is([data-lux-play-pending],[data-media-error])) {
