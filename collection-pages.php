@@ -31,6 +31,8 @@ function luxureat_collection_detail_links($page, $content) {
 function luxureat_collection_content($page, $content) {
     if (function_exists('luxureat_blog_intro_header')) $content = luxureat_blog_intro_header($page, $content);
     if (strpos($content, '<!-- lux:collection-items -->') === false) return $content;
+    // Keep the editor's links intact and put the existing trail after the cards.
+    $content = preg_replace('~(<main\b[^>]*>\s*)(<nav\b[^>]*\bclass="lux-breadcrumb"[^>]*>.*?</nav>)(.*?)(</main>)~is', '$1$3$2$4', $content, 1);
     $data = get_post_meta($page->ID, '_luxureat_collection', true);
     $lang = get_post_meta($page->ID, '_luxureat_lang', true);
     $cards = array();

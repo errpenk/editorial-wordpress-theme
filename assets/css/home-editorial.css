@@ -115,7 +115,6 @@
   color: var(--lux-tiffany);
   background: transparent;
   border: 0;
-  border-bottom: 1px solid currentColor;
   border-radius: 0;
 }
 .lux-home-page .lux-topic-preview-card > div > b i { display: none; }
@@ -696,7 +695,7 @@
     text-shadow: 0 1px 5px #0006;
     text-transform: none !important;
     color: var(--lux-aqua) !important;
-    border-bottom: 1px solid currentColor !important;
+    border-bottom: 0 !important;
   }
   .lux-home-hero-action::before { content: ""; position: absolute; inset: -10px -8px; }
   .lux-home-hero-actions .lux-home-hero-action:is(:hover,:focus-visible) { color: var(--lux-champagne) !important; }
@@ -874,13 +873,13 @@
   @media (max-width: 370px) and (max-height: 610px) and (orientation: portrait) {
     body:has(.lux-cookie-banner:not([hidden])) .lux-hero-photo img { bottom: 12%; }
   }
-  .lux-home-hero-actions .lux-home-hero-action { font-weight: 500 !important; color: #fff !important; border-bottom-color: currentColor !important; }
+  .lux-home-hero-actions .lux-home-hero-action { font-weight: 500 !important; color: #fff !important; }
   .lux-home-hero-actions .lux-home-hero-action:is(:hover,:focus-visible) { color: var(--lux-aqua) !important; }
   .lux-home-hero-content .lux-hero-support { padding-top: 46px !important; max-width: 720px !important; color: #222 !important; }
   .lux-home-service-card > div { align-items: flex-start !important; text-align: left !important; padding: 22px clamp(20px,2vw,36px) 28px !important; }
   .lux-home-service-card h3 { color: #111 !important; font-size: 16px !important; }
   .lux-home-service-card p { margin: 0 !important; text-align: left !important; }
-  .lux-home-service-card:is(:hover,:focus-visible) h3 { text-decoration: underline; text-decoration-color: var(--lux-aqua); text-underline-offset: 5px; }
+  .lux-home-service-card:is(:hover,:focus-visible) h3 { color: var(--lux-tiffany) !important; }
   .lux-home-services-grid, #selected-products > .grid {
     padding-inline: var(--lux-edge) !important;
     gap: clamp(12px,1.4vw,24px) !important;
@@ -891,7 +890,7 @@
     text-align: center;
   }
   .lux-home-selected-products > div:first-of-type > a, .lux-elixir-actions a {
-    padding: 0 !important; border: 0 !important; border-bottom: 1px solid !important;
+    padding: 0 !important; border: 0 !important;
     min-height: 0 !important; font: 500 15px/1.8 var(--lux-sans) !important;
     color: #111 !important; background: transparent !important;
   }
@@ -992,9 +991,9 @@
     flex:none !important; min-width:0 !important; width:auto !important;
     padding:10px 0 !important; color:inherit !important;
     font:500 14px/18px var(--lux-sans) !important;
-    border:0 !important; background:none !important; text-decoration:underline !important; text-underline-offset:5px;
+    border:0 !important; background:none !important; text-decoration:none !important;
   }
-  #china-partnership .lux-home-why-actions a:hover { color:var(--lux-tiffany) !important; }
+  #china-partnership .lux-home-why-actions a:is(:hover,:focus-visible) { color:var(--lux-tiffany) !important; }
 
   /* Keep each photograph and film independently accessible in the horizontal story. */
   .lux-home-page .lux-home-partnership-manufacturing {
@@ -1221,11 +1220,11 @@
   }
   .lux-home-page :is(.lux-home-maison-actions,.lux-feature-intro) a,
   .lux-home-page .lux-home-partnership-process-inner > a, .lux-home-page .lux-home-project-banner a {
-    padding:0 0 4px !important; border:0 !important; border-bottom:1px solid currentColor !important;
+    padding:0 0 4px !important; border:0 !important;
     min-height:0 !important; min-width:0 !important; height:auto !important; width:fit-content !important;
     background:transparent !important; color:#fff !important; font:500 14px/20px var(--lux-sans) !important;
   }
-  .lux-home-page :is(.lux-home-maison-actions,.lux-feature-intro,.lux-home-project-banner) a:is(:hover,:focus-visible) { color:var(--lux-aqua) !important; }
+  .lux-home-page :is(.lux-home-maison-actions,.lux-feature-intro,.lux-home-project-banner,.lux-home-partnership-process-inner) a:is(:hover,:focus-visible) { color:var(--lux-aqua) !important; }
   .lux-home-page .lux-market-pagination { gap:4px !important; margin-top:20px !important; }
   .lux-home-page .lux-market-pagination button { border:0 !important; background:transparent !important; }
   .lux-home-page .lux-market-pagination button span { width:100% !important; height:2px !important; border-radius:0 !important; background:#fff7 !important; }
@@ -1321,7 +1320,6 @@
   .lux-home-page .lux-elixir-copy > span { font: 400 14px/1.65 var(--lux-sans) !important; }
   .lux-home-page .lux-elixir-copy .lux-elixir-actions a {
     font: 500 14px/20px var(--lux-sans) !important;
-    border-color: currentColor !important;
     padding-bottom: 4px !important;
   }
   .lux-home-page .lux-elixir-copy .lux-elixir-actions a:is(:hover,:focus-visible) { color: var(--lux-aqua) !important; }

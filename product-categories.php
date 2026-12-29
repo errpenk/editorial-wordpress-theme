@@ -274,8 +274,8 @@ function luxureat_category_content($content, $lang, $route) {
     }
     $guide = luxureat_category_guide($meta);
     $GLOBALS['luxureat_category_image'][$route] = $guide['image'] ?? '';
-    $content = preg_replace_callback('~(<h1\b[^>]*>).*?(</h1>)~is', function ($m) use ($meta, $route) {
-        return luxureat_catalogue_trail_html($route).$m[1].esc_html($meta['label']).$m[2];
+    $content = preg_replace_callback('~(<h1\b[^>]*>).*?(</h1>)~is', function ($m) use ($meta) {
+        return $m[1].esc_html($meta['label']).$m[2];
     }, $content, 1);
     $content = preg_replace_callback('~(<p\b[^>]*\blux-page-hero-subtitle\b[^>]*>).*?(</p>)~is', function ($m) use ($fields, $meta) {
         $class = isset($meta['intro_pattern']) ? 'block lux-category-intro' : 'block';
@@ -296,7 +296,10 @@ function luxureat_category_content($content, $lang, $route) {
             return $parts[1].esc_html($guide['title']).'</h3>'.$parts[2].esc_html($guide['excerpt']).'</p><a class="'.esc_attr($parts[3]).'" href="'.esc_url($guide['url']).'">'.($lang==='zh'?'阅读指南':'Read the guide').'</a>';
         }, $m[0], 1);
     }, $content, 1);
-    return luxureat_collection_film_hero($content, $current, $lang, $meta['label']);
+    $content = luxureat_collection_film_hero($content, $current, $lang, $meta['label']);
+    return preg_replace_callback('~</main>~i', function ($m) use ($route) {
+        return luxureat_catalogue_trail_html($route) . $m[0];
+    }, $content, 1);
 }
 
 function luxureat_category_redirect() {
