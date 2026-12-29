@@ -1322,12 +1322,9 @@
   .lux-footer .lux-directory .lux-footer-social img[src*="rednote.svg"] { --mono: grayscale(1) contrast(5); }
   /* Social links move into the dark band only when the directory collapses. */
   .lux-footer .lux-directory-intro .lux-footer-social img { filter: var(--mono) invert(1) !important; }
-  .lux-footer .lux-directory .lux-footer-social :is(a,button):is(:hover,:focus-visible,:active) img,
-  .lux-footer .lux-directory .lux-footer-social img.is-icon-playing {
+  .lux-footer .lux-directory .lux-footer-social :is(a,button):is(:hover,:focus-visible,:active) img {
     filter: var(--mono) invert(22%) sepia(100%) saturate(137%) hue-rotate(125deg) brightness(289%) !important;
-    @media (prefers-reduced-motion: no-preference) {
-      &:not(.is-icon-playing) { transform: translateY(-2px); }
-    }
+    @media (prefers-reduced-motion: no-preference) { transform: translateY(-2px); }
   }
   .lux-footer .lux-directory .lux-directory-profile > summary {
     display: flex !important;

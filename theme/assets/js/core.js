@@ -1048,7 +1048,7 @@ const initLuxIconMotion = () => {
   const selector = [
     "svg:is(.lux-symbol,.lux-city-symbol,.lux-lucide,.lux-brand-promise-icon,.lux-filmstrip-icon,.tc-icon,.tc-check,.lux-share-brand,[aria-hidden=true][stroke=currentColor])",
     ".lux-corner-action svg", ".lux-gallery-play svg", ".lux-nav-toggle svg", ".lux-menu",
-    ".lux-footer-social img", ".lux-osm-marker", ".lux-down-hover > span[aria-hidden=true]",
+    ".lux-osm-marker", ".lux-down-hover > span[aria-hidden=true]",
     ":is(.lux-brand-news-event-link,.lux-brand-news-links > a) > span[aria-hidden=true]:last-child",
   ].join(",");
   const playing = new Map();

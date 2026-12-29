@@ -103,7 +103,7 @@ option { background-color: var(--lux-panel); color: var(--lux-ink); }
     animation: lux-draw-line .88s ease-in-out;
   }
   .lux-new-filmstrip .lux-filmstrip-icon.is-icon-playing > :is(path,circle) { animation-delay: .4s; }
-  .lux-footer-social img.is-icon-playing, .lux-share-brand.is-icon-playing,
+  .lux-share-brand.is-icon-playing,
   .lux-gallery-play svg.is-icon-playing, .lux-back-to-top svg.is-icon-playing path:last-child {
     animation: lux-icon-lift .8s ease-in-out;
   }
