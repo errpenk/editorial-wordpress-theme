@@ -421,9 +421,9 @@ html[lang^="zh"] .lux-brand-news-reader .lux-brand-news-copy .lux-news-services 
       --reading-type: 400 14px/20px var(--lux-sans);
       --reading-align: left;
       --reading-justify: flex-start;
+      & > .lux-breadcrumb { justify-content: center; }
     }
-    /* Story metadata becomes two horizontal rows on phones. Leave the
-       separate article navigation and table of contents left aligned. */
+    /* Story metadata becomes two horizontal rows on phones. */
     :is(.lux-article-page[data-text-kind="story"],.lux-reader-body .lux-seasonal-reader)
       :is(.lux-reader-meta-grid,.lux-reader-aside:has(> span)) {
       justify-content: center !important;

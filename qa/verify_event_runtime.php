@@ -22,6 +22,7 @@ function get_the_title($post) { return $post->post_title; }
 function get_the_excerpt($post) { return $post->post_excerpt; }
 function get_the_post_thumbnail_url($id, $size) { return 'https://example.test/uploads/edited-featured.webp'; }
 require __DIR__ . '/../theme/content-runtime.php';
+require __DIR__ . '/../theme/image-cdn.php';
 require __DIR__ . '/../theme/event-runtime.php';
 function check($ok) { if (!$ok) throw new RuntimeException('Event runtime assertion failed'); }
 foreach (array(7 => 'image/webp', 8 => 'image/webp', 9 => 'text/calendar') as $id => $mime) $GLOBALS['attachments'][$id] = (object) array('ID' => $id, 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_password' => '', 'post_mime_type' => $mime);

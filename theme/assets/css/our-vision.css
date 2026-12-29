@@ -387,7 +387,7 @@ body.lux-vision-site .lux-newsletter{border-top:0}
  #tincaviar .tc-explore{margin-top:28px}
 }
 
-#tincaviar .tc-story .hero-description{text-wrap:pretty}
+#tincaviar .tc-story .hero-description{text-wrap:var(--lux-prose-wrap,pretty)}
 #tincaviar .tc-faq>details:is(:focus-within,[open]){opacity:1!important;translate:none!important}
 #tincaviar .tc-faq summary:focus-visible{outline:2px solid var(--lux-gold);outline-offset:3px}
 @media(min-width:768px){
@@ -503,7 +503,7 @@ body.lux-vision-site .lux-newsletter{border-top:0}
       margin: 0 0 16px !important;
       font: 400 14px/20px var(--lux-sans) !important;
       text-align: left;
-      text-wrap: pretty;
+      text-wrap: var(--lux-prose-wrap, pretty);
       color: var(--lux-ink);
       & a.lux-content-link { font: inherit !important; }
     }

@@ -33,6 +33,12 @@ function luxureat_cms_responsive_images($content) {
             $tags->set_attribute('sizes', '(max-width: 600px) calc(50vw - 27px), (max-width: 900px) 22vw, 285px');
             $portrait = false;
         }
+        // A complete responsive image needs no attachment URL lookup or metadata read.
+        $loading = $tags->get_attribute('loading');
+        if ($loading && $tags->get_attribute('srcset') && $tags->get_attribute('width') &&
+            $tags->get_attribute('height') && $tags->get_attribute('alt') &&
+            $tags->get_attribute('decoding') === 'async' &&
+            ($loading !== 'lazy' || str_starts_with((string) $tags->get_attribute('sizes'), 'auto'))) continue;
         $src = $tags->get_attribute('src');
         $attributes = luxureat_native_image_attributes($src);
         if (!$attributes) continue;
@@ -123,8 +129,31 @@ function luxureat_first_view_image_preload($content, $product = false) {
     $tags = new WP_HTML_Tag_Processor($content);
     while ($tags->next_tag()) {
         $tag = $tags->get_tag();
-        // A picture's authored source selection must stay with the browser.
-        if ($tag === 'PICTURE') return '';
+        if ($tag === 'PICTURE') {
+            // Only mirror the home photo's single portrait source and landscape
+            // fallback. Leave all other art direction to the picture element.
+            if ($product || !preg_match('/(?:^|\s)lux-hero-photo(?:\s|$)/', (string) $tags->get_attribute('class'))) return '';
+            $visit = array('tag_closers' => 'visit');
+            if (!$tags->next_tag($visit) || $tags->get_tag() !== 'SOURCE') return '';
+            $media = (string) $tags->get_attribute('media');
+            if (!preg_match('~^\(max-aspect-ratio:\s*1\s*/\s*1\)$~iD', $media)) return '';
+            // Without a fixed href, browsers lacking responsive preload support
+            // wait for the picture instead of fetching a second image.
+            $hint = static function ($query, $type = null) use ($tags) {
+                $set = $tags->get_attribute('srcset');
+                if (!is_string($set) || trim($set) === '') return '';
+                $sizes = $tags->get_attribute('sizes');
+                $link = '<link rel="preload" as="image" fetchpriority="high" media="' . esc_attr($query) . '" imagesrcset="' . esc_attr($set) . '"';
+                if (is_string($sizes) && $sizes !== '') $link .= ' imagesizes="' . esc_attr($sizes) . '"';
+                if (is_string($type) && $type !== '') $link .= ' type="' . esc_attr($type) . '"';
+                return $link . '>';
+            };
+            $portrait = $hint($media, $tags->get_attribute('type'));
+            if (!$portrait || !$tags->next_tag($visit) || $tags->get_tag() !== 'IMG') return '';
+            if ($tags->get_attribute('loading') !== 'eager' || $tags->get_attribute('crossorigin') !== null) return '';
+            $landscape = $hint('not all and ' . $media);
+            return $landscape ? $portrait . $landscape : '';
+        }
         if ($product && ($tag !== 'IMG' || $tags->get_attribute('data-product-main-image') === null)) continue;
         if ($tags->get_attribute('data-lux-responsive-bg')) {
             // Use the very same URLs and breakpoint as the generated CSS.

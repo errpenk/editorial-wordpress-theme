@@ -22,7 +22,10 @@ preg_match('/function luxureat_cms_responsive_images\(\$content\) \{.*?\n\}/s', 
 eval($responsive[0]);
 function luxureat_origin_upload_images($s) { return $s; }
 function home_url($path) { return 'https://example.test' . $path; }
-function attachment_url_to_postid($url) { return $url === 'https://example.test/wp-content/uploads/large.webp' ? 7 : 0; }
+function attachment_url_to_postid($url) {
+    $GLOBALS['attachment_lookups'][] = $url;
+    return $url === 'https://example.test/wp-content/uploads/large.webp' ? 7 : 0;
+}
 function wp_get_attachment_metadata($id) { return array('width'=>2000, 'height'=>1000); }
 function wp_get_attachment_image_srcset($id, $size, $meta) { return 'https://example.test/wp-content/uploads/large-768.webp 768w, https://example.test/wp-content/uploads/large.webp 2000w'; }
 function get_post_meta($id, $key, $single) { return 'Media alt'; }
@@ -31,6 +34,13 @@ function wp_json_encode($value, $flags = 0) { return json_encode($value, $flags)
 
 function get_template_directory_uri() { return 'https://example.test/theme'; }
 function get_template_directory() { return dirname(__DIR__); }
+$ready = array('src'=>'https://example.test/wp-content/uploads/ready.webp', 'width'=>640, 'height'=>320,
+    'alt'=>'Ready', 'srcset'=>'ready.webp 640w', 'sizes'=>'auto, 50vw', 'loading'=>'lazy', 'decoding'=>'async');
+$GLOBALS['attachment_lookups'] = array();
+if (luxureat_cms_responsive_images(json_encode(array($ready))) !== json_encode(array($ready)) || $GLOBALS['attachment_lookups'])
+    throw new RuntimeException('Complete WordPress images need no attachment lookup.');
+luxureat_cms_responsive_images(json_encode(array(array_merge($ready, array('alt'=>'')))));
+if ($GLOBALS['attachment_lookups'] !== array($ready['src'])) throw new RuntimeException('Incomplete images still need native metadata.');
 $images = array(
     array('src' => 'https://example.test/assets/media/new-arrivals/feature-olive-oil.webp?v=1', 'loading' => 'eager', 'fetchpriority' => 'high', 'srcset' => 'small.webp 720w, full.webp 2000w', 'sizes' => '100vw', 'alt' => 'Original copy'),
     array('src' => 'logo.webp', 'loading' => 'eager', 'srcset' => 'logo.webp 64w', 'sizes' => '64px'),
@@ -91,6 +101,35 @@ $video = array('_tag'=>'VIDEO', 'class'=>'lux-hero-video', 'poster'=>'https://ex
 if (!str_contains(luxureat_first_view_image_preload(json_encode(array($video, $hero))), $video['poster'])) throw new RuntimeException('Preload a hero video own frame, not a product image.');
 foreach (array(array(), array(array_merge($hero, array('loading'=>'lazy'))), array(array('_tag'=>'PICTURE'), $hero)) as $input) if (luxureat_first_view_image_preload(json_encode($input)) !== '') throw new RuntimeException('Empty, offscreen and art-directed pictures must not preload a wrong source.');
 echo "PASS first-view responsive media hint, own hero poster, empty and art-directed isolation.\n";
+
+$picture = array('_tag'=>'PICTURE', 'class'=>'block lux-hero-photo w-full');
+$portrait = array('_tag'=>'SOURCE', 'media'=>'(max-aspect-ratio: 1/1)', 'srcset'=>'tall.webp?v=2&key=3 640w, tall-large.webp 960w', 'sizes'=>'95vw', 'type'=>'image/webp');
+$gallery = array($picture, $portrait, $hero);
+$photo_hint = luxureat_first_view_image_preload(json_encode($gallery));
+if ($photo_hint !== '<link rel="preload" as="image" fetchpriority="high" media="(max-aspect-ratio: 1/1)" imagesrcset="tall.webp?v=2&amp;key=3 640w, tall-large.webp 960w" imagesizes="95vw" type="image/webp">'
+    . '<link rel="preload" as="image" fetchpriority="high" media="not all and (max-aspect-ratio: 1/1)" imagesrcset="phone.webp 300w, current.webp 1200w" imagesizes="100vw">')
+    throw new RuntimeException('Mirror both home photo candidate sets with exclusive media queries and no fixed URL.');
+$minimal = $gallery;
+unset($minimal[1]['type'], $minimal[1]['sizes'], $minimal[2]['sizes']);
+$minimal_hint = luxureat_first_view_image_preload(json_encode($minimal));
+if (substr_count($minimal_hint, '<link') !== 2 || str_contains($minimal_hint, 'imagesizes=') || str_contains($minimal_hint, 'type='))
+    throw new RuntimeException('Do not invent optional source sizes or a MIME type.');
+foreach (array(
+    array($picture, $portrait), array($picture, $portrait, $portrait, $hero),
+    array($picture, $portrait, array('_tag'=>'PICTURE'), $hero),
+    array($picture, array_merge($portrait, array('media'=>'(orientation: portrait), (max-width: 720px)')), $hero),
+    array($picture, array_merge($portrait, array('srcset'=>'')), $hero),
+    array($picture, $portrait, array_merge($hero, array('srcset'=>null))),
+    array($picture, $portrait, array_merge($hero, array('loading'=>'lazy'))),
+    array($picture, $portrait, $hero + array('crossorigin'=>'anonymous')),
+) as $input) if (luxureat_first_view_image_preload(json_encode($input)) !== '') throw new RuntimeException('Skip unsupported picture structures and deferred or cross-origin loads.');
+if (luxureat_first_view_image_preload(json_encode($gallery), true) !== '') throw new RuntimeException('Keep product picture selection native.');
+foreach (array('zh', 'en') as $lang) {
+    $template = file_get_contents(__DIR__ . '/../theme/pages/' . $lang . '/index.php');
+    $position = strpos($template, 'luxureat_page_image_hint();');
+    if ($position === false || $position >= strpos($template, 'luxureat_shared_head();')) throw new RuntimeException('Discover the home photo before shared scripts.');
+}
+echo "PASS responsive home portrait and landscape hints before shared scripts in both languages.\n";
 
 $thumb = array('loading'=>'lazy', 'src'=>'https://example.test/thumb.webp');
 $main = $hero + array('data-product-main-image'=>'');
@@ -158,6 +197,10 @@ try {
     $image = json_decode($view, true)[0];
     $expected = $base . 'mock-300.jpg?v=1700000001 300w, ' .
         $base . 'mock.webp?v=1700000000 768w';
+    $mobile = $base . 'mock.webp';
+    if (luxureat_image_candidates($mobile, true) !== $mobile . '?v=1700000000' ||
+        luxureat_image_candidates($set, true) !== $set || luxureat_image_candidates($mobile) !== $mobile)
+        throw new RuntimeException('A mobile poster must share its card rendition URL without changing the responsive list format.');
     if ($image !== array_merge($fixture, array('srcset'=>$expected)) || !str_contains(luxureat_first_view_image_preload($view), $expected))
         throw new RuntimeException('The hint and image must share versioned responsive candidates and a native src.');
     foreach (array($expected, $base.'mock.webp?x=1 300w', $base.'../mock.webp 768w', $base.'mock.pdf 300w',

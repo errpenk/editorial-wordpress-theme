@@ -13,7 +13,7 @@ const initHomeMarquee = (section) => {
   set.after(clone());
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let expanded = false;
-  let frame;
+  let frame = null;
   let size = 0;
   const measure = () => {
     if (expanded) return;
@@ -35,8 +35,7 @@ const initHomeMarquee = (section) => {
     }
   };
   let last = 0;
-  let inView = true;
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; last = 0; }).observe(section);
+  let inView = false;
   let remainder = 0;
   let pointer = null;
   let startX = 0;
@@ -55,7 +54,7 @@ const initHomeMarquee = (section) => {
     section.addEventListener('focusout', () => { focusedSource = false; });
   }
   const tick = (now) => {
-    if (inView && last && !hoveringSource && !focusedSource && !reducedMotion.matches && !document.hidden && pointer === null) {
+    if (last && !hoveringSource && !focusedSource && pointer === null) {
       remainder += Math.min(now - last, 50) * .045;
       const step = Math.trunc(remainder);
       if (step) { section.scrollLeft += step; wrap(); }
@@ -64,6 +63,21 @@ const initHomeMarquee = (section) => {
     last = now;
     frame = requestAnimationFrame(tick);
   };
+  // Park the loop between visits. The first frame back only sets the clock.
+  const syncMotion = () => {
+    if (inView && !expanded && !document.hidden && !reducedMotion.matches) {
+      if (frame === null) frame = requestAnimationFrame(tick);
+    } else if (frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = null;
+      last = 0;
+    }
+  };
+  new IntersectionObserver(entries => {
+    inView = entries[entries.length - 1].isIntersecting;
+    syncMotion();
+  }).observe(section);
+  reducedMotion.addEventListener('change', syncMotion);
   section.addEventListener('pointerdown', (event) => {
     if (expanded || event.pointerType === 'touch' || pointer !== null || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
     pointer = event.pointerId;
@@ -108,14 +122,13 @@ const initHomeMarquee = (section) => {
   const endTouch = () => { if (pointer === 'touch') { pointer = null; last = 0; wrap(); } };
   section.addEventListener('touchend', endTouch, {passive:true});
   section.addEventListener('touchcancel', endTouch, {passive:true});
-  document.addEventListener('visibilitychange', () => { pointer = null; last = 0; });
+  document.addEventListener('visibilitychange', () => { pointer = null; syncMotion(); });
   section.addEventListener('click', (event) => {
     if (!moved || event.detail === 0) return;
     event.preventDefault();
     event.stopPropagation();
     moved = false;
   }, true);
-  frame = requestAnimationFrame(tick);
 
   if (!section.matches('.lux-home-testimonials')) return;
   const count = set.querySelectorAll('.lux-home-testimonial-card').length;
@@ -138,14 +151,11 @@ const initHomeMarquee = (section) => {
   // Keep the control outside the scrolling viewport and preserve the reader's place.
   let position = 0;
   toggle.addEventListener('click', () => {
-    if (!expanded) {
-      cancelAnimationFrame(frame);
-      position = size ? (section.scrollLeft % size) / size : 0;
-    }
+    if (!expanded) position = size ? (section.scrollLeft % size) / size : 0;
     expanded = !expanded;
     pointer = null;
     moved = hoveringSource = focusedSource = false;
-    last = 0;
+    syncMotion();
     section.classList.toggle('is-expanded', expanded);
     toggle.setAttribute('aria-expanded', String(expanded));
     toggle.textContent = expanded ? collapse : showAll;
@@ -157,7 +167,6 @@ const initHomeMarquee = (section) => {
       section.removeAttribute('tabindex');
       measure();
       section.scrollLeft = size * (1 + position);
-      frame = requestAnimationFrame(tick);
     }
     section.scrollIntoView({ block: 'start', behavior: 'instant' });
   });

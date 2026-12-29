@@ -1154,7 +1154,7 @@
   }
   #inquiry .lux-quote-copy p, .lux-importer-invite-grid li {
     font: 400 14px/1.7 var(--lux-sans) !important;
-    text-wrap: pretty;
+    text-wrap: var(--lux-prose-wrap, pretty);
   }
   #inquiry .lux-quote-copy p + p { margin-top: 14px !important; }
   :is(#core-services,#inquiry .lux-quote-copy) p a.lux-content-link .lux-content-link-arrow { display: none !important; }

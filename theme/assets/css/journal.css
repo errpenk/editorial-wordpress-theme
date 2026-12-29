@@ -87,7 +87,7 @@
       & :is(.lux-reader-section p,.lux-reader-summary) {
         font: 400 14px/1.7 var(--lux-sans) !important;
         text-align: left !important;
-        text-wrap: pretty;
+        text-wrap: var(--lux-prose-wrap, pretty);
         letter-spacing: 0 !important;
       }
       & :is(.lux-reader-section h3,.lux-reader-section p) {
@@ -180,7 +180,7 @@
         max-width: 800px;
         margin: auto;
         text-align: center !important;
-        & p { margin-top: 20px !important; text-wrap: balance; }
+        & p { margin-top: 20px !important; text-wrap: var(--lux-prose-wrap, balance); }
       }
       & .lux-about-program-grid { margin-top: 36px !important; gap: 28px !important; }
       & .lux-about-program-grid article { padding: 0 !important; }
@@ -218,7 +218,7 @@
       }
       & .lux-about-program-inner p {
         font: 400 14px/1.6 var(--lux-sans) !important;
-        text-wrap: pretty;
+        text-wrap: var(--lux-prose-wrap, pretty);
       }
       & .lux-about-program-grid a { word-break: keep-all; }
       & .lux-product-characteristics-note:has(> details) {
