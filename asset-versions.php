@@ -6,7 +6,7 @@ return array(
     'assets/css/certification.css' => '76eea07b31ad',
     'assets/css/gallery-viewer.css' => 'bb5d5599f97d',
     'assets/css/home-critical.css' => '12e1451ae67e',
-    'assets/css/home-editorial.css' => '6c0984548623',
+    'assets/css/home-editorial.css' => 'cadab713fcae',
     'assets/css/home-watermarks-lock.css' => 'a9d444cfd3b2',
     'assets/css/import-export-catalogues.css' => 'fea9e6d40250',
     'assets/css/journal.css' => '279bb63b2869',

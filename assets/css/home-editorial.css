@@ -1202,6 +1202,19 @@
     border-radius:0 !important; transform:none !important; animation:none !important; box-shadow:none !important;
     border:0 !important; padding:0 !important; margin:0 0 20px !important; opacity:1 !important;
   }
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .lux-home-page :is(.lux-home-timeline-steps,.lux-home-advantages-grid) article { overflow:clip; }
+    /* The photo shares its card with the caption. Crop back to its original edges. */
+    .lux-home-page :is(.lux-home-timeline-steps article img,.lux-advantage-front img) {
+      clip-path:inset(0);
+      transition:scale .45s ease, clip-path .45s ease;
+      &:hover {
+        --photo-zoom:1.035;
+        scale:var(--photo-zoom);
+        clip-path:inset(calc(50% - 50% / var(--photo-zoom)));
+      }
+    }
+  }
   .lux-home-page .lux-home-timeline-steps article > span,
   .lux-home-page .lux-home-service-card::before { display:none !important; }
   .lux-home-page :is(.lux-advantage-title,.lux-home-timeline-steps h3) {
