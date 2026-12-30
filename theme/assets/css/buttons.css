@@ -1373,10 +1373,6 @@
     text-align: center !important;
     text-wrap: balance;
   }
-  @media (max-width: 767px) {
-    /* With the arrows hidden, center the title column itself. */
-    #business-partnership > .flex:first-child { align-items: center !important; }
-  }
   @media (min-width: 1024px) {
     main:has(#core-services) :is(.lux-quote-copy,.lux-importer-invite-head) > h2 { text-align: left !important; }
   }

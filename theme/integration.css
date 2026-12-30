@@ -2237,42 +2237,38 @@ body.lux-reader-open {
 .lux-gift-grid::-webkit-scrollbar {
   display: none;
 }
+/* Keep the catalogue heading above the cards and the arrows below them. */
+#business-partnership {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(24px, 2.5vw, 40px);
+}
+#business-partnership > .flex:first-child { display: contents; }
+#business-partnership > .flex:first-child > :first-child {
+  justify-self: center;
+  text-align: center;
+  text-wrap: balance;
+}
+#business-partnership h2 { margin: 0; }
+.lux-gift-nav {
+  order: 1;
+  justify-self: center;
+  gap: 12px;
+}
+@media (max-width: 1023px) {
+  /* All cards are already visible in the static grid. */
+  #business-partnership .lux-gift-nav { display: none; }
+}
 .lux-gift-nav button {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--lux-line);
-  border-radius: 50%;
-  background: var(--lux-panel);
-  color: var(--lux-tiffany);
-  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
-}
-.lux-gift-nav button:hover,
-.lux-gift-nav button:focus-visible {
-  background: var(--lux-aqua);
-  border-color: var(--lux-aqua);
-  color: var(--lux-ui-black);
-  transform: scale(1.08);
-}
-.lux-gift-nav button:active {
-  background: var(--lux-aqua);
-  border-color: var(--lux-aqua);
-  color: var(--lux-ui-black);
-  transform: scale(.98);
-}
-.lux-gift-nav button:disabled,
-.lux-gift-nav button:disabled:hover,
-.lux-gift-nav button:disabled:focus-visible {
-  cursor: not-allowed;
-  background: rgba(17, 17, 17, 0.45);
-  border-color: rgba(244,242,238,.55);
-  color: rgba(129, 216, 208, 0.55);
-  transform: none;
+  border-radius: 0;
 }
 .lux-gift-nav .lux-lucide {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .lux-products-main {
   padding-top: 0 !important;
@@ -8043,12 +8039,17 @@ input[type="search"]::-webkit-search-decoration {
 }
 .lux-channel-services header {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 70px;
-  align-items: end;
-  margin-bottom: 58px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  text-wrap: balance;
+  margin-bottom: clamp(36px, 4vw, 58px);
 }
+.lux-channel-services header h3:lang(zh) br { display: none; }
 .lux-channel-services header p {
+  max-width: 46em;
+  margin: 0;
   color: var(--lux-muted);
   font: 400 14px/1.75 var(--lux-page-heading);
 }
@@ -8256,7 +8257,6 @@ input[type="search"]::-webkit-search-decoration {
   .lux-collab-mosaic-lead,
   .lux-collab-mosaic-feature { grid-column: 1 / -1; }
   .lux-channel-collage { max-width: 680px; width: 100%; margin: 0 auto; }
-  .lux-channel-services header { grid-template-columns: 1fr; gap: 24px; }
   .lux-channel-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lux-cert-capability { grid-template-columns: 1fr; }
   .lux-cert-capability > figure { min-height: 400px; }
@@ -14763,7 +14763,8 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
   }
   /* A heading's visual role can differ from its semantic level in cards. */
   :where(h2,.lux-reader-inline-heading) { font: var(--lux-text-section) !important; }
-  :is(.lux-about-content .lux-reader-section > h3,.lux-reader-related-head h3,.lux-product-recent h3) {
+  :is(.lux-about-content .lux-reader-section > h3,.lux-reader-related-head h3,.lux-product-recent h3,
+      .lux-channel-services header h3) {
     font: var(--lux-text-section) !important;
   }
   :where(h1,#lux-article-title,#lux-reader-title,.lux-reader-archive-head h2,.lux-welcome-copy h2) {
