@@ -338,6 +338,9 @@ html[lang^="en"] .lux-new-about-copy span + span::before { content: " "; }
   .lux-new-features article::after { display: none !important; }
   .lux-new-features article img { position: static !important; width: 100%; aspect-ratio: 4/5; height: auto !important; }
   .lux-new-features article > div { position: static !important; padding: 18px 0 32px; }
+  @media (max-width: 767px) {
+    .lux-new-features article > div > span { text-align: center; }
+  }
   .lux-new-features article strong { font: 500 18px/1.35 var(--lux-sans) !important; color: #111 !important; }
   .lux-new-features article span { font: 400 14px/1.6 var(--lux-sans) !important; color: var(--lux-muted) !important; }
 }

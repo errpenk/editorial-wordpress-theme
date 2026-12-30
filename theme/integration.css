@@ -6617,9 +6617,6 @@ html[lang^="en"] .lux-partnership-cases-grid h3 {
   background: #101313;
   text-align: center;
 }
-.lux-amap-canvas .leaflet-tile-pane {
-  filter: saturate(.68) brightness(.84) contrast(1.04);
-}
 .lux-amap-canvas .leaflet-control-attribution {
   background: rgba(255, 255, 255, .78);
   font-size: 10px;
@@ -7179,16 +7176,22 @@ input[type="search"]::-webkit-search-decoration {
 .lux-exhibition-map-head > div { display: flex; gap: 22px; color: var(--lux-muted); font-size: 12px; }
 .lux-exhibition-map-head > div span { display: inline-flex; align-items: center; gap: 8px; }
 .lux-exhibition-map-head i { width: 10px; height: 10px; border-radius: 50%; }
-.lux-exhibition-map .is-upcoming { --marker-color: var(--lux-aqua); }
-.lux-exhibition-map .is-ended { --marker-color: var(--lux-champagne); }
-.lux-exhibition-map-head i { background: var(--marker-color); }
+/* Match the map key and pin numbers even when the map has no colour. */
+.lux-exhibition-map { filter: grayscale(1); }
+.lux-exhibition-map .is-upcoming { --marker-color: #111; --marker-ink: #fff; }
+.lux-exhibition-map .is-ended { --marker-color: #fff; --marker-ink: #111; }
+.lux-exhibition-map-head i { background: var(--marker-color); border: 1px solid #111; }
+.lux-exhibition-map .lux-osm-marker {
+  border-color: var(--marker-ink);
+  box-shadow: 0 1px 5px #0006;
+}
 .lux-amap-shell {
   position: relative;
   width: min(100%, 1440px);
   min-height: clamp(440px, 56vw, 680px);
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid rgba(129, 216, 208, 0.28);
+  border: 1px solid #ddd;
   background: var(--lux-panel);
 }
 .lux-amap-canvas { position: absolute; inset: 0; }
@@ -7384,7 +7387,7 @@ input[type="search"]::-webkit-search-decoration {
 @media (max-width: 560px) {
   [data-lux-caviar-controls] > div:first-child,
   .lux-caviar-search { width: 100%; min-width: 100%; }
-  .lux-map-popover { right: 14px; top: auto; bottom: 14px; transform: none; }
+  .lux-map-popover { right: 18px; top: auto; bottom: 78px; max-height: calc(100% - 96px); transform: none; }
   .lux-news-feature > figure { min-height: 260px; }
   .lux-contact-results-grid { grid-template-columns: 1fr; grid-template-rows: 300px auto repeat(4, 180px); }
   .lux-contact-results-main,
@@ -8978,10 +8981,7 @@ body {
   grid-column: 2;
   grid-row: 3;
 }
-.lux-amap-canvas,
-.lux-amap-canvas .leaflet-tile-pane {
-  filter: none !important;
-}
+.lux-amap-canvas { filter: none !important; }
 .lux-map-reset {
   right: auto;
   left: 18px;
@@ -9034,6 +9034,7 @@ body {
     right: auto;
     left: 14px;
   }
+  .lux-exhibition-map-head > div { justify-content: center; }
   .lux-exhibition-map-head > span,
   .lux-exhibition-map-head h2,
   .lux-exhibition-map-head > p,
@@ -10803,7 +10804,7 @@ body {
 .lux-amap-canvas .leaflet-control-attribution {
   box-sizing: border-box;
   width: auto !important;
-  max-width: calc(100% - 20px);
+  max-width: 100%;
   margin: 0 !important;
   padding: 3px 6px !important;
   color: #303633 !important;
@@ -14902,7 +14903,8 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
   .lux-footer-brand-main img { width: 72px !important; height: 72px !important; }
   .lux-footer, .lux-newsletter { padding-inline: var(--lux-edge) !important; }
   .lux-footer-grid { max-width: 1600px; gap: 44px; }
-  .lux-cert-card-back :is(strong,p), .lux-osm-marker > span { color: #141414 !important; }
+  .lux-cert-card-back :is(strong,p) { color: #141414 !important; }
+  .lux-osm-marker > span { color: var(--marker-ink) !important; }
   .lux-recipe-jump-nav button :is(span,b) { color: inherit !important; }
   @media (max-width: 720px) {
     .lux-page-top-hero { min-height: 78svh !important; padding-bottom: 32px !important; }
@@ -15098,6 +15100,12 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
     & .lux-recipe-library-controls button { color: #111 !important; }
     & .lux-academy-search span { border-color: #111 !important; left: 8px; }
     & .lux-academy-search span::after { background: black !important; }
+    & .lux-map-popover article {
+      background-color: #222;
+      & :is(small,strong,span) { color: white !important; }
+      & button { background: #fff !important; border-color: #fff !important; color: #111 !important; }
+      & button:is(:hover,:focus-visible) { background: #111 !important; color: #fff !important; }
+    }
     & :is(.lux-map-reset,.lux-amap-canvas.is-unavailable) { background: var(--lux-paper) !important; color: #111 !important; }
     & .lux-recent-events .lux-recent-events-inner {
       display: grid;
@@ -15116,7 +15124,12 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
         padding: clamp(20px, 2vw, 28px) 10px 18px !important;
         & > strong { order: -1; line-height: 1.4 !important; margin: 0 !important; }
         & > small { text-align: center !important; margin: 0 !important; }
-        & > span:not(.lux-narrative-link) { margin-top: 10px; text-wrap: pretty; }
+        & > span:not(.lux-narrative-link) {
+          width: min(100%, 22em);
+          margin: 10px auto 0;
+          text-align: left;
+          text-wrap: wrap;
+        }
         & > .lux-narrative-link { margin-top: 10px; padding: 0 !important; }
       }
       @media(max-width:767px) {

@@ -145,6 +145,7 @@
       }
     }
     @media (max-width:767px) {
+      & > .lux-recipe-library { padding-inline: 16px !important; }
       & #italian-flavor-recipes .lux-recipe-jump-nav { grid-template-columns: minmax(0,1fr); }
       & > :is(.lux-olive-recipe-editorial,.lux-recipe-theme) :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) {
         display: flex !important; flex-direction: column; gap: 32px !important; max-width: calc(100% - 32px) !important;
