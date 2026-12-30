@@ -45,8 +45,19 @@ function luxureat_shared_post($role, $lang, $public = true) {
 function luxureat_shared_html($role, $lang) {
     $post = luxureat_shared_post($role, $lang);
     $html = $post ? do_blocks($post->post_content) : '';
-    if ($role !== 'newsletter' && strpos($role, 'footer-') !== 0) return $html;
     if (stripos($html, '<img') === false) return $html;
+    if ($role === 'header-logo' && stripos($html, '<picture') === false) {
+        $tags = new WP_HTML_Tag_Processor($html);
+        if (!$tags->next_tag('IMG') || $tags->get_attribute('srcset') !== null || $tags->get_attribute('sizes') !== null ||
+            $tags->get_attribute('crossorigin') !== null) return $html;
+        $src = (string) $tags->get_attribute('src');
+        static $logos = array();
+        $attrs = $logos[$src] ??= luxureat_header_logo_candidates($src);
+        if (!$attrs) return $html;
+        foreach ($attrs as $key => $value) $tags->set_attribute($key, $value);
+        return $tags->get_updated_html();
+    }
+    if ($role !== 'newsletter' && strpos($role, 'footer-') !== 0) return $html;
 
     // Keep src intact for the welcome dialog and guide that reuse social icons.
     $tags = new WP_HTML_Tag_Processor($html);

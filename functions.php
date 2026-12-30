@@ -1450,7 +1450,8 @@ function luxureat_static_delay_analytics($tag, $handle, $src) {
     $path = luxureat_static_current_path();
     $aliases = luxureat_static_aliases();
     $path = isset($aliases[$path]) ? $aliases[$path] : ($path === '' ? 'zh' : $path);
-    if ($handle === 'google_gtagjs' && isset(luxureat_static_routes()[$path])) {
+    if (in_array($handle, array('google_gtagjs', 'googlesitekit-events-provider-content-events'), true)
+        && isset(luxureat_static_routes()[$path])) {
         return '<template data-lux-analytics-scripts>' . $tag . '</template>';
     }
     return $tag;
@@ -1718,7 +1719,7 @@ add_filter('the_generator', '__return_empty_string');
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="e4d855515366c602d4e889771e9471eba1fb18c8">' . "\n";
+    echo '<meta name="luxureat-build" content="1919becb01bc46e0120dabd9a08906093f8452d5">' . "\n";
 }, 1);
 
 function luxureat_static_remove_xmlrpc_pingbacks($methods) {
@@ -1814,7 +1815,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => 'e4d855515366c602d4e889771e9471eba1fb18c8',
+        'build' => '1919becb01bc46e0120dabd9a08906093f8452d5',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
