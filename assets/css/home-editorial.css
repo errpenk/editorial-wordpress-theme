@@ -1623,3 +1623,23 @@
     }
   }
 }
+
+/* Shared spacing applies below the photos. Leave the overlay grid intact. */
+@layer lux-spacing {
+  .lux-home-project-cta { margin-top: var(--lux-action-gap) !important; }
+  :is(.lux-home-partnership-manufacturing-head-copy,.lux-home-partnership-process-inner > header) h2:has(+ p) {
+    margin-bottom: var(--lux-title-gap) !important;
+    & + p { margin-top: 0 !important; }
+  }
+  :is(.lux-home-service-card,.lux-topic-preview-card) h3 { margin-bottom: var(--lux-caption-gap) !important; }
+  .lux-home-service-card > div { padding-top: var(--lux-picture-gap) !important; }
+  .lux-home-timeline-steps article p, .lux-advantage-copy { margin-top: var(--lux-caption-gap) !important; }
+  .lux-home-timeline-steps article p { text-align: center !important; }
+  .lux-home-services, #selected-products { padding-top: var(--lux-section-space) !important; }
+  .lux-home-services-inner > header, .lux-home-topic-preview-inner > header, .lux-advantages-head {
+    margin-bottom: var(--lux-media-space) !important;
+  }
+  .lux-home-page :is(.lux-home-topic-preview, .lux-home-advantages, .lux-home-timeline,
+      .lux-home-testimonials, .lux-home-inline-newsletter, #china-partnership) { padding-block: var(--lux-section-space) !important; }
+  .lux-home-services { padding-bottom: 0 !important; }
+}
