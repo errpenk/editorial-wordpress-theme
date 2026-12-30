@@ -409,8 +409,16 @@ async function initLuxReader() {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
-      const resetView = () => map.fitBounds(chinaBounds, { padding: [24, 24], animate: true });
+      // Centre the shorter desktop map between Shanghai and Guangzhou.
+      const desktop = matchMedia("(min-width: 768px)");
+      const resetView = () => desktop.matches
+        ? map.setView([27.2, 117.5], 5)
+        : map.fitBounds(chinaBounds, { padding: [24, 24], animate: true });
       resetView();
+      desktop.addEventListener("change", () => {
+        map.invalidateSize();
+        resetView();
+      });
       groups.forEach((group) => {
         const ended = group.events.every((event) => event.isEnded);
         const city = group.events.map((event) => event[lang].city).filter((value, index, values) => values.indexOf(value) === index).join("、");

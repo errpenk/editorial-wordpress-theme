@@ -460,11 +460,10 @@ html[lang^="zh"] .lux-brand-news-reader .lux-brand-news-copy .lux-news-services 
   }
   [data-text-kind="event"] .lux-event-reader {
     display: grid !important;
-    grid-template-columns: minmax(0,1fr) min(24vw,300px);
+    grid-template-columns: minmax(0,1fr);
     gap: var(--reading-gap);
     & :is(.lux-event-reader-layout,.lux-event-reader-article) { display: contents !important; }
     & .lux-event-reader-intro { grid-column: 1 / -1; gap: 0 !important; }
-    & .lux-event-reader-copy { grid-column: 1; margin-left: var(--reading-inset); }
     & .lux-event-reader-meta {
       display: grid;
       gap: 24px;
@@ -472,9 +471,19 @@ html[lang^="zh"] .lux-brand-news-reader .lux-brand-news-copy .lux-news-services 
       text-transform: none;
       overflow-wrap: anywhere;
     }
-    & .lux-event-reader-index { grid-column: 2; margin-right: var(--reading-inset); }
+    @media (min-width: 1241px) {
+      /* Give the lead and body one centre line, regardless of either sidebar's content. */
+      --reading-col: min(800px, 100% - 600px);
+      grid-template-columns: minmax(0,1fr) var(--reading-col) minmax(0,1fr);
+      & .lux-event-reader-copy { display: contents !important; }
+      & .lux-event-reader-copy > div { grid-column: 2; min-width: 0; }
+      & :is(.lux-event-reader-meta,.lux-event-reader-index) {
+        width: min(100% - var(--reading-inset), 300px);
+      }
+      & .lux-event-reader-meta { grid-column: 1; justify-self: end; }
+      & .lux-event-reader-index { grid-column: 3; }
+    }
     @media (max-width: 1240px) {
-      grid-template-columns: minmax(0,1fr);
       & :is(.lux-event-reader-copy,.lux-event-reader-index) {
         width: var(--reading-col) !important;
         margin-inline: auto !important;
