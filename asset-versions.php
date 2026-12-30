@@ -2,7 +2,7 @@
 defined('ABSPATH') || exit;
 return array(
     'assets/css/blog-welcome.css' => 'f589857c0e32',
-    'assets/css/buttons.css' => 'f575f126003f',
+    'assets/css/buttons.css' => '7c4132504365',
     'assets/css/certification.css' => '76eea07b31ad',
     'assets/css/gallery-viewer.css' => 'bb5d5599f97d',
     'assets/css/home-critical.css' => '12e1451ae67e',
@@ -69,5 +69,5 @@ return array(
     'assets/js/reader-share.js' => '6cd79d6f4fe0',
     'assets/js/search.js' => '6cd79d6f4fe0',
     'assets/js/welcome.js' => '6cd79d6f4fe0',
-    'integration.css' => 'cd2efe35fe70',
+    'integration.css' => '1c5d47dee6a4',
 );
