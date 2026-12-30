@@ -15103,8 +15103,16 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
     & .lux-map-popover article {
       background-color: #222;
       & :is(small,strong,span) { color: white !important; }
-      & button { background: #fff !important; border-color: #fff !important; color: #111 !important; }
-      & button:is(:hover,:focus-visible) { background: #111 !important; color: #fff !important; }
+      & [data-event-open] {
+        justify-self: start;
+        padding: 9px 14px;
+        border: 1px solid #fff !important;
+        background: #fff !important;
+        color: #111 !important;
+        font-weight: 600;
+        text-decoration: none;
+        &:is(:hover,:focus-visible) { background: #111 !important; color: #fff !important; }
+      }
     }
     & :is(.lux-map-reset,.lux-amap-canvas.is-unavailable) { background: var(--lux-paper) !important; color: #111 !important; }
     & .lux-recent-events .lux-recent-events-inner {
