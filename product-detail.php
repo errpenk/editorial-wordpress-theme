@@ -85,6 +85,11 @@ function luxureat_render_product_detail($id, $lang) {
         return '<a href="#lux-product-' . esc_attr($target) . '"><span>' . esc_html($full) . '</span><span>' . esc_html($short) . '</span></a>';
     };
     $summary_link = !empty($product['bodySlots']['summaryHtml']) ? $jump('information', 'product-overview') : '';
+    $format_overview = '';
+    if (!empty($product['formats']) && ($product['category'] ?? '') === 'packaging') {
+        $format_overview = $summary_link;
+        $summary_link = '';
+    }
     if (strpos($product['bodySlots']['summaryHtml'] ?? '', 'id="lux-product-label"') !== false) $summary_link .= $jump('label', 'product-label');
     if (!empty($product['bodySlots']['faqHtml'])) $summary_link .= $jump('faq', 'product-faq');
     if ($summary_link) $summary_link = '<div class="lux-product-jumps">' . $summary_link . '</div>';
@@ -160,7 +165,9 @@ function luxureat_render_product_detail($id, $lang) {
     <?php if ($meta): ?><span><?php echo esc_html(implode(' · ', $meta)); ?></span><?php endif; ?>
     <h1 id="lux-product-title"><?php echo preg_replace('~\d+(?:[.,]\d+)?[\s\x{a0}]*(?:kg|g|ml)\b~iu', '<span class="lux-quantity">$0</span>', esc_html($product['title'])); ?></h1>
     <?php if ($price !== ''): ?><strong class="lux-product-price is-inquiry"><?php echo esc_html($price); ?></strong><?php endif; ?>
-    <?php if (!empty($product['formats'])): ?><div class="lux-product-formats" data-product-formats><label><?php echo esc_html($labels['product-format'] ?? ''); ?><select data-product-format<?php if (empty($labels['product-format'])): ?> aria-label="<?php echo esc_attr($copy('选择包装规格', 'Choose a packaging format')); ?>"<?php endif; ?>><?php foreach ($product['formats'] as $format): ?><option value="<?php echo esc_attr($format['id']); ?>" data-details="<?php echo esc_attr($format['details']); ?>"<?php echo selected($format['id'], $product['defaultFormat'], false); ?>><?php echo esc_html($format['label']); ?></option><?php endforeach; ?></select></label><p data-format-details><?php foreach ($product['formats'] as $format) if ($format['id'] === $product['defaultFormat']) echo esc_html($format['details']); ?></p></div><?php endif; ?>
+    <?php if (!empty($product['formats'])): ?><div class="lux-product-formats" data-product-formats><label><?php echo esc_html($labels['product-format'] ?? ''); ?><select data-product-format<?php if (empty($labels['product-format'])): ?> aria-label="<?php echo esc_attr($copy('选择包装规格', 'Choose a packaging format')); ?>"<?php endif; ?>><?php foreach ($product['formats'] as $format): ?><option value="<?php echo esc_attr($format['id']); ?>" data-details="<?php echo esc_attr($format['details']); ?>"<?php echo selected($format['id'], $product['defaultFormat'], false); ?>><?php echo esc_html($format['label']); ?></option><?php endforeach; ?></select></label><p data-format-details><?php foreach ($product['formats'] as $format) if ($format['id'] === $product['defaultFormat']) echo esc_html($format['details']); ?></p>
+        <?php if ($format_overview): ?><div class="lux-product-jumps lux-format-overview"><?php echo $format_overview; ?></div><?php endif; ?>
+    </div><?php endif; ?>
     <?php if ($buy !== '' || $quote !== ''): ?>
     <div class="lux-product-purchase">
         <?php if ($buy !== ''): ?>
