@@ -1,11 +1,11 @@
-# Yoast 中文分词插件
+# Chinese text analysis for Yoast
 
-插件文件为 [luxureat-yoast-chinese.php](luxureat-yoast-chinese.php)，原安装位置为 `wp-content/plugins/luxureat-yoast-chinese/luxureat-yoast-chinese.php`。它独立于主题发布。
+This [WordPress plugin](luxureat-yoast-chinese.php) ships separately from the theme. Keep its installed path at `wp-content/plugins/luxureat-yoast-chinese/luxureat-yoast-chinese.php`.
 
-当 WordPress 编辑器中的记录标记为中文时，插件使用浏览器的 `Intl.Segmenter` 给 Yoast 提供分词后的分析副本。它保留作者设置的焦点关键词，在分析副本中把中文句末标点转换成 Yoast 分词器可以识别的分隔符。
+When an editor opens a record marked as Chinese, the plugin uses the browser's `Intl.Segmenter` to prepare a copy for Yoast. It preserves the author's focus keyphrase and maps Chinese sentence endings to separators that Yoast recognizes.
 
-插件不改文章原文、前台 HTML、英文记录或评分标准。Yoast 负责计算和保存分数。分析取决于浏览器支持情况。
+The original post, public HTML, English records and scoring rules remain unchanged. Yoast calculates and stores the scores. Segmentation depends on browser support.
 
-在仓库根目录运行 `node integrations/qa/verify_yoast_chinese.cjs`。测试检查关键词、小数、长句和中英文句子边界。
+Run `node integrations/qa/verify_yoast_chinese.cjs` from the repository root to check keyphrases, decimals, long sentences and Chinese and English sentence boundaries.
 
-接口参考见 [Yoast 内容分析扩展](https://developer.yoast.com/customization/yoast-seo/adding-custom-data-analysis/)。
+See [Yoast's content analysis extension guide](https://developer.yoast.com/customization/yoast-seo/adding-custom-data-analysis/).

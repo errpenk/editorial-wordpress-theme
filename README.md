@@ -1,39 +1,43 @@
-# LuxurEat 露意膳 · 新版 WordPress 主题
+# Editorial Theme Lab
 
-这里独立维护 [LuxurEat 官网](https://luxureat.cn/) 的新版中英文主题。代码从当前线上版本单独建库，Git 历史从这套样式开始。可以直接克隆本仓库构建，无需检出其他仓库或子模块。
+A bilingual WordPress theme for product catalogs, articles and recipes. PHP reads published records from WordPress, CSS sets the layout at each screen size, and JavaScript adds interactions such as gallery navigation and product comparison.
 
-## 主题与内容
+## Explore the code
 
-- `theme/pages/` 与 `theme/layouts/` 提供中英文页面模板和文章阅读布局。
-- `theme/assets/css/`、`theme/integration.css` 与 `theme/assets/js/` 负责样式、响应式布局与交互。中文使用系统字体。
-- `theme/*.php` 连接 WordPress 的菜单、产品、文章、媒体与后台编辑功能。商品图、Logo、正文等由 WordPress 提供，安装包没有业务内容备份。
-- `scripts/`、`tools/` 和 `qa/` 负责构建和离线验证。
-- [integrations/](integrations/) 保存运行稳定性插件、Yoast 中文分词插件及 Tawk 知识库恢复配置。该目录不进入主题包，单独更新它不会触发主题发布。
+| Feature | Start here | What to look for |
+| --- | --- | --- |
+| Bilingual pages | [Routes](theme/routes.php) · [Page templates](theme/pages/) · [Reading layouts](theme/layouts/) | How English and Chinese pages share a layout while keeping their own navigation and copy |
+| Responsive design | [Shared CSS](theme/integration.css) · [Component styles](theme/assets/css/) | Separate spacing rules for images, captions, text and buttons, with system fonts for Chinese |
+| Product galleries | [Product view](theme/product-detail.php) · [Scripts](theme/assets/js/) · [Gallery tests](qa/verify_product_gallery.cjs) | How the theme presents product images and handles interaction |
+| Content updates | [Content runtime](theme/content-runtime.php) · [Shared blocks](theme/shared-content.php) | How edits and deletions invalidate cached content |
+| Releases | [Build scripts](scripts/) · [Offline tests](qa/) · [GitHub Actions workflow](.github/workflows/publish-theme.yml) | How a source commit becomes an installable theme |
 
-## 本地构建
+For a small example, open the [English](theme/pages/en/new.php) and [Chinese](theme/pages/zh/new.php) new arrivals templates side by side. Follow the shared spacing rules in [integration.css](theme/integration.css) to see how the image margins and button spacing change on phones.
 
-使用 Node.js 22、npm、PHP 8.2 或以上、Python 3 和 zip。在仓库根目录运行以下命令。
+## Build and test locally
+
+Use Node.js 22, npm, PHP CLI 8.2 or later, Python 3 and `zip`. Run these commands from the repository root.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run check
 ```
 
-构建目录为 `.deploy/luxureat-static/`，WordPress 安装包为 `.deploy/luxureat-static-theme.zip`。安装包沿用现有主题标识，方便与站点配置兼容。空白 WordPress 安装没有官网的图文、菜单或媒体。
+The check builds the theme, validates the package and runs the PHP and JavaScript tests offline. The unpacked theme and the installation ZIP appear in `.deploy/`. Keep the generated directory name and package identifiers intact so existing WordPress installations can recognize updates.
 
-## 单仓库自动发布
+WordPress owns the menus, product data, articles, logos and media. A fresh installation needs its own content. The [standalone integrations](integrations/) have separate installation and test instructions.
 
-| 分支 | 用途 |
-| --- | --- |
-| [source](https://github.com/errpenk/luxureat-wordpress-theme/tree/source) | 默认分支。在这里维护新版主题源码、测试和发布流程。 |
-| [main](https://github.com/errpenk/luxureat-wordpress-theme/tree/main) | WordPress 安装分支。由 GitHub Actions 生成，根目录直接包含 style.css 和 functions.php。 |
+## Release a change
 
-向 `source` 推送主题或构建相关变更后，[发布流程](https://github.com/errpenk/luxureat-wordpress-theme/actions/workflows/publish-theme.yml) 运行 PHP 检查、构建和离线测试。通过后，流程将已验证的主题包解压发布至 `main`，再由 Deployer for Git 拉取该分支并更新官网。拉取请求只运行检查。仅修改仓库说明不会更新网站。
+1. Make changes on `source`, the default branch. Pull requests run checks only.
+2. A push that changes the theme, build tools, tests or release workflow starts GitHub Actions. Documentation changes alone leave the site untouched.
+3. After verification, the workflow confirms the source revision is current and publishes the tested files to `main`. That branch contains the installable theme with `style.css` and `functions.php` at its root.
+4. Deployer for Git installs the theme from `main`. The workflow checks the build ID, key assets and page cache on the home, product, blog and recipe pages in both languages.
 
-源码与安装文件使用独立分支历史。请勿在两个分支间发起合并，也不要直接修改 `main`。回退代码时在 `source` 撤销变更并重新发布。业务图文在 WordPress 里维护和恢复。
+Keep the two branch histories separate. Avoid direct edits to `main` and merges between branches. To roll back a code change, revert it on `source` and publish again. Restore editorial content in WordPress.
 
-## 发布核验
+## Deployment safeguards
 
-每次安装包包含对应的源码提交号。任务会核对中英文首页、产品、博客及食谱页面的版本、脚本和缓存。遇到访问限制、超时或服务器错误即停止检查。若安装未获确认，请先查看 WordPress 中的部署日志与线上版本，避免重复安装。
-
-仓库使用内置的 GitHub Actions 令牌更新 `main`。仅发布步骤使用 `WORDPRESS_DEPLOY_URL` 密钥通知 WordPress。不要再配置对所有分支生效的推送 Webhook。更换站点时，须一起核对域名、主题目录、WordPress 部署分支和密钥。
+- GitHub Actions uses its built-in token to update `main`. Only the installation step receives the `WORDPRESS_DEPLOY_URL` secret. Avoid a second webhook that deploys every push.
+- If the installation result is unclear, check the WordPress deployment log and public build ID before requesting another install. Stop verification on access restrictions, timeouts or server errors.
+- When moving an installation, review the domain, repository path, theme directory, deployment branch and secret together.
