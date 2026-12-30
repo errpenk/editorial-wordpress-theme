@@ -29,8 +29,10 @@ async function load({response=record,ok=true,error}={}) {
   const results={innerHTML:''};
   const c={Map,text:(zh,en)=>en,escape,results};
   vm.runInNewContext(extract('  const renderTable =','  const refresh =')+'\nglobalThis.render=renderTable;',c);
-  c.render([{id:'en-a',title:'A <script>',image:'',rows:new Map([['ingredients',{label:'Ingredients',value:'Sugar & water',notes:['Pending <confirmation>']}],['storage',{label:'Storage',value:'Cool',notes:[]}]])},{id:'en-b',title:'B',image:'',rows:new Map([['ingredients',{label:'Ingredients',value:'Cocoa',notes:[]}]])}]);
+  c.render([{id:'en-a',title:'A <script>',image:'/uploads/sample.webp',rows:new Map([['ingredients',{label:'Ingredients',value:'Sugar & water',notes:['Pending <confirmation>']}],['storage',{label:'Storage',value:'Cool',notes:[]}]])},{id:'en-b',title:'B',image:'',rows:new Map([['ingredients',{label:'Ingredients',value:'Cocoa',notes:[]}]])}]);
   assert(results.innerHTML.includes('Not Provided'));assert(results.innerHTML.includes('<small>Pending &lt;confirmation&gt;</small>'));assert(results.innerHTML.includes('A &lt;script&gt;'));assert(!results.innerHTML.includes('<script>'));assert.equal((results.innerHTML.match(/scope="col"/g)||[]).length,3);assert.equal((results.innerHTML.match(/scope="row"/g)||[]).length,2);
+  assert.match(results.innerHTML, /class="lux-compare-product-image"><img [^>]+><\/div>\s*<button [^>]*data-compare-remove="en-a"/,
+    'The remove button must stay outside the clipped photo frame');
   const field = label => [label, {label, value: 'Example', notes: []}];
   c.render([{id:'en-a', title:'A', rows:new Map([field('Only A'), field('Common')])},
     {id:'en-b', title:'B', rows:new Map([field('Common'), field('Only B')])}]);

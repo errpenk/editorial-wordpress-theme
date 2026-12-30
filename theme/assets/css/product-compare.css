@@ -64,9 +64,18 @@ html[lang] body .lux-compare-table :is(th, td, strong, p) { font: 400 14px/1.6 v
 .lux-compare-table tbody th { z-index: 1; background: var(--lux-panel); color: var(--lux-ink); }
 .lux-compare-table tbody td { background: var(--lux-paper); }
 .lux-compare-table tbody tr:nth-child(even) td { background: var(--lux-panel); }
-.lux-compare-product-image { position: relative; width: 112px; height: 112px; margin: 0 0 12px; }
+/* Only the photo is clipped by the product cover frame. */
+.lux-compare-media { display: flex; align-items: flex-start; margin-bottom: 12px; }
+.lux-compare-product-image { flex: none; width: 112px; height: 112px; }
 .lux-compare-product-image img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; background: var(--lux-paper); user-select: none; }
-.lux-compare-dialog .lux-compare-remove { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 1px solid var(--lux-line); border-radius: 50%; background: var(--lux-panel); }
+.lux-compare-dialog .lux-compare-remove {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; padding: 0;
+  color: #00877e; background: transparent; border: 0;
+}
+.lux-compare-dialog .lux-compare-remove:is(:hover, :focus-visible, :active) {
+  color: #005e59; background: transparent;
+}
 html[lang] body .lux-compare-table thead strong { color: var(--lux-ink); display: block; font-size: 16px !important; line-height: 1.35 !important; }
 html[lang] body .lux-compare-table small { display: block; margin-top: 8px; color: var(--lux-muted); font: 400 12px/1.5 var(--lux-zh-body, var(--lux-en-body, serif)) !important; }
 @media (min-width: 641px) {
@@ -112,7 +121,6 @@ html[lang] body .lux-compare-table small { display: block; margin-top: 8px; colo
   .lux-compare-table { --lux-compare-label: 112px; }
   .lux-compare-table :is(th, td) { padding: 12px; }
   .lux-compare-product-image { width: 84px; height: 84px; }
-  .lux-compare-dialog .lux-compare-remove { width: 40px; height: 40px; min-height: 40px; }
   html[lang] body .lux-compare-table thead strong { font-size: 14px !important; }
 }
 body.lux-menu-open .lux-compare-tray { z-index: 40; }
