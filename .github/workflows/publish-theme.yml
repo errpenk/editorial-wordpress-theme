@@ -13,6 +13,12 @@ on:
   pull_request:
     branches: [source]
   workflow_dispatch:
+    inputs:
+      use_arm:
+        description: Use GitHub-hosted Ubuntu Arm64 for this run
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: editorial-theme-${{ github.ref }}
@@ -23,7 +29,7 @@ permissions:
 
 jobs:
   theme:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.use_arm == true && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -54,7 +60,7 @@ jobs:
   publish:
     needs: theme
     if: github.repository == 'errpenk/luxureat-wordpress-theme' && github.ref == 'refs/heads/source' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.use_arm == true && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: write
