@@ -69,5 +69,5 @@ return array(
     'assets/js/reader-share.js' => '73db37d0ae59',
     'assets/js/search.js' => '73db37d0ae59',
     'assets/js/welcome.js' => '73db37d0ae59',
-    'integration.css' => 'c308ba88bf06',
+    'integration.css' => '27009217bbcf',
 );
