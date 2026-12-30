@@ -324,10 +324,12 @@
 .lux-home-page .lux-home-why-metrics > div { text-align: center; }
 .lux-home-page .lux-home-why-metrics > div::before { left: 50%; transform: translateX(-50%); }
 .lux-home-page .lux-home-why-metrics span { font-size: 15px; }
-.lux-home-page .lux-home-why-actions { display: flex; grid-column: 1 / -1; justify-content: center; gap: clamp(24px, 3vw, 44px); margin-top: 0; }
-.lux-home-page .lux-home-why-actions a { display: inline-flex; min-width: 220px; align-items: center; justify-content: center; border: 1px solid var(--lux-tiffany); color: var(--lux-tiffany); transition: background .2s ease, color .2s ease; }
-.lux-home-page .lux-home-why-actions a:is(:hover, :focus-visible) { background: var(--lux-aqua); color: var(--lux-ui-black); }
-@media (max-width: 600px) { .lux-home-page .lux-home-why-actions { flex-wrap: wrap; gap: 12px; } .lux-home-page .lux-home-why-actions a { min-width: min(100%, 220px); } }
+.lux-home-page .lux-home-why-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px auto 0;
+}
 .lux-home-page .lux-home-partnership-manufacturing-head { min-height: 0; }
 .lux-home-page .lux-home-partnership-manufacturing-head-copy { width: 100%; text-align: center; }
 .lux-home-page .lux-home-partnership-manufacturing-head-copy p { max-width: 880px; margin-inline: auto; font-size: 20px !important; }
@@ -439,8 +441,6 @@
 .lux-home-page .lux-home-why-actions { grid-column: 2; }
 @media (max-width: 900px) { .lux-home-page .lux-home-why-actions { grid-column: 1 / -1; } }
 
-.lux-home-page .lux-home-why-copy .lux-home-why-actions { margin-top: 20px; }
-
 /* Extend the same hero video behind the exhibition strip. */
 .lux-home-page .lux-home-hero { overflow: visible; }
 .lux-home-page .lux-home-hero > .absolute { bottom: calc(-1 * var(--lux-exhibition-overlap, 240px)); overflow: clip; }
@@ -474,10 +474,6 @@
 }
 .lux-home-page .lux-home-testimonials.is-expanded .lux-home-testimonial-card {
   width: auto; min-width: 0; min-height: 0; border: 1px solid var(--lux-line);
-}
-@media (max-width: 600px) {
- .lux-home-page .lux-home-why-copy .lux-home-why-actions { flex-wrap: nowrap; gap: 12px; }
- .lux-home-page .lux-home-why-actions a { min-width: 0; flex: 1; padding-inline: 8px; }
 }
 
 .lux-home-page :is(.lux-home-testimonials,.lux-home-exhibitions) { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; scroll-behavior: auto !important; scroll-snap-type: none; }
@@ -958,14 +954,6 @@
     font:400 14px/20px var(--lux-sans) !important; letter-spacing:0 !important;
   }
   #china-partnership .lux-home-why-metrics strong { margin-right:4px !important; font-weight:500 !important; }
-  #china-partnership .lux-home-why-actions { display:flex !important; justify-content:center; gap:40px !important; margin:24px auto 0 !important; }
-  #china-partnership .lux-home-why-actions a, .lux-home-partnership-process-inner > a {
-    flex:none !important; min-width:0 !important; width:auto !important;
-    padding:10px 0 !important; color:inherit !important;
-    font:500 14px/18px var(--lux-sans) !important;
-    border:0 !important; background:none !important; text-decoration:none !important;
-  }
-  #china-partnership .lux-home-why-actions a:is(:hover,:focus-visible) { color:var(--lux-tiffany) !important; }
 
   /* Keep each photograph and film independently accessible in the horizontal story. */
   .lux-home-page .lux-home-partnership-manufacturing {
@@ -1203,12 +1191,6 @@
   .lux-home-page .lux-home-global-reach :is(li,img) {
     width:24px !important; height:24px !important; margin:0 !important; border:none !important; box-shadow:none !important; transform:none !important;
   }
-  .lux-home-page .lux-home-partnership-process-inner > a {
-    padding:0 0 4px !important; border:0 !important;
-    min-height:0 !important; min-width:0 !important; height:auto !important; width:fit-content !important;
-    background:transparent !important; color:#fff !important; font:500 14px/20px var(--lux-sans) !important;
-  }
-  .lux-home-page .lux-home-partnership-process-inner a:is(:hover,:focus-visible) { color:var(--lux-aqua) !important; }
   .lux-home-page .lux-market-pagination { gap:4px !important; margin-top:20px !important; }
   .lux-home-page .lux-market-pagination button { border:0 !important; background:transparent !important; }
   .lux-home-page .lux-market-pagination button span { width:100% !important; height:2px !important; border-radius:0 !important; background:#fff7 !important; }
@@ -1584,15 +1566,15 @@
   }
 }
 
-/* Shared outline controls on dark photography and the light catalogue. */
+/* Shared outline controls on photography and light backgrounds. */
 @layer lux-studio {
-  .lux-home-page :is(.lux-home-hero-actions, .lux-home-maison-actions, .lux-feature-intro) {
+  .lux-home-page :is(.lux-home-hero-actions, .lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
     --home-pair-width: 184px;
   }
-  .lux-home-page:lang(en) :is(.lux-home-maison-actions, .lux-feature-intro) {
+  .lux-home-page:lang(en) :is(.lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
     --home-pair-width: 230px;
   }
-  .lux-home-page .lux-home-selected-products {
+  .lux-home-page :is(.lux-home-selected-products, .lux-home-why-actions) {
     --home-edge: #111;
     --home-inverse: #fff;
     --home-action-bg: transparent;
@@ -1600,7 +1582,8 @@
   html[lang] .lux-home-page :is(
     .lux-home-hero-actions > .lux-home-hero-action, .lux-elixir-actions > a,
     .lux-home-selected-products > div:first-of-type > a, .lux-home-project-cta,
-    .lux-home-maison-actions > a, .lux-feature-intro > a
+    .lux-home-maison-actions > a, .lux-feature-intro > a,
+    .lux-home-why-actions > a, .lux-home-partnership-process-inner > a
   ) {
     display: inline-flex !important;
     align-items: center;
@@ -1630,12 +1613,12 @@
     }
   }
   @media (max-width: 767px) {
-    html[lang] .lux-home-page :is(.lux-home-hero-actions, .lux-home-maison-actions, .lux-feature-intro) {
+    html[lang] .lux-home-page :is(.lux-home-hero-actions, .lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
       --home-pair-width: min(164px, 50vw - 28px);
       --home-inset: 6px;
       column-gap: 12px !important;
     }
-    .lux-home-page:lang(en) :is(.lux-home-maison-actions, .lux-feature-intro) {
+    .lux-home-page:lang(en) :is(.lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
       --home-action-height: 62px;
     }
   }
