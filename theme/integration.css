@@ -13050,7 +13050,8 @@ html[lang] body .lux-brand-news-reader .lux-brand-news-copy p {
   font-size: 15px !important;
   line-height: 1.9 !important;
 }
-html[lang] body p.lux-further-reading {
+/* Framed links use the outer spacing defined in reader-share.css. */
+html[lang] body p.lux-further-reading:not(.lux-product-reference, .lux-editorial-reference) {
   margin-top: 0 !important;
   padding-top: 3em;
   padding-top: 2lh;
