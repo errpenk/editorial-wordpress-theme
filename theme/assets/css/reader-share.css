@@ -77,16 +77,9 @@ html[lang^="zh"] .lux-academy-reader .lux-reader-copy figure figcaption {
 
 /* Use the same grid in WordPress articles, native news tables and in-page readers. */
 .lux-reader-table-wrap {
-  container-type: inline-size;
   max-width: 100%;
   margin: 28px 0;
   border: 1px solid #c9c9c9;
-}
-/* Query the full-width text column when available. Containment on its
-   scroller can leave WebKit using desktop type after the viewport shrinks. */
-@supports selector(:has(> table)) {
-  :is(.lux-cms-prose, .lux-reader-copy, .wp-block-table):has(> .lux-reader-table-wrap) { container-type: inline-size; }
-  :is(.lux-cms-prose, .lux-reader-copy, .wp-block-table) > .lux-reader-table-wrap { container-type: normal; }
 }
 .lux-reader-table-wrap:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .lux-reader-table-wrap table {
@@ -130,7 +123,9 @@ html[lang] body :is(.lux-reader-table-wrap, .lux-cms-prose > table) :is(th,td) :
 }
 html[lang] body .lux-reader-table-wrap th a.lux-content-link { color: inherit !important; }
 html[lang] body .lux-reader-table-wrap th .lux-content-link-arrow { display: none !important; }
-@container (max-width: 657px) {
+/* The reading column has 26px side insets and two 1px borders here.
+   Use viewport queries so WebKit also updates article type on repeated resizes. */
+@media (max-width: 711px) {
   .lux-reader-table-wrap table { min-width: calc(112px + (var(--lux-table-columns, 3) - 1) * 156px); }
   .lux-reader-table-wrap tr > :first-child { width: 112px; }
   html[lang] body .lux-reader-table-wrap :is(th,td) { padding: 10px; }
@@ -139,7 +134,7 @@ html[lang] body .lux-reader-table-wrap th .lux-content-link-arrow { display: non
 /* Recipe label/value rows fit even a narrow phone without horizontal scrolling. */
 .lux-reader-table-wrap table.lux-recipe-data { min-width: 0; }
 .lux-reader-table-wrap table.lux-recipe-data th[scope="row"] { width: 36%; }
-@container (max-width: 364px) {
+@media (max-width: 414px) {
   html[lang^="en"] body .lux-reader-table-wrap table.lux-recipe-data th[scope="row"] {
     width: 130px;
     padding-inline: 8px;
