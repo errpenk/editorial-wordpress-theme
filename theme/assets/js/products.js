@@ -1579,7 +1579,7 @@ function luxUpgradeProductSpecs(body, lang) {
 
 function luxBindProductOverview(body, lang) {
   const table = body.querySelector(".lux-product-summary-table > table");
-  if (!table || typeof ResizeObserver === "undefined") return;
+  if (!table || typeof ResizeObserver === "undefined" || body.querySelector(".lux-format-overview")) return;
   const remaining = Array.from(table.querySelectorAll(":scope > tbody > tr")).slice(4);
   if (remaining.length < 2) return;
 
@@ -1772,8 +1772,10 @@ function initLuxProductDetails() {
       if (!full || !short) return "";
       return `<a href="#lux-product-${target}" data-product-summary-link><span>${luxEscapeProductHtml(full)}</span><span>${luxEscapeProductHtml(short)}</span></a>`;
     };
+    const overview = product.bodySlots?.summaryHtml && jump("information", "product-overview");
+    const formatOverview = product.formats?.length && product.category === "packaging" && overview;
     const jumps = [
-      product.bodySlots?.summaryHtml && jump("information", "product-overview"),
+      !formatOverview && overview,
       product.bodySlots?.summaryHtml?.includes('id="lux-product-label"') && jump("label", "product-label"),
       product.bodySlots?.faqHtml && jump("faq", "product-faq")
     ].filter(Boolean).join("");
@@ -1824,7 +1826,9 @@ function initLuxProductDetails() {
             <h2 id="lux-product-title">${luxProductHeading(product.title)}</h2>
             <p>${luxEscapeProductHtml(product.desc)}</p>
             ${!product.catalogOnly || labels.price ? `<strong class="lux-product-price${product.catalogOnly ? " is-inquiry" : ""}">${product.catalogOnly ? luxEscapeProductHtml(labels.price) : `${luxEscapeProductHtml(luxProductMoney(product.currency, product.amount))} <small>/ ${luxEscapeProductHtml(product.unit)}</small>`}</strong>` : ""}
-            ${product.formats ? `<div class="lux-product-formats" data-product-formats><label>${luxEscapeProductHtml(luxProductCopy("product-format"))}<select data-product-format aria-label="${localized("选择包装规格", "Choose a packaging format")}">${product.formats.map((format) => `<option value="${format.id}" data-details="${luxEscapeProductHtml(format.details)}"${format.id === product.defaultFormat ? " selected" : ""}>${luxEscapeProductHtml(format.label)}</option>`).join("")}</select></label><p data-format-details>${luxEscapeProductHtml(product.formats.find((format) => format.id === product.defaultFormat).details)}</p></div>` : ""}
+            ${product.formats ? `<div class="lux-product-formats" data-product-formats><label>${luxEscapeProductHtml(luxProductCopy("product-format"))}<select data-product-format aria-label="${localized("选择包装规格", "Choose a packaging format")}">${product.formats.map((format) => `<option value="${format.id}" data-details="${luxEscapeProductHtml(format.details)}"${format.id === product.defaultFormat ? " selected" : ""}>${luxEscapeProductHtml(format.label)}</option>`).join("")}</select></label><p data-format-details>${luxEscapeProductHtml(product.formats.find((format) => format.id === product.defaultFormat).details)}</p>
+              ${formatOverview ? `<div class="lux-product-jumps lux-format-overview">${formatOverview}</div>` : ""}
+            </div>` : ""}
             ${stock ? `<small class="lux-product-stock">${luxEscapeProductHtml(stock)}</small>` : ""}
             ${buyButton || quoteUrl ? `<div class="lux-product-purchase">
               ${buyButton}

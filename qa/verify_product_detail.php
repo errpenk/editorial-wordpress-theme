@@ -186,6 +186,15 @@ foreach (array('zh', 'en') as $lang) {
     check($query['product'] === 'Current & "quoted" product · SKU: TEST<&001 · Large 125 g');
     check($query['sku'] === 'TEST<&001' && $query['format'] === 'Large 125 g');
 }
+$GLOBALS['product']['category'] = 'packaging';
+foreach (array('zh', 'en') as $lang) {
+    ob_start(); luxureat_render_product_detail($lang . '-current', $lang); $pack_html = ob_get_clean();
+    $doc = new DOMDocument(); @$doc->loadHTML('<?xml encoding="UTF-8">' . $pack_html);
+    $xpath = new DOMXPath($doc);
+    check($xpath->query('//a[@href="#lux-product-information"]')->length === 1);
+    check($xpath->query('//*[@data-product-formats]//a[@href="#lux-product-information"]')->length === 1);
+}
+$GLOBALS['product']['category'] = 'caviar';
 $GLOBALS['product']['catalogueLabel'] = $GLOBALS['product']['brochureLabel'] = $GLOBALS['product']['quoteUrl'] = '';
 unset($GLOBALS['product']['brochureGuide']);
 ob_start(); luxureat_render_product_detail('en-current', 'en'); $cleared = ob_get_clean();

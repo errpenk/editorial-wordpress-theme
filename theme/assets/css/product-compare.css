@@ -479,7 +479,7 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 }
 #product-catalogue [data-caviar-item] > div:last-child { padding: 18px 16px 24px; gap: 8px; }
 /* The list view pairs the full tasting note with the ingredients. */
-#product-catalogue .lux-product-catalog:not(.is-list) .lux-product-card-description { display: none; }
+#product-catalogue .lux-product-catalog:not(.is-list) [data-caviar-item]:not([data-species~="packaging"]) .lux-product-card-description { display: none; }
 #product-catalogue [data-caviar-item] h2 { text-wrap: pretty; }
 #product-catalogue [data-caviar-item] > div:last-child > div:first-child { gap: 8px; }
 @layer lux-type {
@@ -635,6 +635,10 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 }
 .lux-product-panel .lux-product-formats {
   margin: 12px 0 0; gap: 0;
+}
+.lux-product-formats .lux-format-overview a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: inherit; text-decoration: underline; text-underline-offset: 4px;
 }
 .lux-product-panel .lux-product-formats label {
   position: relative; align-items: center; gap: 16px;

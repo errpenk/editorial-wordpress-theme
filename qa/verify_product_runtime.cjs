@@ -164,13 +164,15 @@ for (const lang of ['zh', 'en']) {
   let resize, returned = false;
   const table = {isConnected: true, parentElement: {scrollIntoView() { returned = true; }},
     querySelectorAll: () => rows, before(view, button) { assert.equal(view, viewport); assert.equal(button, toggle); }};
-  const body = {querySelector: key => key === '.lux-product-summary-table > table' ? table : jump};
+  const body = {querySelector: key => key === '.lux-product-summary-table > table' ? table : null};
   const context = {location: {hash: '#lux-product-information'}, document: {createElement: tag => tag === 'button' ? toggle : viewport},
     ResizeObserver: class { constructor(fn) { resize = fn; } observe(node) { assert.equal(node, table); } }};
   vm.runInNewContext(overview, context);
   context.luxBindProductOverview(body, lang);
   assert.equal(toggle.click, undefined, 'Short tables stay fully visible');
   rows.push({offsetTop: 380});
+  context.luxBindProductOverview({querySelector: key => key === '.lux-format-overview' ? jump : body.querySelector(key)}, lang);
+  assert.equal(toggle.click, undefined, 'All packaging formats remain visible');
   context.luxBindProductOverview(body, lang);
   resize();
   assert.equal(viewport.style['--preview-height'], '290px');

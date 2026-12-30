@@ -484,7 +484,7 @@ html.dark body.lux-academy-page {
   gap: clamp(16px, 1.5vw, 20px);
   align-items: center;
   padding-block: 16px;
-  font: 300 14px/1.7 var(--lux-page-body);
+  font: 400 14px/1.7 var(--lux-page-body);
   text-align: left;
   text-decoration: none;
   text-wrap: balance;
@@ -7174,12 +7174,9 @@ input[type="search"]::-webkit-search-decoration {
 .lux-exhibition-map-head > div { display: flex; justify-content: center; gap: 22px; color: var(--lux-muted); font-size: 12px; }
 .lux-exhibition-map-head > div span { display: inline-flex; align-items: center; gap: 8px; }
 .lux-exhibition-map-head i { width: 10px; height: 10px; border-radius: 50%; }
-/* Filter only the desktop basemap so pins, previews and the key keep their colours. */
-@media (max-width: 767px) {
-  .lux-exhibition-map { filter: grayscale(1); }
-}
+/* Apply the colour adjustment only to tiles, preserving the key and pins. */
+.lux-exhibition-map .leaflet-tile-pane { filter: saturate(.75); }
 @media (min-width: 768px) {
-  .lux-exhibition-map .leaflet-tile-pane { filter: saturate(.75); }
   .lux-exhibition-map .lux-amap-shell { min-height: clamp(390px, 52svh, 500px); }
   .lux-exhibition-map-head { margin-bottom: 28px; }
   .lux-exhibition-map-head > p { text-wrap: balance; }

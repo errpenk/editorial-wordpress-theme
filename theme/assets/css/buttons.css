@@ -1224,6 +1224,7 @@
   }
   .lux-directory-intro .lux-newsletter .lux-newsletter-inner {
     display: flex !important;
+    margin-inline: auto !important;
     flex-direction: column;
     gap: var(--lux-action-gap) !important;
     align-items: center !important;
