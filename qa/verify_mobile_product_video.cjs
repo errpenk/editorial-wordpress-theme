@@ -6,7 +6,7 @@ const block=source.slice(source.indexOf('const luxFirstVisitDialog ='),source.in
   +source.slice(source.indexOf('const loadLuxVideoPoster ='),source.indexOf('const luxAutoplaySelector ='));
 function setup(mobile=true, document={readyState:'complete'}){
   const observers=[];
-  const context={luxIsMobile:mobile,Promise,luxNearbyImagePending:()=>false,luxBackgroundSource:(video)=>mobile && video.dataset.luxPosterMobile || video.dataset.luxPoster,
+  const context={luxIsMobile:mobile,luxSaveData:false,Promise,luxNearbyImagePending:()=>false,luxBackgroundSource:(video)=>mobile && video.dataset.luxPosterMobile || video.dataset.luxPoster,
     window:{IntersectionObserver:true},document,matchMedia:()=>({matches:mobile}),addEventListener(){},
     IntersectionObserver:class { constructor(fn,options){this.fn=fn;this.options=options;observers.push(this);} observe(target){this.target=target;} unobserve(){} }};
   vm.runInNewContext(block+';globalThis.init=initLuxVideo;globalThis.start=startLuxVideo;',context);
@@ -16,7 +16,7 @@ function video(){
   const listeners={}; const source={dataset:{src:'https://example.test/current.mp4'}};
   return {dataset:{},isConnected:true,controls:true,preload:'none',poster:'https://example.test/current-poster.webp',plays:0,loads:0,pauses:0,source,
     matches:()=>false,getAttribute(name){return name==='poster'?this.poster:null;},setAttribute(){},removeAttribute(){},querySelectorAll:()=>source.dataset.src?[source]:[],
-    addEventListener:(name,fn)=>{listeners[name]=fn;},listeners,
+    addEventListener:(name,fn)=>{const previous=listeners[name];listeners[name]=()=>{previous?.();fn();};},listeners,
     load(){this.loads++;},play(){this.plays++;return this.reject?Promise.reject(new Error('Autoplay blocked')):Promise.resolve();},pause(){this.pauses++;}};
 }
 (async()=>{
@@ -87,6 +87,11 @@ for (const mobile of [true, false]) {
   film.querySelectorAll = () => files.filter(file => file.dataset.src);
   film.querySelector = () => film.querySelectorAll()[0];
   film.networkState = 3;
+  film.parentElement = {style:{}};
+  film.offsetHeight = 300;
+  film.offsetWidth = 400;
+  let frame;
+  film.requestVideoFrameCallback = fn => { frame = fn; };
   film.toggleAttribute = (_, value) => { film.unavailable = value; };
   vm.runInNewContext(availability, {
     document: {querySelector: () => film}, HTMLMediaElement: {NETWORK_NO_SOURCE:3}, setTimeout: fn => fn(),
@@ -100,24 +105,32 @@ for (const mobile of [true, false]) {
   welcome.dispatchEvent(new Event('close'));
   assert(player.observers.every(observer => observer.target === film));
   assert(player.observers[1].options.threshold.includes(.55));
+  assert(film.poster && film.parentElement.style.backgroundImage.includes(film.poster));
+  assert.equal(film.loads, 0);
   player.posterEntries([{target:film,isIntersecting:true}]);
-  assert(film.poster);
+  assert.equal(film.preload, 'auto');
+  assert.equal(film.loads, 1);
   const enter = (ratio, height = 300) => player.entries([{target:film,isIntersecting:ratio > 0,
     intersectionRatio:ratio, boundingClientRect:{width:400,height}}]);
   enter(0);
   enter(1, 0);
   enter(.54);
-  assert.equal(film.loads + film.plays, 0, 'No film for a clipped or collapsed frame');
+  assert.equal(film.plays, 0, 'Do not play a clipped or collapsed film');
   enter(.55);
   enter(1);
   assert.equal(film.src, mobile ? 'phone.mp4' : 'wide.mp4');
   assert(files.every(file => !file.src), 'Only the selected URL reaches the video element');
   assert.equal(film.loads, 1);
   assert.equal(film.plays, 1);
+  film.listeners.playing();
+  assert.equal(film.dataset.luxFrameReady, undefined);
+  frame();
+  assert.equal(film.dataset.luxFrameReady, '');
   enter(0);
   assert.equal(film.pauses, 1);
   film.error = {code:4};
   film.listeners.error();
+  assert.equal(film.dataset.luxFrameReady, undefined);
   assert(film.unavailable && film.poster && film.loads === 1, 'Keep the poster on codec failure');
 }
 console.log('PASS home project poster, welcome gate, visibility threshold and single responsive film.');

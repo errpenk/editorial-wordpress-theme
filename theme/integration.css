@@ -13938,6 +13938,18 @@ body:has(#certification-system) :is(.lux-cert-network-marks strong,.lux-cert-net
   body:has(#certification-system) main{text-align:center}
   body:has(#certification-system) main :is(h1,h2,h3,h4,h5,blockquote,figcaption,dt,dd,article,li){text-align:center}
   body:has(#certification-system) :is(.lux-cert-hero-note,main p,main .lux-cert-partnership-notes span){text-align:left!important}
+  body:has(#certification-system) main :is(.lux-cert-capability-grid p, .lux-cert-partnership-gallery header > p) {
+    text-align: center !important;
+  }
+  .lux-cert-partnership-gallery header > p { margin-inline: auto; }
+  /* Match the inset above the quote inside the space ending at the footer rule. */
+  .lux-cert-network-story .lux-cert-quote-slides {
+    flex: 1 0 auto;
+    display: grid;
+    align-items: center;
+    padding-bottom: inherit;
+  }
+  .lux-cert-network-story .lux-cert-quote-slides p { margin: 0; }
   /* These card subtitles share a paragraph with their descriptions. */
   body:has(#certification-system) main .lux-card-photo p>strong:first-child{display:block;text-align:center}
   body:has(#certification-system) main .lux-card-photo p>strong:first-child+br{display:none}
@@ -15215,6 +15227,7 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
     & :is(.lux-event-card-copy,.lux-academy-card-copy,.lux-exhibition-map-head,.lux-academy-intro)
         > :is(p,small,span:not(.lux-narrative-link)) { text-align: left !important; }
     @media (max-width:767px) {
+      & .lux-academy-card-copy h2 { text-align: left !important; }
       & .lux-recent-events-head h2 { font-size: 20px !important; }
     }
   }

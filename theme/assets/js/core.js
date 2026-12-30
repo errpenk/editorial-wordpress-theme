@@ -847,7 +847,13 @@ const luxProjectVisibility = .55;
 const luxPosterObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
   entries.filter(entry => entry.isIntersecting).forEach(({target}) => {
     loadLuxVideoPoster(target);
-    if (!target.getAttribute('poster') && !target.matches(luxProjectFilm) && (!luxIsMobile || !luxNearbyImagePending())) {
+    if (target.matches(luxProjectFilm)) {
+      // Warm only the matching file on approach. Playback still waits for visibility.
+      if (!luxSaveData && target.offsetHeight && target.offsetWidth) {
+        target.preload = 'auto';
+        loadLuxVideo(target);
+      }
+    } else if (!target.getAttribute('poster') && (!luxIsMobile || !luxNearbyImagePending())) {
       target.preload = 'metadata';
       loadLuxVideo(target);
     }
@@ -935,6 +941,21 @@ const loadLuxVideo = (video) => {
   });
   if (changed) video.load();
 };
+const prepareLuxProjectFilm = (video) => {
+  loadLuxVideoPoster(video);
+  if (!video.poster) return;
+  // WebKit can clear the native poster as soon as play() starts buffering.
+  // Keep the same WordPress image behind the video until a frame is painted.
+  video.parentElement.style.backgroundImage = `url("${video.poster}")`;
+  const reveal = () => {
+    if (!video.error) video.dataset.luxFrameReady = "";
+  };
+  video.addEventListener("playing", () => {
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+    else requestAnimationFrame(reveal);
+  }, { once: true });
+  video.addEventListener("error", () => { delete video.dataset.luxFrameReady; });
+};
 const initLuxVideo = (video) => {
   if (video.dataset.luxVideoReady) return;
   video.dataset.luxVideoReady = "true";
@@ -952,6 +973,7 @@ const initLuxVideo = (video) => {
     }, {once:true});
     return;
   }
+  if (project) prepareLuxProjectFilm(video);
   if (luxPosterObserver) luxPosterObserver.observe(video);
   else loadLuxVideoPoster(video);
   if (project && !luxVideoObserver) return; // Static poster without viewport detection.

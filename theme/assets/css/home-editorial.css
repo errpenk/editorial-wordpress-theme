@@ -1586,10 +1586,15 @@
     display: grid !important;
     place-items: end center !important;
     background-color: #111 !important;
+    background-position: center !important;
+    background-size: cover !important;
     min-height: clamp(340px,56svh,650px) !important;
     & .lux-home-project-content { width: min(520px,100% - 32px) !important; padding: 0 0 40px !important; }
     & .lux-home-project-cta { margin-top: 24px !important; }
-    & > video { transition: opacity .32s ease; }
+    & > video[poster]:not([data-lux-frame-ready]) { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      & > video[data-lux-frame-ready] { transition: opacity .32s ease; }
+    }
     @media (max-width: 767px) {
       min-height: clamp(270px, min(86vw, 48svh), 410px) !important;
       place-items: center !important;
