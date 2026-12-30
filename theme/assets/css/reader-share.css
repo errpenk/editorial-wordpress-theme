@@ -2,10 +2,15 @@
 .lux-reader-related-grid :is(button,a) .lux-reader-related-media img { width: 100%; height: 100% !important; aspect-ratio: auto !important; object-fit: cover !important; object-position: center; background: transparent; }
 .lux-reader-related-grid :is(button,a).is-caviar-species-related .lux-reader-related-media img,
 .lux-reader-related-grid a .lux-reader-related-media img[src*="-cover-page-bg"] { object-fit: contain !important; filter: none; }
+/* Extend the warm paper around wide artwork without resizing the subject. */
+.lux-reader-related-grid :is(.is-caviar-species-related,.is-wide-cover) .lux-reader-related-media img,
+.lux-reader-related-grid a .lux-reader-related-media img[src*="-cover-page-bg"],
+.lux-academy-card.is-wide-cover .lux-academy-card-media img,
+.lux-blog-thumb.is-wide-cover img { background-color: #f4f2ee; }
 .lux-reader-related-grid .lux-reader-related-media::after { opacity: 0; background: rgba(0, 0, 0, .18); }
 .lux-reader-related-grid :is(button,a):is(:hover, :focus-visible) .lux-reader-related-media::after { opacity: 1; }
 .lux-academy-card-media:has(img)::after { content: none; }
-.lux-academy-card.is-wide-cover .lux-academy-card-media img { object-fit: contain; background: var(--lux-panel); }
+.lux-academy-card.is-wide-cover .lux-academy-card-media img { object-fit: contain; }
 .lux-academy-card:is(:hover, :focus-within) .lux-academy-card-media img { filter: brightness(.52); }
 
 .lux-academy-reader .lux-reader-copy figure figcaption {

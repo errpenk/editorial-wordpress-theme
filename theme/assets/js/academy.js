@@ -124,6 +124,7 @@ if (window.LUXUREAT_WP_CONTENT) {
       const link = document.createElement('a');
       link.href = href;
       link.dataset.readerRelated = id;
+      if (item.wideCover) link.classList.add('is-wide-cover');
       if (item.image) {
         const media = document.createElement('span');
         media.className = 'lux-reader-related-media';
@@ -309,6 +310,17 @@ function initCaviarAcademy() {
   topicNav.innerHTML = topics.map(([topic, label]) => `<button type="button" data-academy-topic-filter="${topic}">${escapeHtml(label)}</button>`).join("");
   const intro = document.querySelector(".lux-academy-intro");
   intro?.before(topicNav);
+  const updateTopicEdges = () => {
+    const { scrollLeft, scrollWidth, clientWidth } = topicNav;
+    const end = scrollWidth - clientWidth;
+    // Allow for subpixel scroll positions and Safari's elastic overscroll.
+    topicNav.classList.toggle("can-scroll-left", end > 1 && scrollLeft > 1);
+    topicNav.classList.toggle("can-scroll-right", end > 1 && scrollLeft < end - 1);
+  };
+  topicNav.addEventListener("scroll", updateTopicEdges, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(updateTopicEdges).observe(topicNav);
+  else window.addEventListener("resize", updateTopicEdges);
+  document.fonts?.ready.then(updateTopicEdges);
   const introLabel = intro?.querySelector("span");
   const introTitle = intro?.querySelector("h2");
   const introSummary = intro?.querySelector("p");
@@ -352,6 +364,7 @@ function initCaviarAcademy() {
       topicNav.scrollLeft += activeButton.getBoundingClientRect().left - topicNav.getBoundingClientRect().left
         + (activeButton.offsetWidth - topicNav.clientWidth) / 2;
     }
+    updateTopicEdges();
     applyFilters(topic);
   };
   const topicFromHash = () => ({

@@ -15194,7 +15194,22 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
     @media (max-width: 767px) {
       --editorial-gap: 10px;
       --editorial-title: 600 18px/1.45 var(--lux-sans);
-      & .lux-academy-topics { flex-wrap: nowrap !important; overflow-x: auto !important; }
+      & .lux-academy-topics {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scrollbar-width: none;
+        scroll-padding-inline: 36px;
+        &.can-scroll-left { --fade-left: 36px; }
+        &.can-scroll-right { --fade-right: 36px; }
+        /* Keep the two 1px rules solid while the labels fade at scrollable edges. */
+        &:is(.can-scroll-left,.can-scroll-right) {
+          --topic-mask: linear-gradient(to right, transparent, #000 var(--fade-left, 0px),
+            #000 calc(100% - var(--fade-right, 0px)), transparent),
+            linear-gradient(#000 1px, transparent 1px, transparent calc(100% - 1px), #000 calc(100% - 1px));
+          -webkit-mask-image: var(--topic-mask);
+          mask-image: var(--topic-mask);
+        }
+      }
       & .lux-academy-topics button { white-space: nowrap; }
       & .lux-gallery-hero .lux-gallery-hero-images { aspect-ratio: 4/3; }
       & :is(.lux-academy-card,.lux-event-card,.lux-recipe-theme-card,.lux-olive-recipe-stories article) { padding: 0 !important; }

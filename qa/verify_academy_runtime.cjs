@@ -127,3 +127,26 @@ async function run(record, ok = true) {
   assert.deepEqual(labels(), [['all','All']]);
   console.log('PASS published blog topic order, WordPress labels, article fallback and empty topics.');
 }
+
+{
+  const edges = source.slice(source.indexOf('  const updateTopicEdges ='), source.indexOf('  topicNav.addEventListener("scroll"'));
+  const flags = new Set();
+  const topicNav = {
+    clientWidth: 360, scrollWidth: 900,
+    classList: { toggle(name, on) { if (on) flags.add(name); else flags.delete(name); } },
+  };
+  const update = vm.runInNewContext(edges + 'updateTopicEdges', {topicNav});
+  for (const [left, expected] of [
+    [-20, ['can-scroll-right']], [0, ['can-scroll-right']],
+    [180, ['can-scroll-left', 'can-scroll-right']],
+    [539.75, ['can-scroll-left']], [560, ['can-scroll-left']],
+  ]) {
+    topicNav.scrollLeft = left;
+    update();
+    assert.deepEqual([...flags].sort(), expected);
+  }
+  topicNav.clientWidth = topicNav.scrollWidth;
+  update();
+  assert.equal(flags.size, 0);
+  console.log('PASS blog topic fades follow scroll position, elastic overscroll and resizing.');
+}
