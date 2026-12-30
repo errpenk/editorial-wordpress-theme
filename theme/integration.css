@@ -14768,6 +14768,7 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
     text-transform: none !important;
     text-wrap: balance;
     overflow-wrap: anywhere;
+    text-spacing-trim: space-all;
   }
   /* A heading's visual role can differ from its semantic level in cards. */
   :where(h2,.lux-reader-inline-heading) { font: var(--lux-text-section) !important; }
@@ -14781,7 +14782,7 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
          .lux-reader-related-grid strong,.lux-ms-card-label,.lux-directory details > summary,
          .lux-home-exhibition-card strong,.lux-recipe-library-copy strong,.lux-newsletter-copy h2,
          .lux-home-partnership-manufacturing-advantages dt,.lux-footprint-heading strong,
-         .lux-new-features article strong,.lux-channel-service-grid article strong,
+         .lux-new-features article strong,.lux-cert-partnership-notes article strong,.lux-cert-network-marks strong,
          .lux-product-characteristics-note > strong,.lux-new-page figcaption > strong) {
     font: var(--lux-text-subhead) !important;
   }
@@ -14793,6 +14794,7 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
 
   :where(p,blockquote,.lux-reader-copy,.lux-cms-prose,.lux-brand-news-copy,.lux-event-reader-copy,
          .lux-ms-prose,.lux-new-copy > span,.lux-new-about-copy > span,
+         .lux-vision-page li:has(> .tc-check),#responsible-trade li > span:not(.material-symbols-outlined),
          :is(.lux-reader-copy,.lux-cms-prose,.lux-brand-news-copy,.lux-event-reader-copy,
              .lux-ms-prose,.lux-product-story,.lux-product-summary-block,.lux-about-content) li) {
     font: var(--lux-text-body) !important;
@@ -14807,10 +14809,11 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
          .lux-product-summary > p,.lux-product-card-description,.lux-product-specs dd,
          .lux-product-storage-notes p,.lux-product-video-notes p,.lux-product-characteristics-note p,
          .lux-home-partnership-process li p,.lux-feature-intro p,.lux-home-why-copy p,
-         .lux-new-features header > span,.lux-new-space > div > span,.lux-channel-service-grid article > div > span,
+         .lux-new-features header > span,.lux-new-space > div > span,.lux-cert-partnership-notes article > div > span,
          .lux-cms-recipe-nutrition :is(dt,dd),.lux-recipe-data :is(dt,dd),.lux-product-support summary,
          .lux-ms-heading .lux-market-data-guide,.lux-newsletter-copy p,.lux-footer p,.lux-welcome-copy p,
-         .lux-footer nav a,.lux-footer-social > :is(a,button),.lux-footer-legal button,
+         .lux-footer nav a,.lux-footer-social > :is(a,button),.lux-footer-legal button,.lux-footer-grid > div > a,
+         .lux-quote-wechat .lux-wechat-copy > span,.lux-footprint-card > a,.lux-importer-invite-grid li,
          td,th,td p,th p,td li,th li,
          .lux-editorial-reference,.lux-product-reference,.lux-cookie-banner p) {
     font: var(--lux-text-description) !important;
@@ -14835,7 +14838,7 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
          .lux-feature-intro a,.lux-home-maison-actions a,.lux-welcome-actions a,
          .lux-home-inline-newsletter .lux-newsletter-form button,.lux-cookie-actions button,
          .lux-contact-form button[type=submit],.lux-contact-form label,.lux-gallery-filters label,
-         .lux-recipe-jump-nav button strong,.lux-static-detail-links h3) {
+         .lux-recipe-jump-nav button strong,.lux-static-detail-links :is(h3,a),#market-consultation .lux-ms-shell > a) {
     font: var(--lux-text-action) !important;
     letter-spacing: normal !important;
   }

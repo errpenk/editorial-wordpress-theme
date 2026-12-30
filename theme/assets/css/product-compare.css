@@ -470,7 +470,6 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   gap: 1px !important;
 }
 #product-catalogue .lux-product-catalog [data-caviar-item] {
-  --lux-card-font: 14px/21px;
   min-height: 0;
   background: var(--lux-paper);
 }
@@ -484,14 +483,7 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 #product-catalogue [data-caviar-item] h2 { text-wrap: pretty; }
 #product-catalogue [data-caviar-item] > div:last-child > div:first-child { gap: 8px; }
 @layer lux-type {
-  html[lang] body #product-catalogue [data-caviar-item] :is(h2,h2 a) {
-    font: 500 var(--lux-card-font) var(--lux-sans) !important; letter-spacing: normal !important;
-  }
-  html[lang] body #product-catalogue [data-caviar-item] :is(p,small,.lux-compare-toggle,h2 + span) {
-    font: 400 12px/18px var(--lux-sans) !important;
-  }
   html[lang] body #product-catalogue .is-list [data-caviar-item] :is(.lux-product-card-description,.lux-product-registration-line) {
-    font: 400 13px/1.7 var(--lux-sans) !important;
     max-width: 46em;
   }
   html[lang] body #product-catalogue [data-caviar-item] .mt-4 > :is(a,button) {
@@ -601,10 +593,6 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 .lux-product-panel .lux-product-summary-table tbody tr:nth-child(even) td { background: #fafafa; }
 .lux-product-panel .lux-product-wechat b { font: 500 14px/1.4 var(--lux-sans); }
 
-.lux-product-panel { --lux-detail-title: 24px/28px; --lux-detail-price: 18px/26px; --lux-detail-section: 20px/26px; --lux-detail-label: 16px/22px; }
-@media (max-width: 1023px) {
-  .lux-product-panel { --lux-detail-title: 16px/22px; --lux-detail-price: 16px/24px; --lux-detail-section: 16px/22px; --lux-detail-label: 14px/20px; }
-}
 .lux-product-panel .lux-product-hero {
   --lux-detail-link: 12px/18px;
   gap: 16px 0; background: var(--lux-paper);
@@ -628,17 +616,15 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 @layer lux-type {
   html[lang] body .lux-product-panel .lux-product-summary > span:first-child {
     display: block !important;
-    font: 400 12px/16px var(--lux-sans) !important;
-    color: #555 !important; letter-spacing: .03em;
+    color: #555 !important; letter-spacing: normal !important; text-transform: none !important;
   }
-  html[lang] body .lux-product-panel .lux-product-summary [data-format-details] { font-size: 13px !important; }
   html[lang] body .lux-product-panel .lux-product-summary .lux-product-price {
-    font: 400 14px/20px var(--lux-sans) !important; color: var(--lux-ink) !important;
-    &.is-inquiry { margin-top: 4px; font: 500 var(--lux-detail-price) var(--lux-sans) !important; }
+    color: var(--lux-ink) !important;
+    &.is-inquiry { margin-top: 4px; }
   }
   html[lang] body .lux-product-panel :is(.lux-product-summary,.lux-product-story,.lux-product-summary-block,.lux-product-specs)
     :where(p,li,label,select,summary,th,td,strong:not(.lux-product-price),a,button,.lux-wechat-copy > span:not(.lux-wx-id)) {
-    font: 400 14px/1.6 var(--lux-sans) !important; letter-spacing: normal !important;
+    font: var(--lux-text-description) !important; letter-spacing: normal !important;
   }
   html[lang] body .lux-product-panel .lux-product-formats select {
     font: 400 16px/22px var(--lux-sans) !important;
@@ -881,9 +867,6 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 }
 .lux-product-formats [data-format-details]:not(:empty) { margin-top: 8px; }
 @layer lux-type {
-  html[lang] body .lux-product-panel .lux-product-info .lux-product-tools button {
-    font: 400 13px/18px var(--lux-sans) !important;
-  }
   html[lang] body .lux-product-panel .lux-product-info .lux-product-tools [data-copy-link] > span {
     font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important;
   }
@@ -891,7 +874,7 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 @media (max-width: 1023px) {
   .lux-product-panel .lux-product-hero .lux-product-info {
     position: static; min-height: 0; width: 100%; padding: 0 16px 32px;
-    scroll-margin-top: var(--lux-bar); row-gap: 0;
+    scroll-margin-top: var(--lux-bar); row-gap: 6px;
   }
   .lux-product-hero .lux-product-stack { scroll-margin-top: var(--lux-bar); }
   .lux-product-info-handle {
@@ -900,7 +883,6 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   .lux-product-info-handle::after { content: ""; width: 50px; height: 2px; background: var(--lux-ink); }
   .lux-product-info .lux-product-summary:not(.lux-product-after-purchase) { gap: 6px; }
   .lux-product-info .lux-product-summary > p { margin-block: 14px; }
-  .lux-product-info .lux-product-after-purchase { margin-top: 6px; }
   .lux-product-panel .lux-product-purchase { margin-top: 14px; gap: 12px; }
   .lux-product-info .lux-product-purchase > :is(button,a) { min-height: 44px; }
   .lux-product-tools { column-gap: 8px; }
@@ -1095,36 +1077,26 @@ html[lang] body .lux-product-panel .lux-caviar-description :is(h3,h4) { margin-b
   [data-product-page-reader] .lux-product-recent-actions > :is(button,a):is(:hover,:focus-visible) { color: var(--lux-tiffany) !important; }
 }
 @layer lux-type {
-  html[lang] body [data-product-page-reader] .lux-product-recent-card :is(strong,strong a,small,.lux-product-recent-actions > *) {
-    font: 500 12px/16px var(--lux-sans) !important; letter-spacing: normal !important;
-  }
-  @media(min-width: 1024px) {
-    html[lang] body [data-product-page-reader] .lux-product-recent-grid .lux-product-recent-card :is(strong,strong a) { font: 500 14px/18px var(--lux-sans) !important; }
+  [data-product-page-reader] .lux-product-recent-actions > * {
+    font: var(--lux-text-note) !important; letter-spacing: normal !important;
   }
   html[lang] body .lux-product-panel .lux-product-body .lux-product-summary-table th {
     font-weight: 600 !important;
   }
   html[lang] body .lux-product-panel .lux-product-specs dt {
-    font: 600 var(--lux-detail-label) var(--lux-sans) !important;
     color: var(--lux-ink);
   }
-  html[lang] body .lux-product-panel .lux-product-specs dd {
-    font: 400 14px/20px var(--lux-sans) !important;
-  }
   html[lang] body .lux-product-panel :is(.lux-product-story,.lux-product-summary-block) :is(h2,h3,h4) {
-    font: 600 var(--lux-detail-label) var(--lux-sans) !important; letter-spacing: normal !important;
     color: var(--lux-ink) !important; text-align: center !important; text-wrap: balance;
   }
 }
 @layer lux-studio {
   html[lang] body .lux-product-panel :is(.lux-product-story > :is(h2,h3),.lux-product-summary-block h2,.lux-product-recent h3) {
-    font: 600 var(--lux-detail-section) var(--lux-sans) !important; letter-spacing: .2px !important;
     text-align: center !important;
   }
   /* Let WebKit wrap the whole pack size when the title nearly fills a line. */
   html[lang] body .lux-product-panel #lux-product-title .lux-quantity { display: inline-block; font: inherit !important; }
   html[lang] body .lux-product-panel .lux-product-summary #lux-product-title {
-    font: 600 var(--lux-detail-title) var(--lux-sans) !important; letter-spacing: .2px !important;
     color: var(--lux-ink) !important; margin: 0 !important;
     @media (min-width: 768px) { text-align: left !important; }
   }

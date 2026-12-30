@@ -57,8 +57,17 @@ foreach (array('.lux-product-gallery', '.lux-recipe-product-link', '.lux-welcome
 foreach (array('reader-share', 'our-vision', 'buttons', 'product-compare') as $name) {
     check(str_contains(luxureat_static_filter_plugin_style('<link>', 'luxureat-' . $name), 'data-lux-sheet="' . $name . '"'));
 }
-foreach (array('market-services', 'import-export-catalogues') as $name) {
-    $css = luxureat_inline_style($name);
-    check(!str_contains($css, 'url("../') && str_contains($css, 'url("https://example.test/theme/assets/'));
+$services = luxureat_inline_style('market-services');
+check(!str_contains($services, 'url("../') && str_contains($services, 'url("https://example.test/theme/assets/'));
+// Catalogue text now inherits the system typeface. The city symbols above
+// still exercise relative asset rewriting in the same inline stylesheet path.
+$catalogues = luxureat_inline_style('import-export-catalogues');
+check(str_contains($catalogues, '.lux-catalogue-copy') && !str_contains($catalogues, 'url("../'));
+check(!str_contains($catalogues, '@font-face') && !str_contains($catalogues, 'Lux Catalogue Latin'));
+foreach (array('home','blog-reader','integration','inner','product-list','article') as $bundle) {
+    $css = file_get_contents($dir . '/' . $bundle . '.css');
+    foreach (array('title','section','subhead','body','description','note','action') as $role) {
+        check(str_contains($css, '--lux-text-' . $role . ':') && str_contains($css, 'var(--lux-text-' . $role . ')'));
+    }
 }
 echo "PASS template asset URLs, hero-only hints, specialized blocks and control styles.\n";
