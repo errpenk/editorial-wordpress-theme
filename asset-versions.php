@@ -17,7 +17,7 @@ return array(
     'assets/css/our-vision.css' => '006afb451c75',
     'assets/css/product-compare.css' => 'ab01a9cd8237',
     'assets/css/purchase-guide.css' => '330d15b8ca43',
-    'assets/css/reader-share.css' => '2ea54532c2fb',
+    'assets/css/reader-share.css' => 'c82035617449',
     'assets/css/rituals.css' => 'e65e602cfd33',
     'assets/css/tailwind-home.css' => '4bc1cccdd142',
     'assets/css/tailwind-site.css' => 'e8f491b9c2cd',

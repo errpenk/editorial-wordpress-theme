@@ -1719,7 +1719,7 @@ add_filter('the_generator', '__return_empty_string');
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="0699e796e082edc869281841eea0127cc1528865">' . "\n";
+    echo '<meta name="luxureat-build" content="cbd68b3e6b47eabd20ce8e5047bb2c0b028d445d">' . "\n";
 }, 1);
 
 function luxureat_static_remove_xmlrpc_pingbacks($methods) {
@@ -1815,7 +1815,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '0699e796e082edc869281841eea0127cc1528865',
+        'build' => 'cbd68b3e6b47eabd20ce8e5047bb2c0b028d445d',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
