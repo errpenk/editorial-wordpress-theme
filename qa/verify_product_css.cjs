@@ -12,6 +12,17 @@ const inner = read('inner.css'), product = read('product-list.css');
 function checkSubset(css, allowedRemoval, protectedSelector) {
   const original = postcss.parse(inner), kept = [];
   postcss.parse(css).walkRules(rule => kept.push(rule.toString()));
+  // The section layer is for landing pages only. Reject any attempt to put
+  // shared UI or reader rules in it, or to ship only a portion of the layer.
+  assert(!css.includes('@layer lux-spacing.sections'));
+  original.walkAtRules('layer', layer => {
+    if (layer.params !== 'lux-spacing.sections') return;
+    layer.walkRules(rule => {
+      assert(!protectedSelector.test(rule.selector), rule.selector);
+      assert(!/\.lux-(?:reader-body|reader-layout|cms-prose|header|footer|product-|search|welcome|dialog)/.test(rule.selector), rule.selector);
+    });
+    layer.remove();
+  });
   let next = 0;
   original.walkRules(rule => {
     if (rule.toString() === kept[next]) { next++; return; }

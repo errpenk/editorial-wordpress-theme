@@ -4,7 +4,7 @@ html.dark body.lux-new-page,
 .lux-new-editorial { background: var(--lux-paper); }
 body.lux-new-page { --lux-new-soft-bg: var(--lux-panel); }
 .lux-new-hero-shade { z-index: 1; background: rgba(0, 0, 0, .54); }
-.lux-new-editorial { padding: 0 0 clamp(44px, 5vw, 68px) !important; }
+.lux-new-editorial { padding: 0 0 var(--lux-section-space) !important; }
 .lux-new-editorial-intro {
   display: grid;
   align-content: center;
@@ -28,7 +28,7 @@ body.lux-new-page { --lux-new-soft-bg: var(--lux-panel); }
 }
 .lux-new-editorial-intro h2 {
   max-width: 820px;
-  margin: 0 auto 42px;
+  margin: 0 auto var(--lux-title-gap);
   font: 500 clamp(40px, 5vw, 68px)/1.06 var(--lux-page-heading);
 }
 .lux-new-editorial-intro div {
@@ -41,7 +41,15 @@ body.lux-new-page { --lux-new-soft-bg: var(--lux-panel); }
   text-align: left;
 }
 .lux-new-editorial-intro div p { margin: 0; font: 400 15px/1.9 var(--lux-page-heading); }
-.lux-new-list { display: grid; gap: clamp(56px, 7vw, 96px); max-width: none; width: 100%; border: 0; }
+/* Inset the grid once so reversed rows share the same two image edges. */
+.lux-new-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: calc(100% - 2 * var(--lux-image-edge));
+  margin-inline: auto;
+  gap: var(--lux-section-space);
+}
+.lux-new-feature > * { min-width: 0; }
 .lux-new-feature,
 .lux-new-feature.is-reversed { display: grid; grid-template-columns: 55% 45%; gap: 0; align-items: center; width: 100%; }
 .lux-new-feature.is-reversed { grid-template-columns: 45% 55%; }
@@ -49,13 +57,13 @@ body.lux-new-page { --lux-new-soft-bg: var(--lux-panel); }
 .lux-new-feature.is-reversed .lux-new-copy { grid-column: 1; grid-row: 1; }
 .lux-new-feature figure,
 .lux-new-feature.is-reversed figure { height: 520px; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
-.lux-new-feature .lux-new-copy { max-width: 520px; padding: 48px clamp(44px, 7vw, 110px); box-sizing: content-box; }
-.lux-new-feature.is-reversed .lux-new-copy { justify-self: end; }
-.lux-new-copy { color: var(--lux-ink); }
+.lux-new-feature .lux-new-copy { width: 100%; max-width: 720px; padding: 48px clamp(24px, 4vw, 80px); box-sizing: border-box; justify-self: center; }
+
+.lux-new-copy { color: var(--lux-ink); text-align: center; }
 .lux-new-copy > p { margin: 0 0 16px; color: var(--lux-tiffany); font: 600 11px/1.4 var(--lux-page-heading); letter-spacing: .22em; text-transform: uppercase; }
 .lux-new-copy h2 { margin: 0 0 22px; color: var(--lux-gold); font: 500 clamp(40px, 4vw, 60px)/1.06 var(--lux-page-heading); }
 .lux-new-copy > span { display: block; color: var(--lux-muted); font: 400 17px/1.75 var(--lux-page-heading); }
-.lux-new-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.lux-new-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--lux-action-gap); justify-content: center; }
 .lux-new-actions > :is(button, a) { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--lux-tiffany); background: var(--lux-aqua); color: var(--lux-ui-black); text-decoration: none; transition: background .2s ease, border-color .2s ease, color .2s ease; }
 .lux-new-actions > :is(button, a):last-child { background: transparent; color: var(--lux-tiffany); }
 .lux-new-actions > :is(button, a):hover,
@@ -271,6 +279,7 @@ html[lang^="en"] .lux-new-about-copy span + span::before { content: " "; }
 .lux-new-actions > :is(button, a) { min-width: 150px; padding: 16px 24px; font-family: var(--lux-page-heading) !important; font-size: 15px !important; font-weight: 600; line-height: 1 !important; }
 @media (max-width: 760px) {
   .lux-new-hero-shade { background: rgba(0,0,0,.6); }
+  .lux-new-actions > :is(button,a) { min-width: 0; flex: 1 1 124px; max-width: 220px; padding-inline: 12px; text-align: center; }
   .lux-new-editorial { padding-inline: 0 !important; }
   .lux-new-editorial-intro { min-height: 0; padding-block: 82px; }
   .lux-new-editorial-intro div,
@@ -286,7 +295,7 @@ html[lang^="en"] .lux-new-about-copy span + span::before { content: " "; }
   .lux-new-feature.is-reversed figure,
   .lux-new-feature.is-reversed .lux-new-copy { grid-column: auto; grid-row: auto; }
   .lux-new-feature .lux-new-copy,
-  .lux-new-feature.is-reversed .lux-new-copy { max-width: none; padding: 48px 24px 20px; justify-self: stretch; }
+  .lux-new-feature.is-reversed .lux-new-copy { max-width: none; padding: var(--lux-media-space) calc(var(--lux-copy-edge) - var(--lux-image-edge)) 0; justify-self: stretch; }
   .lux-new-filmstrip { grid-template-columns: repeat(2, 1fr); padding-block: 20px 68px; }
   .lux-new-filmstrip figure { height: 160px; }
   .lux-new-filmstrip figcaption { padding: 18px; }
@@ -395,7 +404,7 @@ html[lang^="en"] .lux-new-about-copy span + span::before { content: " "; }
 @layer lux-reading {
   /* New arrivals share the catalogue's light surface and the journal's image rhythm. */
   .lux-new-page {
-    --arrival-gap: 20px;
+    --arrival-gap: var(--lux-image-edge);
     & :is(.lux-new-menu,.lux-new-categories) {
       width: calc(100% - 2 * var(--arrival-gap)) !important;
       max-width: none !important;
@@ -404,12 +413,9 @@ html[lang^="en"] .lux-new-about-copy span + span::before { content: " "; }
     & :is(.lux-new-menu,.lux-new-categories) h3 { font: 700 18px/1.25 var(--lux-sans) !important; }
     & .lux-new-editorial-intro {
       min-height: 0 !important;
-      padding-block: 54px !important;
+      padding-block: var(--lux-section-space) !important;
     }
-    & .lux-new-feature { margin-inline: var(--arrival-gap); }
     @media (max-width: 767px) {
-      --arrival-gap: 10px;
-      & .lux-new-editorial-intro { padding-block: 40px !important; }
       & :is(.lux-new-menu,.lux-new-categories) h3 { font-size: 22px !important; }
     }
   }

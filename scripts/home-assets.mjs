@@ -81,6 +81,13 @@ function compact(root) {
 
 function select(root, keep) {
   const copy = root.clone();
+  // Only the full inner templates render the editorial sections. Keep the
+  // shared lead, card, action and reader metrics in every specialized sheet.
+  if ([keepHomeSelector, keepBlogSelector, keepProductListSelector, keepArticleSelector].includes(keep)) {
+    copy.walkAtRules('layer', rule => {
+      if (rule.params === 'lux-spacing.sections') rule.remove();
+    });
+  }
   copy.walkRules(rule => {
     if (rule.parent.type === 'atrule' && rule.parent.name.endsWith('keyframes')) return;
     if (!rule.selectors.some(keep)) rule.remove();

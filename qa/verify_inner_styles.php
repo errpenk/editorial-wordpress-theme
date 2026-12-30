@@ -66,6 +66,12 @@ check(str_contains($catalogues, '.lux-catalogue-copy') && !str_contains($catalog
 check(!str_contains($catalogues, '@font-face') && !str_contains($catalogues, 'Lux Catalogue Latin'));
 foreach (array('home','blog-reader','integration','inner','product-list','article') as $bundle) {
     $css = file_get_contents($dir . '/' . $bundle . '.css');
+    // A missing root token invalidates every spacing declaration using it.
+    foreach (array('section-space','media-space','title-gap','action-gap','picture-gap','caption-gap','image-edge','copy-edge') as $space) {
+        check(str_contains($css, '--lux-' . $space . ':'));
+    }
+    check(str_contains($css, '@layer lux-spacing') && str_contains($css, 'var(--lux-action-gap)'));
+    check(str_contains($css, '@layer lux-spacing.sections') === in_array($bundle, array('integration','inner'), true));
     foreach (array('title','section','subhead','body','description','note','action') as $role) {
         check(str_contains($css, '--lux-text-' . $role . ':') && str_contains($css, 'var(--lux-text-' . $role . ')'));
     }
