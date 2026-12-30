@@ -907,11 +907,12 @@ const luxVideoObserver = "IntersectionObserver" in window
 const loadLuxVideo = (video) => {
   const sources = [...video.querySelectorAll("source[data-src]")];
   const hero = video.matches(".lux-hero-video");
-  if ((hero || video.matches(luxProjectFilm)) && !video.dataset.src && sources.length > 1) {
+  const variants = hero || video.matches(luxProjectFilm) || video.matches("video.lux-about-program-media");
+  if (variants && !video.dataset.src && sources.length > 1 && sources.some(source => source.media)) {
     const selected = sources.find(source => !source.media || matchMedia(source.media).matches);
     if (!selected) return;
-    // Only the hero uses a second file on codec failure. The project keeps
-    // its poster rather than downloading a desktop film on a phone.
+    // Only the hero uses a second file on codec failure. Other responsive
+    // films keep the poster so a phone never downloads the desktop file.
     const fallback = sources.find(source => !source.media)?.dataset.src;
     if (hero && selected.media && fallback && fallback !== selected.dataset.src) {
       video.addEventListener("error", () => {

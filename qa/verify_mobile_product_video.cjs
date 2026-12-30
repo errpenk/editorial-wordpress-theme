@@ -121,3 +121,19 @@ for (const mobile of [true, false]) {
   assert(film.unavailable && film.poster && film.loads === 1, 'Keep the poster on codec failure');
 }
 console.log('PASS home project poster, welcome gate, visibility threshold and single responsive film.');
+
+// Responsive about-page films keep the native poster until scrolled into view.
+for (const mobile of [true, false]) {
+  const player = setup(mobile);
+  const clip = video();
+  const sources = [{media:'(max-width:640px)',dataset:{src:'narrow.mp4'}},{media:'',dataset:{src:'wide.mp4'}}];
+  clip.matches = selector => selector === 'video.lux-about-program-media';
+  clip.querySelectorAll = () => sources.filter(item => item.dataset.src);
+  player.init(clip);
+  player.posterEntries([{target:clip,isIntersecting:true}]);
+  assert.equal(clip.loads,0);
+  player.entries([{target:clip,isIntersecting:true}]);
+  assert.equal(clip.src,mobile?'narrow.mp4':'wide.mp4');
+  assert.equal(clip.loads,1);
+  assert(sources.every(item=>!item.src && !item.dataset.src));
+}
