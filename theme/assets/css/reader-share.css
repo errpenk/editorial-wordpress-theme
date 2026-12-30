@@ -82,6 +82,12 @@ html[lang^="zh"] .lux-academy-reader .lux-reader-copy figure figcaption {
   margin: 28px 0;
   border: 1px solid #c9c9c9;
 }
+/* Query the full-width text column when available. Containment on its
+   scroller can leave WebKit using desktop type after the viewport shrinks. */
+@supports selector(:has(> table)) {
+  :is(.lux-cms-prose, .lux-reader-copy, .wp-block-table):has(> .lux-reader-table-wrap) { container-type: inline-size; }
+  :is(.lux-cms-prose, .lux-reader-copy, .wp-block-table) > .lux-reader-table-wrap { container-type: normal; }
+}
 .lux-reader-table-wrap:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .lux-reader-table-wrap table {
   width: 100%;
