@@ -11,9 +11,12 @@
   --lux-line: #dedede;
   --lux-aqua: #81d8d0;
   --lux-champagne: #dfc18d;
+  /* Space between copy and a separate row of actions. */
+  --lux-action-gap: 24px;
 }
 /* On narrow screens WebKit's pretty wrapping can shorten every line of Chinese prose. */
 @media (max-width: 767px) {
+  :root { --lux-action-gap: 20px; }
   :root:lang(zh) { --lux-prose-wrap: wrap; }
 }
 @font-face {
@@ -741,6 +744,7 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
   line-height: 1.5 !important; text-wrap: balance; padding-block: 6px;
 }
 .lux-search-links a { width: fit-content; }
+.lux-search-retry { margin-top: 12px; }
 .lux-search-summary {
   position: relative; display: flex; align-items: center; justify-content: space-between;
   font: 500 12px/17px var(--lux-sans); letter-spacing: .04em;
@@ -752,7 +756,7 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 }
 .lux-search-help { margin-top: 32px; font-size: 14px; }
 .lux-search-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 2px; }
-.lux-search-results:not(:empty) { margin-top: 24px; }
+.lux-search-results:not(:empty) { margin-top: var(--lux-action-gap); }
 .lux-search-result {
   display: flex; flex-direction: column; gap: 12px; align-self: start;
   color: #111; text-decoration: none; overflow-wrap: anywhere;
@@ -776,10 +780,9 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
   .lux-search-dialog { width: 100%; --search-edge: 20px; }
   .lux-search-panel header { height: 48px; }
   .lux-search-field { margin-top: 0; height: 46px; gap: 8px; }
-  .lux-search-body { padding-block: 12px max(32px, env(safe-area-inset-bottom)); }
-  .lux-search-suggestions { padding-top: 18px; gap: 26px; }
+  .lux-search-body { padding-block: var(--lux-action-gap) max(32px, env(safe-area-inset-bottom)); }
+  .lux-search-suggestions { padding-top: 10px; gap: 26px; }
   .lux-search-results { grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr)); gap: 8px 18px; }
-  .lux-search-results:not(:empty) { margin-top: 12px; }
   .lux-search-result.has-image { flex-direction: row; align-items: center; min-height: 58px; }
   .lux-search-result.has-image figure { flex: 0 0 54px; width: 54px; height: 54px; }
   .lux-search-result.has-image strong { padding: 0 .5em 0 0; line-height: 1.4; min-width: 0; text-wrap: pretty; }
@@ -2486,9 +2489,10 @@ body.lux-reader-open {
 }
 .lux-footer-modal-body .lux-footer-wechat-id {
   text-wrap: balance;
-  margin-top: 8px;
+  margin-top: 16px;
   font-weight: 600;
 }
+.lux-footer-wechat-id .lux-wx-id { margin-top: 8px; }
 .lux-footer-modal-body.is-wechat {
   text-align: center;
 }
@@ -5998,9 +6002,10 @@ html[lang^="zh"] #event-fhc-shanghai-2026 .lux-gallery-event-heading p {
   -webkit-backdrop-filter: blur(6px);
 }
 .lux-quote-form label {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
+  margin-bottom: 8px;
   color: var(--lux-ink);
   font-weight: 700;
   letter-spacing: .06em;
@@ -6043,7 +6048,7 @@ html[lang^="zh"] #event-fhc-shanghai-2026 .lux-gallery-event-heading p {
   min-height: clamp(200px, 24vh, 260px);
   place-content: center start;
   justify-items: start;
-  gap: 18px;
+  gap: var(--lux-action-gap);
   text-align: left;
   transform: translateY(clamp(8px, 1.5vh, 12px));
 }
@@ -6070,7 +6075,7 @@ html[lang^="zh"] #event-fhc-shanghai-2026 .lux-gallery-event-heading p {
 .lux-product-summary .lux-wechat-copy {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -8816,7 +8821,7 @@ body {
   flex-direction: column;
   justify-content: flex-end;
 }
-.lux-importer-qr-grid figcaption { order: -1; margin: 0 0 8px; }
+.lux-importer-qr-grid figcaption { order: -1; margin: 0 0 16px; }
 .lux-importer-invite-grid article > .lux-importer-contact,
 .lux-importer-qr-grid { align-self: end; }
 .lux-cert-quote-footers { min-height: 42px; }
@@ -11788,6 +11793,7 @@ section[data-recipe-panel] {
   }
   .lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) .lux-reader-cta {
     position: static !important; display: inline-flex !important; justify-content: flex-start;
+    margin-top: 12px !important;
     font: 500 14px/18px var(--lux-sans) !important; text-transform: none; letter-spacing: 0 !important;
     color: #111 !important; background: transparent !important; border: 0 !important; padding: 10px 0 !important;
     text-decoration: none !important; transform: none !important;
@@ -14431,7 +14437,7 @@ html[lang] body .lux-welcome-copy > p {
   font: 400 18px/1.75 var(--welcome-body), serif !important;
   text-wrap: balance;
 }
-.lux-welcome-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 380px; margin: 24px auto 0; }
+.lux-welcome-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 380px; margin: var(--lux-action-gap) auto 0; }
 html[lang] body .lux-welcome-actions a { padding-inline: 8px; font: 600 14px/20px var(--welcome-body), serif !important; }
 .lux-welcome-form { max-width: 380px; margin: 14px auto 0; }
 .lux-welcome-form > div { display: flex; }
@@ -14509,7 +14515,7 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
 @media (max-width: 900px), (max-height: 520px) {
   .lux-welcome-copy { padding: 26px 5%; }
   html[lang] body .lux-welcome-copy > p { font-size: 16px !important; line-height: 1.5 !important; }
-  .lux-welcome-actions { margin-top: 24px; gap: 10px; }
+  .lux-welcome-actions { gap: 10px; }
 }
 @media (min-width: 561px) and (max-width: 960px) and (max-height: 520px) and (orientation: landscape) {
   /* The portrait photo occupies the right 40% of the two-column card. */
@@ -14530,7 +14536,6 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
   html[lang] body .lux-welcome-copy > span { gap: 10px; }
   .lux-welcome-copy > span::before, .lux-welcome-copy > span::after { width: 22px; }
   .lux-welcome-copy { padding: 20px 5% 12px; }
-  .lux-welcome-actions { margin-top: 18px; }
   .lux-welcome-form, .lux-welcome-social { margin-top: 10px; }
   .lux-welcome-form button { padding-inline: 14px; }
 }
@@ -14550,7 +14555,7 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
   .lux-welcome-copy { padding-block: 10px 6px; }
   html[lang] body .lux-welcome-copy h2 { font-size: 29px !important; margin: 6px 0 8px; }
   html[lang] body .lux-welcome-copy > p { font-size: 15px !important; line-height: 1.35 !important; }
-  .lux-welcome-actions, .lux-welcome-form, .lux-welcome-social { margin-top: 8px; }
+  .lux-welcome-form, .lux-welcome-social { margin-top: 8px; }
 }
 
 /* The exhibition strip already provides the gap below the hero. */

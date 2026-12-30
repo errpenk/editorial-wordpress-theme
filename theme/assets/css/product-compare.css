@@ -840,7 +840,7 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
 .lux-product-panel .lux-product-downloads {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   justify-items: stretch; align-items: stretch; width: 100%; gap: 8px;
-  margin: 4px auto 20px;
+  margin: 12px auto var(--lux-action-gap);
 }
 .lux-product-panel .lux-product-downloads .lux-product-jumps {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);

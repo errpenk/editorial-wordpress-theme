@@ -1225,7 +1225,7 @@
   .lux-directory-intro .lux-newsletter .lux-newsletter-inner {
     display: flex !important;
     flex-direction: column;
-    gap: 20px !important;
+    gap: var(--lux-action-gap) !important;
     align-items: center !important;
   }
   .lux-directory-intro .lux-newsletter .lux-newsletter-copy h2 {
@@ -1342,7 +1342,6 @@
       .lux-directory-copyright > span:first-child { display: none; }
     }
     .lux-footer :is(.lux-directory,.lux-directory-intro) .lux-footer-social { justify-content: center; margin: 20px auto 0 !important; gap: 10px !important; }
-    .lux-directory-intro .lux-newsletter .lux-newsletter-inner { gap: 14px !important; }
     .lux-directory > .lux-directory-column { border-top:1px solid #ddd !important; padding:0 16px !important; }
     .lux-directory > .lux-directory-column[open] { padding-bottom:18px !important; }
     .lux-directory-column > summary {
