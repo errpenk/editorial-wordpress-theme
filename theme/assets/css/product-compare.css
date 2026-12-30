@@ -640,9 +640,6 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
     :where(p,li,label,select,summary,th,td,strong:not(.lux-product-price),a,button,.lux-wechat-copy > span:not(.lux-wx-id)) {
     font: 400 14px/1.6 var(--lux-sans) !important; letter-spacing: normal !important;
   }
-  html[lang] body .lux-product-panel .lux-product-summary .lux-product-purchase > :is(button,a) {
-    font: 500 14px/16px var(--lux-sans) !important; letter-spacing: .2px !important;
-  }
   html[lang] body .lux-product-panel .lux-product-formats select {
     font: 400 16px/22px var(--lux-sans) !important;
   }
@@ -679,9 +676,13 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
     background: var(--lux-aqua) !important; color: var(--lux-ink) !important; border-color: var(--lux-aqua) !important;
   }
 }
-.lux-product-panel .lux-product-purchase { gap: 16px; align-items: stretch; margin-top: 20px; }
+.lux-product-panel .lux-product-purchase {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+  gap: 16px; align-items: stretch; margin-top: 12px;
+}
 .lux-product-panel .lux-product-purchase > :is(button,a) {
-  flex: 1 1 0; width: 100%; min-height: 48px; padding: 10px 8px;
+  appearance: none; display: flex; align-items: center; justify-content: center;
+  width: 100%; min-width: 0; min-height: 48px; margin: 0; padding: 10px 8px;
   white-space: normal; border-width: 1px; text-align: center; box-sizing: border-box;
 }
 .lux-product-panel .lux-product-compare-action { margin: 0; }
@@ -813,7 +814,12 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   grid-area: auto; width: 100%; min-width: 0; margin: 0; align-self: stretch;
 }
 .lux-product-info-handle { display: none; }
-.lux-product-info .lux-product-summary > p { margin-block: 12px 4px; text-align: left; text-wrap: balance; }
+.lux-product-info .lux-product-summary > p {
+  width: 100%; box-sizing: border-box; margin: 12px 0; padding-inline: 0;
+  text-align: start; text-wrap: wrap; overflow-wrap: anywhere;
+}
+/* Keep the final line natural and never stretch the words of an English description. */
+.lux-product-info .lux-product-summary > p:lang(zh) { text-align: justify; text-align-last: start; }
 .lux-product-info .lux-product-summary > p:empty { display: none; }
 .lux-product-info .lux-product-summary.lux-product-after-purchase { gap: 0; }
 .lux-product-tools {
@@ -893,6 +899,7 @@ html:has(#lux-catalogue-filters[open]) { overflow: hidden; }
   }
   .lux-product-info-handle::after { content: ""; width: 50px; height: 2px; background: var(--lux-ink); }
   .lux-product-info .lux-product-summary:not(.lux-product-after-purchase) { gap: 6px; }
+  .lux-product-info .lux-product-summary > p { margin-block: 14px; }
   .lux-product-info .lux-product-after-purchase { margin-top: 6px; }
   .lux-product-panel .lux-product-purchase { margin-top: 14px; gap: 12px; }
   .lux-product-info .lux-product-purchase > :is(button,a) { min-height: 44px; }
@@ -1205,3 +1212,20 @@ html[lang] body :is(.lux-product-summary-table table,.lux-compare-table) thead t
   color: #111;
 }
 html[lang] body .lux-product-summary-table tbody th { background: #f6f6f6; color: #111; }
+
+/* Compact product names share a scale across the catalogue and recent items. */
+@layer lux-typography {
+  :is([data-caviar-item] h2, .lux-product-recent-card strong) { font: var(--lux-text-action) !important; }
+  .lux-product-recent-card strong a { font: inherit !important; }
+  :is(.lux-product-summary .lux-product-price,.lux-product-specs dt) { font: var(--lux-text-subhead) !important; }
+  .lux-product-summary .lux-product-purchase > :is(button,a) {
+    font: var(--lux-text-action) !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+  }
+  .lux-product-tools button, .lux-product-panel .lux-product-compare-action .lux-compare-toggle { font: var(--lux-text-description) !important; }
+  .lux-product-formats [data-format-details],
+  [data-caviar-item] :is(h2 + span,.lux-compare-toggle,p:not(.lux-product-card-description)) {
+    font: var(--lux-text-note) !important;
+  }
+}
