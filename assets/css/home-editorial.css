@@ -14,7 +14,6 @@
 @media (prefers-reduced-motion: reduce) { .lux-elixir-intro figure img { transition: none; transform: none; } }
 .lux-elixir-intro figure img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .lux-elixir-copy { min-width: 0; margin-inline: auto; }
-.lux-elixir-copy h2::first-line { font-size: clamp(32px, 3.2vw, 48px); line-height: 1.35; }
 .lux-elixir-copy > span { display: block; color: #eee; }
 .lux-elixir-copy > span + span { margin-top: 16px; }
 .lux-elixir-actions { margin-top: 28px; }
@@ -1345,7 +1344,6 @@
   @media(max-width:767px) {
     .lux-home-page .lux-elixir-copy { padding: 24px 20px 36px; }
     .lux-home-page .lux-elixir-copy :is(h2,.lux-elixir-actions) { text-align: center !important; }
-    .lux-home-page .lux-elixir-copy h2::first-line { font-size: 24px !important; }
     .lux-home-page .lux-home-global-reach ul { gap: clamp(4px, 5vw - 10px, 8px) !important; }
     .lux-home-page .lux-topic-preview-card > div > p { line-height: 1.65 !important; text-wrap: balance !important; }
     .lux-home-page .lux-home-advantages-grid .lux-advantage-front img { aspect-ratio: 1.12 !important; margin-bottom: 16px !important; }
