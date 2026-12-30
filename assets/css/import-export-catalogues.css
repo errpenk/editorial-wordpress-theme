@@ -146,7 +146,7 @@ html[lang^="zh"] .lux-catalogue-reader.is-loading .lux-catalogue-toggle::after {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: var(--lux-action-gap);
 }
 
 .lux-catalogue-actions a {
@@ -189,7 +189,7 @@ html[lang^="zh"] .lux-catalogue-reader.is-loading .lux-catalogue-toggle::after {
   .lux-catalogue-pages { margin-top: 8px; }
   .lux-catalogue-reader,
   .lux-catalogue-reader iframe { min-height: min(42vh, 350px); }
-  .lux-catalogue-actions { width: 100%; margin-top: 12px; }
+  .lux-catalogue-actions { width: 100%; }
   .lux-catalogue-actions a { flex: 1 1 130px; padding-block: 9px; }
 }
 
