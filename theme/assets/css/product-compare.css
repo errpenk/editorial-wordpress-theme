@@ -8,17 +8,21 @@
 .lux-compare-toggle:hover { color: var(--lux-gold); }
 .lux-product-compare-action { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 14px 0; }
 .lux-compare-toggle[hidden] { display: none; }
-.lux-compare-toggle[data-compare-inline-open]::before { content: '⇄'; }
+.lux-compare-toggle[data-compare-inline-open]::before { content: none; }
 .lux-compare-tray[hidden] { display: none; }
 .lux-compare-tray {
   position: fixed; z-index: 10030; bottom: calc(clamp(18px, 3vw, 40px) + 28px); left: 50%; transform: translate(-50%, 50%);
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px;
-  width: max-content; max-width: calc(100% - 180px); padding: 12px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  width: max-content; max-width: calc(100% - 180px); padding: 6px 6px 6px 16px;
   border: 1px solid var(--lux-line); background: #fffffff5; color: var(--lux-ink); box-shadow: 0 6px 24px #0001;
   -webkit-backdrop-filter: blur(16px) saturate(130%); backdrop-filter: blur(16px) saturate(130%);
   font: 400 14px/1.5 var(--lux-zh-body, var(--lux-en-body, serif));
 }
 .lux-compare-tray button, .lux-compare-dialog button { min-height: 40px; padding: 8px 18px; border: 1px solid currentColor; box-shadow: none; font: 400 14px/1.4 var(--lux-zh-body, var(--lux-en-body, serif)); cursor: pointer; }
+.lux-compare-tray button, .lux-compare-header [data-compare-close], .lux-compare-toggle[data-compare-inline-open]:not([hidden]) {
+  display: inline-grid; place-items: center; flex: none;
+  box-sizing: border-box; width: 44px; height: 44px; padding: 0; border-radius: 0;
+}
 .lux-compare-tray button { background: transparent; color: var(--lux-tiffany); }
 .lux-compare-tray [data-compare-open] { color: var(--lux-paper); background: var(--lux-ink); border-color: var(--lux-ink); }
 .lux-compare-status:empty { display: none; }
@@ -84,12 +88,11 @@ html[lang] body .lux-compare-table small { display: block; margin-top: 8px; colo
   body:has(.lux-compare-tray:not([hidden])) :is(.lux-cookie-banner, .lux-chat-status) { bottom: calc(var(--lux-compare-bottom) + 68px + var(--lux-compare-warning, 0px)); }
   .lux-compare-tray {
     bottom: var(--lux-compare-bottom, 18px); transform: translateX(-50%);
-    box-sizing: border-box; max-width: 288px; width: calc(100% - 2 * (var(--lux-compare-side, 18px) + 64px));
-    display: grid; grid-template-columns: auto repeat(2, minmax(44px, 1fr));
+    box-sizing: border-box; max-width: 210px; width: calc(100% - 2 * (var(--lux-compare-side, 18px) + 64px));
+    display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, 44px);
     gap: 6px; padding: 5px 6px; container-type: inline-size;
   }
-  .lux-compare-tray [data-compare-count] { white-space: nowrap; font-size: 13px; }
-  .lux-compare-tray button { min-height: 44px; padding: 4px 2px; font-size: 13px; }
+  .lux-compare-tray [data-compare-count] { text-align: center; white-space: nowrap; font-size: 13px; }
   /* Leave the full count in the live region even on narrow screens. */
   .lux-compare-description, .lux-compare-label {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
@@ -103,7 +106,7 @@ html[lang] body .lux-compare-table small { display: block; margin-top: 8px; colo
   .lux-compare-share { grid-column: 1; grid-row: 1; }
   .lux-compare-share .lux-reader-share { gap: 4px; }
   .lux-compare-share .lux-reader-share :is(button, a) { width: 32px; height: 32px; min-height: 32px; padding: 0; }
-  .lux-compare-header [data-compare-close] { grid-column: 2; grid-row: 1; padding: 8px 12px; }
+  .lux-compare-header [data-compare-close] { grid-column: 2; grid-row: 1; }
   .lux-compare-controls { grid-column: 1 / -1; grid-row: 2; gap: 10px; }
   .lux-compare-controls select { flex: 1; width: 0; }
   .lux-compare-table { --lux-compare-label: 112px; }

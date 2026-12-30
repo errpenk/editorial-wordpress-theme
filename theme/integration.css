@@ -2424,8 +2424,11 @@ body.lux-reader-open {
   flex: none;
   align-self: flex-end;
   margin: 0 0 16px;
-  min-height: 36px;
-  padding: 8px 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid rgba(129, 216, 208, 0.28);
   color: var(--lux-tiffany);
   font: 700 12px/1 var(--lux-page-heading);
@@ -14804,7 +14807,7 @@ html[lang] body.lux-news-page .lux-event-card-copy > span:not(.lux-narrative-lin
          .lux-new-features header > span,.lux-new-space > div > span,.lux-cert-partnership-notes article > div > span,
          .lux-cms-recipe-nutrition :is(dt,dd),.lux-recipe-data :is(dt,dd),.lux-product-support summary,
          .lux-ms-heading .lux-market-data-guide,.lux-newsletter-copy p,.lux-footer p,.lux-welcome-copy p,
-         .lux-footer nav a,.lux-footer-social > :is(a,button),.lux-footer-legal button,.lux-footer-grid > div > a,
+         .lux-footer nav a,.lux-footer-social > :is(a,button):not(:has(img)),.lux-footer-legal button,.lux-footer-grid > div > a,
          .lux-quote-wechat .lux-wechat-copy > span,.lux-footprint-card > a,.lux-importer-invite-grid li,
          td,th,td p,th p,td li,th li,
          .lux-editorial-reference,.lux-product-reference,.lux-cookie-banner p) {

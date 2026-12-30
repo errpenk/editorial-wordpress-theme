@@ -73,10 +73,14 @@ async function load({response=record,ok=true,error}={}) {
       extract("  tray.querySelector('[data-compare-clear]').addEventListener", "  picker.addEventListener('change'") +
       'sync();this.sync=sync;', fixture);
     assert(!tray.hidden && tray.innerHTML.includes('data-compare-open') && tray.innerHTML.includes('data-compare-clear'));
+    for (const [action, label] of [['open', '查看对比'], ['clear', '清空对比']]) {
+      const name = lang === 'zh' ? label : action === 'open' ? 'View comparison' : 'Clear comparison';
+      assert(tray.innerHTML.includes(`data-compare-${action} aria-label="${name}"><svg aria-hidden="true"`));
+    }
     assert.equal(total.textContent, '1 / 3');
     fixture.selected.push('b','c');
     fixture.sync();
-    const label = tray.innerHTML.split('<button')[0].replace('data-compare-total></span>', '>'+total.textContent+'</span>').replace(/<[^>]+>/g, '');
+    const label = tray.innerHTML.split('<button')[0].replace('data-compare-total></span>', '>'+total.textContent+'</span>').replace(/<[^>]+>/g, '').trim();
     assert.equal(label, lang === 'zh' ? '已选 3 / 3 款产品' : '3 / 3 Products Selected');
     tray.clear();
     assert(tray.hidden && total.textContent === '0 / 3');

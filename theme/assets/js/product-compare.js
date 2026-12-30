@@ -47,11 +47,18 @@
     '<span class="lux-compare-label">已选 </span><span data-compare-total></span><span class="lux-compare-description"> 款产品</span>',
     '<span data-compare-total></span><span class="lux-compare-description"> Products</span><span class="lux-compare-label"> Selected</span>'
   );
-  tray.innerHTML = `<span data-compare-count aria-live="polite" aria-atomic="true">${count}</span><button type="button" data-compare-open>${text('查看', 'View')}</button><button type="button" data-compare-clear>${text('清空', 'Clear')}</button><span class="lux-compare-status" role="status" data-compare-status></span>`;
+  const viewLabel = text('查看对比', 'View comparison');
+  const viewIcon = '<svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg>';
+  const clearIcon = '<svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/></svg>';
+  tray.innerHTML = `
+    <span data-compare-count aria-live="polite" aria-atomic="true">${count}</span>
+    <button type="button" data-compare-open aria-label="${viewLabel}">${viewIcon}</button>
+    <button type="button" data-compare-clear aria-label="${text('清空对比', 'Clear comparison')}">${clearIcon}</button>
+    <span class="lux-compare-status" role="status" data-compare-status></span>`;
   const dialog = document.createElement('dialog');
   dialog.className = 'lux-compare-dialog';
   dialog.setAttribute('aria-label', title);
-  dialog.innerHTML = `<header class="lux-compare-header" tabindex="-1"><div class="lux-compare-share" data-share-ui></div><div class="lux-compare-controls"><select id="lux-compare-picker" data-compare-picker aria-label="${escape(pickerPrompt)}"><option value="">${escape(pickerPrompt)}</option></select></div><button type="button" data-compare-close>${text('关闭', 'Close')}</button></header><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
+  dialog.innerHTML = `<header class="lux-compare-header" tabindex="-1"><div class="lux-compare-share" data-share-ui></div><div class="lux-compare-controls"><select id="lux-compare-picker" data-compare-picker aria-label="${escape(pickerPrompt)}"><option value="">${escape(pickerPrompt)}</option></select></div><button type="button" data-compare-close aria-label="${text('关闭', 'Close')}">${luxCloseIcon}</button></header><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
   document.body.append(tray, dialog);
   const results = dialog.querySelector('[data-compare-results]');
   const header = dialog.querySelector('.lux-compare-header');
@@ -80,7 +87,13 @@
       button.setAttribute('aria-pressed', String(active));
       button.textContent = active ? text('已加入对比', 'Added to Compare') : text('加入对比', 'Add to Compare');
     });
-    document.querySelectorAll('[data-compare-inline-open]').forEach(button => { button.hidden = selected.length === 0; });
+    document.querySelectorAll('[data-compare-inline-open]').forEach(button => {
+      if (!button.querySelector('svg')) {
+        button.setAttribute('aria-label', viewLabel);
+        button.innerHTML = viewIcon;
+      }
+      button.hidden = selected.length === 0;
+    });
     picker.disabled = selected.length >= 3 || !products;
     if (products) picker.innerHTML = `<option value="">${escape(pickerPrompt)}</option>` + Object.entries(products).filter(([id]) => !selected.includes(id)).map(([id, p]) => `<option value="${escape(id)}">${escape(p.title)}</option>`).join('');
     if (persist) try { localStorage.setItem(storageKey, JSON.stringify(selected.map(id => id.slice(3)))); } catch { /* Selection still works without storage. */ }

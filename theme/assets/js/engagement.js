@@ -12,14 +12,13 @@ function initLuxFooterActions() {
   modal.innerHTML = `
     <div class="lux-footer-modal-backdrop" data-footer-close></div>
     <section class="lux-footer-modal-panel" role="dialog" aria-modal="true">
-      <button type="button" class="lux-footer-modal-close" data-footer-close></button>
+      <button type="button" class="lux-footer-modal-close" data-footer-close aria-label="${copy.close}">${luxCloseIcon}</button>
       <div class="lux-footer-modal-body" tabindex="-1"></div>
     </section>`;
   document.body.appendChild(modal);
 
   const panel = modal.querySelector(".lux-footer-modal-panel");
   const body = modal.querySelector(".lux-footer-modal-body");
-  const closeButton = modal.querySelector(".lux-footer-modal-close");
   let controller;
   let requestId = 0;
   let returnTo;
@@ -38,7 +37,6 @@ function initLuxFooterActions() {
     panel.classList.toggle("is-legal", isLegal);
     body.innerHTML = `<p role="status">${luxEscapeCoreHtml(copy.loading)}</p>`;
     body.setAttribute("aria-busy", "true");
-    closeButton.textContent = copy.close;
     modal.hidden = false;
     document.body.classList.add("lux-reader-open");
     if (isLegal) body.scrollTop = 0;
