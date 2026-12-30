@@ -1848,8 +1848,19 @@ html[lang] body.lux-import-export-page .lux-ms-card h3[lang="en"] { font-family:
     & #project-inquiry.lux-ms-cta {
       & :is(h2,h2 em,p,a,span) { color: #111 !important; }
       & p { font: 400 14px/1.7 var(--lux-sans) !important; }
-      & a { border: 0 !important; text-decoration: underline !important; text-underline-offset: 4px; }
-      & .lux-ms-shell > a { font: 500 14px/20px var(--lux-sans) !important; letter-spacing: 0 !important; }
+      & a { border: 0 !important; text-decoration: none !important; }
+      & .lux-ms-shell > a {
+        position: relative;
+        font: 500 14px/20px var(--lux-sans) !important;
+        letter-spacing: 0 !important;
+        /* One line spans both flex items and the gap without shrinking the hit area. */
+        &::after {
+          content: "";
+          position: absolute;
+          inset: auto 0 10px;
+          border-bottom: 1px solid currentColor !important;
+        }
+      }
     }
     & .lux-ms-section { padding-block: clamp(40px,5vw,80px) !important; }
     & .lux-service-overview { overflow: clip !important; }
