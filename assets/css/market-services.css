@@ -1930,5 +1930,23 @@ html[lang] body.lux-import-export-page .lux-ms-card h3[lang="en"] { font-family:
   #market-judgement .lux-ms-card-grid::before,
   #market-judgement .lux-ms-card::before { content: none !important; }
   #market-judgement .lux-ms-card-grid { padding-top: 0 !important; }
-  #market-judgement .lux-ms-card[data-market-card-explanation]::after { top: 52px !important; }
+  @media (min-width: 768px) {
+    #market-judgement .lux-ms-card[data-market-card-explanation]::after { top: 52px !important; }
+  }
+  @media (max-width: 767px) {
+    #market-judgement .lux-ms-card-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 28px !important;
+    }
+    /* Both descriptions size the same row, so switching copy never shifts the next title. */
+    #market-judgement .lux-ms-card {
+      display: grid;
+      min-height: 0 !important;
+      & > p, &::after { grid-area: 2 / 1; text-wrap: pretty; }
+      &[data-market-card-explanation]::after {
+        position: static !important;
+        font: 400 14px/22px var(--lux-sans) !important;
+      }
+    }
+  }
 }
