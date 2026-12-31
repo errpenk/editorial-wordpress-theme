@@ -128,49 +128,6 @@ function stage(host, context, build) {
   };
 }
 
-// The product select owns the selection and updates the normal inquiry link.
-function tinControls(panel, model, source, copy, update, signal) {
-  const {formats} = model;
-  const size = document.createElement('div');
-  size.className = 'lux-3d-size';
-  size.innerHTML = '<div class="lux-3d-picker">' +
-    '<button type="button" data-step="-1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="m12 3-6 6 6 6"/></svg></button>' +
-    '<label><select data-lux-3d-format></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="m2 5 5 5 5-5"/></svg></label>' +
-    '<button type="button" data-step="1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="m6 3 6 6-6 6"/></svg></button>' +
-    '</div>';
-  panel.querySelector('.lux-3d-options').prepend(size);
-  const picker = size.querySelector('select');
-  picker.setAttribute('aria-label', copy('选择规格', 'Select size'));
-  if (formats.length === 1) {
-    picker.disabled = true;
-    size.classList.add('is-fixed');
-  }
-  for (const item of formats) {
-    picker.add(new Option(item.name, item.id));
-  }
-  const choose = () => {
-    source.value = picker.value;
-    source.dispatchEvent(new Event('change', {bubbles:true}));
-  };
-  picker.onchange = choose;
-  size.querySelectorAll('button').forEach(button => {
-    const step = Number(button.dataset.step);
-    button.setAttribute('aria-label', step < 0 ? copy('上一个规格', 'Previous size') : copy('下一个规格', 'Next size'));
-    button.onclick = () => {
-      picker.selectedIndex = (picker.selectedIndex + step + formats.length) % formats.length;
-      choose();
-    };
-  });
-  const sync = () => {
-    const selected = formats.find(item => item.id === source.value);
-    if (!selected) return update(null);
-    picker.value = selected.id;
-    update(selected);
-  };
-  source.addEventListener('change', sync, {signal});
-  sync();
-}
-
 // The lid and bag UVs are normalized. Reuse an adequate gallery rendition,
 // otherwise choose one proportional WP candidate for the display budget.
 // Keep the full label proof for trim marks, print and ingredient coordinates.
@@ -225,8 +182,8 @@ function currentModel(kind, id, page, profile, formatSelect) {
   return model;
 }
 
-export async function openModel({dialog, kind, id, page, profile, copy, fallback, formatSelect}) {
-  if (!dialog.open) return;
+export async function openModel({viewer, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect}) {
+  if (signal.aborted) return;
   const model = currentModel(kind, id, page, profile, formatSelect);
   if (!model) return fallback();
   const {formats,options} = model;
@@ -235,36 +192,36 @@ export async function openModel({dialog, kind, id, page, profile, copy, fallback
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if (!gl) return fallback();
-  const status = dialog.querySelector('.lux-3d-status');
+  const status = viewer.querySelector('.lux-3d-status');
   const panel = document.createElement('div');
   panel.className = 'lux-3d-panel';
   panel.dataset.model = kind;
   panel.innerHTML = '<div class="lux-3d-display"><div class="lux-3d-shade" aria-hidden="true"></div></div>' +
-    '<div class="lux-3d-options"><button type="button" class="lux-3d-reset" data-lux-reset>' +
+    '<button type="button" class="lux-3d-reset" data-lux-reset>' +
       '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M3 3v5h5M3 8a7 7 0 1 1 .6 5"/></svg><span></span></button>' +
-      '<p class="lux-3d-guide"></p></div>';
+        '<path d="M3 3v5h5M3 8a7 7 0 1 1 .6 5"/></svg><span></span></button>';
   const host = panel.querySelector('.lux-3d-display');
   const reset = panel.querySelector('[data-lux-reset]');
   reset.querySelector('span').textContent = copy('重置','Reset');
   reset.title = copy('恢复初始视角','Reset view');
   const description = copy('拖动旋转，或用方向键调整角度','Drag to rotate or use the arrow keys');
-  panel.querySelector('.lux-3d-guide').textContent = copy('拖动旋转 · 外观仅供参考','Drag to rotate · Illustrative model');
   let renderer;
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label',description);
-  const controller = new AbortController();
-  const {signal} = controller;
-  const dispose = () => {
-    if (signal.aborted) return;
-    controller.abort();
+  const frames = viewer.parentElement;
+  function restore() {
+    lightbox.classList.remove('is-model', 'is-gallery');
+    if (!signal.aborted) frames.append(viewer);
+  }
+  signal.addEventListener('abort', () => {
+    if (lightbox.classList.contains('is-model')) {
+      lightbox.close();
+      restore();
+    }
     renderer?.dispose();
     if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
-    panel.remove();
-  };
-  const failed = () => { dispose(); fallback(); };
-  dialog.addEventListener('close', dispose, {once:true,signal});
-  canvas.addEventListener('webglcontextlost', failed, {signal});
+  }, {once:true});
+  canvas.addEventListener('webglcontextlost', fallback, {signal});
   try {
     const optional = path => artwork(path,signal).catch(()=>null);
     // Load the versioned shared helper in parallel with the selected scene.
@@ -275,27 +232,37 @@ export async function openModel({dialog, kind, id, page, profile, copy, fallback
       artwork(options.label,signal),optional(options.lidMark),loadStyles(),
       import(modelUrl('./product-3d-gl.js'))
     ]);
-    if (signal.aborted || !dialog.open) return dispose();
-    if (kind==='jar' ? !label : !cover) return failed();
+    if (signal.aborted) return;
+    if (kind==='jar' ? !label : !cover) return fallback();
     // A replacement photo with another crop needs new UV measurements.
-    if (options.coverAspect && Math.abs(cover.naturalWidth/cover.naturalHeight/options.coverAspect-1)>.035) return failed();
-    status.hidden = true;
-    dialog.append(panel);
-    let selected;
-    if (formats) tinControls(panel, model, formatSelect, copy, item => {
-      if (!item) return dialog.close();
-      selected = item;
-      renderer?.setFormat(item);
-    }, signal);
-    if (!dialog.open) return dispose();
+    if (options.coverAspect && Math.abs(cover.naturalWidth/cover.naturalHeight/options.coverAspect-1)>.035) return fallback();
+    // Use the product page's existing size control, including any selection
+    // made while the artwork was loading. There is only one purchase state.
+    const selectedFormat = () => formats?.find(item => item.id === formatSelect.value);
+    const selected = selectedFormat();
+    if (formats && !selected) return fallback();
+    if (formats) formatSelect.addEventListener('change', () => {
+      const item = selectedFormat();
+      if (item) renderer.setFormat(item);
+      else fallback();
+    }, {signal});
+    status.remove();
+    viewer.append(panel);
     renderer = stage(host, {gl,canvas,host,kind,options,cover,label,lidMark,formats,selected},
       module.makeTin || module.makeJar || module.makePasta);
-    if (gl.getError() !== gl.NO_ERROR) return failed();
+    if (gl.getError() !== gl.NO_ERROR) return fallback();
     reset.onclick = () => renderer.reset();
-    canvas.focus({preventScroll:true});
+    // Only the explicit fullscreen control reuses the gallery lightbox.
+    // Moving the live canvas keeps the rotation and the same GPU resources.
+    return () => {
+      lightbox.classList.add('is-model', 'is-gallery');
+      lightbox.append(viewer);
+      lightbox.addEventListener('close', restore, {once:true,signal});
+      lightbox.showModal();
+    };
   } catch (error) {
     if (signal.aborted) return;
     console.warn('Product viewer:',error);
-    failed();
+    fallback();
   }
 }

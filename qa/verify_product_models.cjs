@@ -40,27 +40,59 @@ async function checkPackage() {
 const script = fs.readFileSync('theme/assets/js/products.js','utf8');
 const start = script.indexOf('const luxProductsScript');
 const mount = script.slice(start, script.indexOf('function luxProductInfo',start));
-const clicks = [], buttons = [];
-const stage = {append:button=>buttons.push(button)};
+const rails = [];
+const expand = {className:'lux-product-expand'};
+const slide = {inert:false};
+const frames = {children:[slide],append(el){ this.children.push(el); }};
+const stage = {
+  querySelector(key) { return {'.lux-product-frames':frames,'.lux-product-expand':expand}[key]; },
+  append(el) { rails.push(el); }
+};
 const page = {dataset:{productSource:'en-example'}, querySelector:()=>null};
-const gallery = {dataset:{},closest:()=>page};
+const gallery = {dataset:{},closest:()=>page,addEventListener(){}};
 const document = {
   currentScript:{src:'https://example.test/js/products.js?ver=test'},
   createElement(tag) {
-    assert.equal(tag,'button');
-    return {setAttribute(){},addEventListener(type,fn){assert.equal(type,'click');clicks.push(fn);}};
+    assert.ok(['div','button'].includes(tag), 'Unexpected gallery element ' + tag);
+    return {
+      children:[], style:{}, append(...nodes){this.children.push(...nodes);},
+      querySelector:()=>null, contains:()=>false, setAttribute(name,value){this[name]=value;},
+      addEventListener(type,fn){this[type]=fn;},
+      remove(){frames.children=frames.children.filter(child=>child!==this);}
+    };
   }
 };
-const run = vm.runInNewContext(mount + '\nluxProductModelButton', {document,window:{HTMLDialogElement:class {}}});
+const run = vm.runInNewContext(mount + '\nluxProductModelButton', {
+  document,window:{addEventListener(){}},URL,AbortController
+});
 for (const kind of ['', 'invalid','caviar','jar']) {
   gallery.dataset.luxModel = kind;
   run(stage,gallery,'en');
 }
-assert.equal(buttons.length,0);
+assert.equal(rails.length,0);
 gallery.dataset.luxModel = 'pasta';
-run(stage,gallery,'en');
-assert.equal(buttons.length,1);
-assert.equal(clicks.length,1);
+const model = run(stage,gallery,'en',{},()=>0);
+assert.equal(rails.length,1);
+const [first,trigger] = rails[0].children;
+assert.equal(first,expand);
+assert.equal(trigger.className,'lux-3d-trigger');
+assert.equal(trigger['aria-pressed'],'false');
+assert.equal(model.expand(),false);
+
+// Cancel before imports settle. No extra window or late fallback may open.
+async function checkCancel() {
+  const opening = trigger.click();
+  assert.equal(trigger['aria-pressed'],'true');
+  assert.equal(slide.inert,true);
+  assert.equal(frames.children[1].className,'lux-3d-viewer');
+  assert.equal(frames.children[1].style.gridRow,'1 / span 1');
+  await trigger.click();
+  await opening;
+  assert.equal(slide.inert,false);
+  assert.equal(frames.children.length,1);
+  assert.equal(rails[0].children.length,2);
+  assert.equal(trigger['aria-pressed'],'false');
+}
 
 // A sufficiently detailed version already displayed by WP can be reused.
 const viewer = fs.readFileSync('theme/assets/js/product-3d.js','utf8');
@@ -77,4 +109,4 @@ photo.currentSrc = 'https://example.test/small.webp';
 assert.equal(select(photo),'https://example.test/m.webp');
 photo.srcset = '/small.webp 480w';
 assert.equal(select(photo),photo.src);
-checkPackage().catch(error=>{console.error(error);process.exitCode=1;});
+Promise.all([checkPackage(),checkCancel()]).catch(error=>{console.error(error);process.exitCode=1;});
