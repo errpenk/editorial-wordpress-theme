@@ -313,6 +313,16 @@ async function initLuxReader() {
   };
 
   const storyArrow = '<svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+  const eventCardImage = (event, copy, mobile = false) => {
+    if (event.cardImageHtml) {
+      return mobile && event.cardImageMobile
+        ? `<picture><source media="(max-width: 480px)" srcset="${escapeHtml(event.cardImageMobile)}">${event.cardImageHtml}</picture>`
+        : event.cardImageHtml;
+    }
+    const src = event.brandCardImage || event.cardImage || event.image;
+    if (!src) return "";
+    return `<img loading="lazy" decoding="async" src="${escapeHtml(mobile ? window.luxImageSource(src, true) : src)}" alt="${escapeHtml(event.imageAlt ?? (copy.cardTitle || copy.articleTitle))}">`;
+  };
   const renderRecentEvents = () => {
     if (!eventMount || !pageHref("brand")) return;
     const { active: latest, past } = window.LUXUREAT_EVENT_UTILS.groupBrandEvents(events);
@@ -325,11 +335,8 @@ async function initLuxReader() {
         <div class="lux-recent-events-latest">
           ${latest.map((event) => {
             const copy = event[lang];
-            const card = event.cardImageHtml && event.cardImageMobile
-              ? `<picture><source media="(max-width: 480px)" srcset="${escapeHtml(event.cardImageMobile)}">${event.cardImageHtml}</picture>`
-              : event.cardImageHtml;
             return copy ? `<a href="${escapeHtml(eventHref(event.id))}" class="lux-event-card" data-event-open="${escapeHtml(event.id)}">
-              ${card || `<img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(event.brandCardImage || event.cardImage || event.image, true))}" alt="${escapeHtml(event.imageAlt ?? (copy.cardTitle || copy.articleTitle))}">`}
+              ${eventCardImage(event, copy, true)}
               <span class="lux-event-card-copy">
                 <small>${escapeHtml(copy.dateIso)} · ${escapeHtml(copy.city)}</small>
                 <strong>${formatTitle(copy.cardTitle || copy.articleTitle)}</strong>
@@ -342,7 +349,7 @@ async function initLuxReader() {
         ${past.length ? `<div class="lux-past-events">
           <div class="lux-past-events-grid">${past.map((event) => {
             const copy = event[lang];
-            return `<a href="${escapeHtml(eventHref(event.id))}" class="lux-event-card" data-event-open="${escapeHtml(event.id)}">${event.cardImageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(event.brandCardImage || event.cardImage || event.image)}" alt="${escapeHtml(event.imageAlt ?? (copy.cardTitle || copy.articleTitle))}">`}<span class="lux-event-card-copy"><small>${escapeHtml(copy.dateIso)} · ${escapeHtml(copy.city)}</small><strong>${formatTitle(copy.cardTitle || copy.articleTitle)}</strong></span></a>`;
+            return `<a href="${escapeHtml(eventHref(event.id))}" class="lux-event-card" data-event-open="${escapeHtml(event.id)}">${eventCardImage(event, copy)}<span class="lux-event-card-copy"><small>${escapeHtml(copy.dateIso)} · ${escapeHtml(copy.city)}</small><strong>${formatTitle(copy.cardTitle || copy.articleTitle)}</strong></span></a>`;
           }).join("")}</div>
         </div>` : ""}
       </div>`;
@@ -371,7 +378,7 @@ async function initLuxReader() {
     const details = (group) => group.events.map((event) => {
       const copy = event[lang];
       const image = event.cardImage || event.previewImage || event.image;
-      return `<article style="--lux-map-event-image:url('${escapeHtml(image)}')"><small class="${event.isEnded ? "is-ended" : "is-upcoming"}">${escapeHtml(event.isEnded ? mapLabels.ended : mapLabels.upcoming)}</small><strong>${escapeHtml(copy.articleTitle)}</strong><span>${escapeHtml(copy.date)} · ${escapeHtml(copy.city)}</span><button type="button" data-event-open="${escapeHtml(event.id)}">${mapLabels.detail}</button></article>`;
+      return `<article style="--lux-map-event-image:${image ? `url('${escapeHtml(image)}')` : "none"}"><small class="${event.isEnded ? "is-ended" : "is-upcoming"}">${escapeHtml(event.isEnded ? mapLabels.ended : mapLabels.upcoming)}</small><strong>${escapeHtml(copy.articleTitle)}</strong><span>${escapeHtml(copy.date)} · ${escapeHtml(copy.city)}</span><button type="button" data-event-open="${escapeHtml(event.id)}">${mapLabels.detail}</button></article>`;
     }).join("");
 
     mapMount.innerHTML = `<div class="lux-exhibition-map-head"><span>${escapeHtml(mapLabels.kicker)}</span><h2>${escapeHtml(mapLabels.title)}</h2><p>${escapeHtml(mapLabels.intro)}</p><div><span><i class="is-upcoming"></i>${escapeHtml(mapLabels.upcoming)}</span><span><i class="is-ended"></i>${escapeHtml(mapLabels.ended)}</span></div></div><div class="lux-amap-shell"><div class="lux-amap-canvas" data-osm-map role="application" aria-label="${escapeHtml(mapLabels.title)}"></div><button type="button" class="lux-map-reset" data-map-reset aria-label="${escapeHtml(mapLabels.reset)}" title="${escapeHtml(mapLabels.reset)}"><svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.42 1.42"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path><circle cx="12" cy="12" r="2"></circle></svg></button><div class="lux-map-popover" data-map-popover hidden></div></div>`;
@@ -461,7 +468,7 @@ async function initLuxReader() {
           ${stories.map((item, index) => {
             const story = item[lang];
             return `<a href="${escapeHtml(newsHref(item.id))}" class="lux-event-card lux-news-card${index === 0 ? " lux-news-feature" : ""}" data-news-open="${escapeHtml(item.id)}">
-            <img loading="lazy" decoding="async" ${item.imageSrcset ? `srcset="${escapeHtml(item.imageSrcset)}" sizes="auto, (max-width: 767px) 100vw, 600px"` : ""} src="${escapeHtml(window.luxImageSource(item.cardImage, true))}" alt="${escapeHtml(item.imageAlt ?? story.title)}">
+            ${item.cardImage ? `<img loading="lazy" decoding="async" ${item.imageSrcset ? `srcset="${escapeHtml(item.imageSrcset)}" sizes="auto, (max-width: 767px) 100vw, 600px"` : ""} src="${escapeHtml(window.luxImageSource(item.cardImage, true))}" alt="${escapeHtml(item.imageAlt ?? story.title)}">` : ""}
             <span class="lux-event-card-copy">
               <small>${escapeHtml(story.date)} · ${escapeHtml(story.category)}</small>
               <strong>${escapeHtml(story.title)}</strong>
@@ -606,8 +613,11 @@ async function initLuxReader() {
       if (node.matches(".lux-journal-season-card")) article = {...article, cardTitle: article.title, cardImage: article.image, cardPosition: article.cardPosition || "center"};
       const image = node.querySelector("img");
       const background = node.querySelector(".lux-dark-photo-bg, [style*='background-image']");
-      if (image) {
-        const source = article.cardImage || article.image;
+      const source = article.cardImage || article.image;
+      if (!source) {
+        image?.remove();
+        if (background) background.style.backgroundImage = "none";
+      } else if (image) {
         const existing = image.getAttribute("data-lux-src") || image.getAttribute("src");
         const sameImage = existing && new URL(window.luxImageSource(existing), document.baseURI).pathname === new URL(source, document.baseURI).pathname;
         if (!sameImage) {
@@ -623,7 +633,7 @@ async function initLuxReader() {
         }
         if (article.cardPosition || article.coverPosition) image.style.objectPosition = article.cardPosition || article.coverPosition;
       } else if (background) {
-        background.style.backgroundImage = `url("${article.cardImage || article.image}")`;
+        background.style.backgroundImage = `url("${source}")`;
       }
       // The About feature may have its own editorial title and linked product comparison.
       // Keep those links intact when syncing the associated article's cover.
@@ -807,7 +817,7 @@ async function initLuxReader() {
             const item = articles[id];
             return item ? `
               <button type="button" class="lux-reader-archive-card" data-reader-archive-item="${escapeHtml(id)}" data-reader-archive-category="${escapeHtml(title)}">
-                <span class="lux-reader-archive-media" style="--lux-story-card-position: ${escapeHtml(item.cardPosition || "center")}">${item.imageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt ?? item.title)}">`}<span class="lux-reader-archive-cta">${copy.read}</span></span>
+                <span class="lux-reader-archive-media" style="--lux-story-card-position: ${escapeHtml(item.cardPosition || "center")}">${topicArt(item)}<span class="lux-reader-archive-cta">${copy.read}</span></span>
                 <span class="lux-reader-archive-copy"><span>${escapeHtml(item.eyebrow)}</span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta.split("·").map((part, index) => index ? part.trim() : localizeArchiveLabel(part.trim())).filter(Boolean).join(" · "))}</small></span>
               </button>` : "";
           }).join("")}
@@ -1208,6 +1218,7 @@ async function initLuxReader() {
     const copy = labels();
     const cmsHtml = window.LUXUREAT_CMS?.news?.[`${id}:${lang}`]?.cmsHtml;
     const linkedEvent = events.find((event) => event.id === item.eventId);
+    const linkedImage = linkedEvent?.thumbnail || linkedEvent?.poster || linkedEvent?.image;
     const alternatives = new Map(brandNews
       .filter(story => story.id && story.id !== id && story[lang]?.title && newsHref(story.id))
       .map(story => [story.id, story]));
@@ -1249,7 +1260,7 @@ async function initLuxReader() {
             </section>`).join("")}
             ${(item.relatedLinks || []).filter((link) => link[`${lang}Href`].includes("?category=caviar")).map((link) => `<p><a class="lux-brand-news-source" href="${escapeHtml(link[`${lang}Href`])}">${escapeHtml(link[lang])}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>`).join("")}
             `}
-            ${linkedEvent && eventHref(linkedEvent.id) ? `<a href="${escapeHtml(eventHref(linkedEvent.id))}" class="lux-brand-news-event-link" data-event-open="${escapeHtml(linkedEvent.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(linkedEvent.thumbnail || linkedEvent.poster || linkedEvent.image)}" alt="${escapeHtml(linkedEvent.imageAlt ?? linkedEvent[lang].articleTitle)}"><span><small>Exhibitions &amp; Events</small><strong>${formatTitle(linkedEvent[lang].articleTitle)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
+            ${linkedEvent && eventHref(linkedEvent.id) ? `<a href="${escapeHtml(eventHref(linkedEvent.id))}" class="lux-brand-news-event-link" data-event-open="${escapeHtml(linkedEvent.id)}">${linkedImage ? `<img loading="lazy" decoding="async" src="${escapeHtml(linkedImage)}" alt="${escapeHtml(linkedEvent.imageAlt ?? linkedEvent[lang].articleTitle)}">` : ""}<span><small>Exhibitions &amp; Events</small><strong>${formatTitle(linkedEvent[lang].articleTitle)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
             ${suggested.length ? `<nav class="lux-brand-news-links" aria-label="${heading}">
               <strong>${heading}</strong>
               ${suggested.map(story => `<a href="${escapeHtml(newsHref(story.id))}" data-news-open="${escapeHtml(story.id)}">

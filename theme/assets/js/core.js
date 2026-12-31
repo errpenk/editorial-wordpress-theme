@@ -2100,7 +2100,9 @@ function initLuxPartnershipLightbox() {
     if (!trigger.hasAttribute("tabindex")) trigger.tabIndex = 0;
     const sourceImage = trigger.matches("img") ? trigger : trigger.querySelector("img");
     if (!sourceImage) return;
-    trigger.setAttribute("aria-label", `${viewLabel}：${sourceImage.alt}`);
+    if (!trigger.hasAttribute("aria-label")) {
+      trigger.setAttribute("aria-label", `${viewLabel}：${sourceImage.alt}`);
+    }
     const open = () => {
       const currentImage = trigger.matches("img")
         ? trigger
