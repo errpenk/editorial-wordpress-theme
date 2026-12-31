@@ -619,9 +619,9 @@
     background: var(--lux-paper);
     overflow: hidden !important;
   }
-  body:has(.lux-cookie-banner:not([hidden])) .lux-home-hero { --campaign-reserve: 82px; }
+  body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: 82px; }
   @media (max-width: 960px) {
-    body:has(.lux-cookie-banner:not([hidden])) .lux-home-hero { --campaign-reserve: min(42svh, 198px); }
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: min(42svh, 198px); }
   }
   .lux-home-hero > .absolute {
     inset: 0 0 auto !important;
@@ -782,7 +782,7 @@
       --campaign-height: 100svh;
       --hero-actions: calc(66px + max(var(--hero-lift), var(--campaign-reserve, 0px)));
     }
-    body:has(.lux-cookie-banner:not([hidden])) .lux-home-hero { --campaign-reserve: min(46svh, 198px); }
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: min(46svh, 198px); }
     .lux-home-hero-content h1 { font-size: clamp(21px, 6vw, 28px) !important; }
     .lux-home-hero-actions { padding-top: 12px; }
   }
@@ -792,9 +792,10 @@
     --hero-actions: max(min(var(--campaign-height) * .18, 168px), 72px + var(--overlap));
   }
   @media (max-width: 480px) {
-    /* Keep both outlines above the chat control when consent wraps. */
-    body:has(.lux-cookie-banner:not([hidden])) .lux-home-hero:has(.lux-hero-photo) {
-      --campaign-reserve: calc(var(--lux-corner-bottom, 228px) + var(--lux-corner-size, 44px) + 8px);
+    /* Use the actual banner height. The chat control's provisional 46svh
+       safety margin would shift the hero twice while consent loads. */
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero:has(.lux-hero-photo) {
+      --campaign-reserve: calc(var(--lux-cookie-height, 0px) + var(--lux-corner-size, 44px) + 38px);
     }
   }
 }
@@ -828,7 +829,7 @@
     background: none !important;
   }
   @media (max-height: 640px), (max-width: 480px) and (max-height: 760px), (min-width: 768px) and (max-width: 960px) {
-    body:has(.lux-cookie-banner:not([hidden])) .lux-hero-photo + .lux-hero-video-shade {
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-hero-photo + .lux-hero-video-shade {
       background: radial-gradient(ellipse 70% 32% at 50% calc(100% - var(--hero-actions)), #0009, transparent) !important;
     }
   }
@@ -847,7 +848,7 @@
     .lux-hero-photo img { position: relative; bottom: 4%; }
   }
   @media (max-width: 370px) and (max-height: 610px) and (orientation: portrait) {
-    body:has(.lux-cookie-banner:not([hidden])) .lux-hero-photo img { bottom: 12%; }
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-hero-photo img { bottom: 12%; }
   }
   .lux-home-hero-content .lux-hero-support { padding-top: 46px !important; max-width: 720px !important; color: #222 !important; }
   .lux-home-service-card > div { align-items: flex-start !important; text-align: left !important; padding: 22px clamp(20px,2vw,36px) 28px !important; }
