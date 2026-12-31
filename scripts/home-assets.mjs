@@ -164,7 +164,7 @@ export async function buildHomeAssets(dir) {
   // Keep every selector and its position for the complete fallback layer.
   // Local templates insert the small standalone sheets in their original order.
   for (const name of ['integration', 'tailwind-site', 'newsletter', 'buttons', 'reader-share',
-                      'product-compare', 'gallery-viewer', 'rituals', 'journal', 'certification', 'new-arrivals', 'our-vision']) {
+                      'product-compare', 'product-3d', 'gallery-viewer', 'rituals', 'journal', 'certification', 'new-arrivals', 'our-vision']) {
     const file = name === 'integration' ? 'integration.css' : 'assets/css/' + name + '.css';
     const styles = compact(postcss.parse(read(file), {from:file}));
     if (name !== 'integration' && /<\/style|@import|url\s*\(\s*(?!data:)/i.test(styles)) {

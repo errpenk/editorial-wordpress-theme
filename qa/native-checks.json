@@ -80,6 +80,7 @@
     "verify_product_css",
     "verify_product_responsive_images",
     "verify_product_gallery",
+    "verify_product_models",
     "verify_gallery_pagination",
     "verify_newsletter_refresh",
     "verify_font_wait",

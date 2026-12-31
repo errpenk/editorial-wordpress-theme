@@ -33,6 +33,22 @@ function luxureat_cms_responsive_images($value) { $GLOBALS['responsive_calls'] =
 require __DIR__ . '/../theme/product-detail.php';
 require __DIR__ . '/../theme/detail-view.php';
 function check($ok) { if (!$ok) throw new RuntimeException('Product detail assertion failed.'); }
+$styles = array('example'=>'jar','sample'=>'caviar','bag'=>'pasta');
+$pack = array('id'=>'example', 'category'=>'truffle', 'image'=>'/test.webp');
+check(luxureat_product_model_view($pack, $styles) === '');
+$pack['bodySlots'] = array('summaryHtml'=>'<figure id="lux-product-label"><img src="/proof.webp"></figure>');
+check(luxureat_product_model_view($pack, $styles) === 'jar');
+check(luxureat_product_model_view($pack, array()) === '');
+$pack = array('id'=>'sample', 'category'=>'caviar', 'image'=>'/cover.webp');
+check(luxureat_product_model_view($pack, $styles) === '');
+$pack['formats'] = array(array('id'=>'test','label'=>'Example'));
+check(luxureat_product_model_view($pack, $styles) === 'caviar');
+$pack['gallery'] = array('/other.webp');
+check(luxureat_product_model_view($pack, $styles) === '');
+$pack = array('id'=>'bag', 'category'=>'pasta', 'image'=>'/photo.webp');
+check(luxureat_product_model_view($pack, $styles) === 'pasta');
+$pack['image'] = '';
+check(luxureat_product_model_view($pack, $styles) === '');
 $GLOBALS['product'] = array('id' => 'current', 'category' => 'caviar', 'title' => 'Current title', 'desc' => 'Current summary', 'image' => 'https://example.test/uploads/current-cover.webp', 'gallery' => array('https://example.test/uploads/current-cover.webp', 'https://example.test/uploads/current-label.webp'), 'brochure' => 'https://example.test/uploads/current.pdf', 'bodySlots' => array('proseHtml' => '<h2>Current WP body 更新</h2><ul><li>Keep current text</li></ul>', 'facts' => array(array('labelHtml' => 'Nutrition', 'valueHtml' => '250 kcal; Salt &lt; 4 g', 'nutrition' => true))), 'storageImages' => array(array('src' => 'https://example.test/uploads/desktop.webp', 'mobileSrc' => 'https://example.test/uploads/phone.webp', 'thumbSrc' => 'https://example.test/uploads/thumb.webp')), 'showcaseMedia' => array(array('type' => 'video', 'ratio' => 0.5625, 'src' => 'https://example.test/uploads/current-video.mp4', 'poster' => 'https://example.test/uploads/current-poster.webp')));
 $GLOBALS['product']['collectionFilm'] = array('src'=>'https://example.test/series.mp4','poster'=>'https://example.test/series.jpg');
 $GLOBALS['product']['trailHtml'] = '<nav class="lux-catalogue-trail">Fixture trail</nav>';

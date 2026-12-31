@@ -1240,3 +1240,64 @@ html[lang] body .lux-product-summary-table tbody th { background: #f6f6f6; color
     font: var(--lux-text-note) !important;
   }
 }
+
+/* The model control belongs to the standalone photo stack only. */
+.lux-product-panel .lux-product-stack[data-lux-model],
+.lux-product-stack[data-lux-model] .lux-product-frames {
+  background: transparent;
+}
+@layer lux-reading {
+  html body [data-product-page-reader] .lux-product-stack[data-lux-model] .lux-product-frames .lux-product-image {
+    background: transparent !important;
+  }
+}
+[data-product-page-reader] .lux-product-stack[data-lux-model] .lux-product-stage .lux-product-expand,
+[data-product-page-reader] .lux-product-stack[data-lux-model] .lux-product-stage .lux-product-expand:is(:hover,:focus-visible) {
+  --lux-control-bg: transparent;
+  background: transparent; border: 0; box-shadow: none; -webkit-tap-highlight-color: transparent;
+}
+[data-product-page-reader] .lux-product-stack[data-lux-model] .lux-product-stage .lux-product-expand:focus-visible { outline: 1px solid currentColor; }
+
+/* Keep a full touch target around the cube without covering the photo. */
+.lux-product-stack .lux-product-stage .lux-3d-trigger {
+  grid-area: 1 / 1; position: relative; z-index: 2; place-self: start;
+  margin: 12px; width: 44px; height: 44px; padding: 0; border: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: #111; box-shadow: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Keep both controls fully drawn on first paint, outside the page's SVG tracing animation. */
+.lux-3d-trigger svg, .lux-3d-viewer .lux-3d-close svg { stroke: currentColor; }
+.lux-product-stack .lux-product-stage .lux-3d-trigger[hidden] { display: none; }
+.lux-product-stack .lux-product-stage .lux-3d-trigger:focus-visible { outline: 1px solid currentColor; }
+@media (hover: hover) {
+  .lux-3d-trigger svg { transition: transform .18s; }
+  .lux-3d-trigger:hover svg { transform: scale(1.09); }
+}
+@media (max-width: 1023px) {
+  .lux-product-stack .lux-product-stage .lux-3d-trigger { margin: 8px; }
+}
+html:has(.lux-3d-viewer[open]),body:has(.lux-3d-viewer[open]) { overflow: hidden; overscroll-behavior: none; }
+dialog.lux-3d-viewer {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none;
+  background: var(--lux-paper); color: #111; font: 400 14px/1.5 var(--lux-sans);
+  overflow: auto; overscroll-behavior: contain;
+}
+dialog.lux-3d-viewer[open] { display: flex; flex-direction: column; }
+dialog.lux-3d-viewer [hidden] { display: none !important; }
+.lux-3d-viewer .lux-3d-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: max(10px,env(safe-area-inset-top)) 3vw 10px 4vw; gap: 16px;
+}
+.lux-3d-viewer .lux-3d-head h2 { font: 600 clamp(15px,1.3vw,19px)/1.4 var(--lux-sans); text-align: left; margin: 0; letter-spacing: normal; }
+.lux-3d-viewer button {
+  min-height: 44px; background: none; color: inherit; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font: inherit; padding: 0;
+}
+.lux-3d-viewer .lux-3d-close { width: 44px; flex: none; }
+.lux-3d-viewer .lux-3d-status {
+  min-height: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 16px; text-align: center; padding: 24px;
+}
+.lux-3d-viewer .lux-3d-status img { width: 90%; height: 68%; object-fit: contain; }

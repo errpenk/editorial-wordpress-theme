@@ -1,0 +1,67 @@
+.lux-3d-viewer .lux-3d-panel {
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.lux-3d-display {
+  position: relative; flex: 1; min-height: 128px; isolation: isolate;
+}
+.lux-3d-display canvas {
+  width: 100%; height: 100%; position: absolute; inset: 0;
+  touch-action: none; cursor: grab; outline: none;
+}
+.lux-3d-display canvas:active { cursor: grabbing; }
+.lux-3d-display canvas.key-active:focus-visible { outline: 1px solid #8a8a86; outline-offset: -2px; }
+.lux-3d-shade {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.lux-3d-shade { z-index: -1; }
+.lux-3d-shade i {
+  position: absolute; transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(43,34,22,.31), rgba(67,56,31,.11) 46%, transparent 69%);
+}
+.lux-3d-size {
+  display: grid; justify-items: center; gap: 4px; font-variant-numeric: tabular-nums;
+}
+.lux-3d-picker { display: flex; align-items: center; gap: 6px; }
+.lux-3d-picker svg { fill: none; stroke: currentColor; stroke-width: 1.4; pointer-events: none; }
+.lux-3d-picker button { width: 44px; }
+.lux-3d-picker label { display: block; position: relative; }
+.lux-3d-picker label svg { position: absolute; top: calc(50% - 7px); right: 12px; }
+.lux-3d-viewer .lux-3d-picker select {
+  --lux-type-body: clamp(16px, 1.4vw, 18px);
+  display: block; appearance: none; -webkit-appearance: none; border: 0; border-radius: 0;
+  box-sizing: border-box; cursor: pointer; margin: 0; padding: 0 32px 0 14px;
+  max-width: calc(100vw - 130px); height: 44px; color: #141412; background: transparent;
+  text-align: center; text-align-last: center; font: 600 var(--lux-type-body)/1.3 var(--lux-sans);
+}
+.lux-3d-options {
+  display: grid; justify-items: center; gap: 12px; text-align: center;
+  padding: 10px 12px max(26px, env(safe-area-inset-bottom));
+}
+.lux-3d-viewer .lux-3d-reset {
+  gap: 7px; padding: 0 21px; min-width: 96px; border: 1px solid #d5d4ce;
+  border-radius: 24px; font-size: 15px; line-height: 1.4;
+}
+@media (hover: hover) {
+  .lux-3d-viewer .lux-3d-reset:hover { border-color: #999891; }
+}
+.lux-3d-viewer .lux-3d-reset:active { background: #f5f4f0; }
+.lux-3d-viewer .lux-3d-reset:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.lux-3d-options .lux-3d-guide {
+  font: 400 13px/1.6 var(--lux-sans); color: #5d5d58; margin: 0; text-align: center;
+}
+@media (max-width: 760px) {
+  .lux-3d-options { gap: 8px; padding-bottom: max(19px, env(safe-area-inset-bottom)); }
+  .lux-3d-options .lux-3d-guide { font-size: 12px; }
+  .lux-3d-viewer .lux-3d-reset { font-size: 14px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .lux-3d-viewer .lux-3d-head { padding-block: 0; }
+  .lux-3d-options { gap: 0; padding-block: 0 6px; }
+  .lux-3d-size { display: flex; gap: 12px; align-items: center; }
+  .lux-3d-options .lux-3d-guide { display: none; }
+}
+.lux-3d-viewer .is-fixed .lux-3d-picker :is(button,svg) { display:none; }
+.lux-3d-viewer .is-fixed .lux-3d-picker select:disabled { padding: 0; opacity:1; cursor:default; -webkit-text-fill-color: currentColor; }

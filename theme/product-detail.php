@@ -7,6 +7,23 @@ function luxureat_product_document_suffix($product, $key, $lang) {
     return $lang === 'zh' ? '（英文）' : ' (Chinese)';
 }
 
+// The generated index only identifies the calibrated artwork layouts. All
+// images, printed labels and size choices come from the current WP document.
+function luxureat_product_model_view($product, $designs) {
+    $id = $product['id'] ?? '';
+    $kind = $designs[$id] ?? '';
+    if (!$kind || empty($product['image'])) return '';
+    $category = $product['category'] ?? '';
+    if ($kind === 'jar') {
+        return in_array($category, array('truffle', 'truffelixir'), true)
+            && strpos($product['bodySlots']['summaryHtml'] ?? '', 'id="lux-product-label"') !== false ? 'jar' : '';
+    }
+    // A replacement gallery detail isn't a suitable texture for a bag or lid.
+    if (($product['gallery'][0] ?? $product['image']) !== $product['image']) return '';
+    if ($kind === 'caviar' && $category === 'caviar' && !empty($product['formats'])) return 'caviar';
+    return $kind === 'pasta' && $category === 'pasta' ? 'pasta' : '';
+}
+
 // Consume the optional row only when two complete sections can surround it.
 // Short or unstructured descriptions keep the original media position.
 function luxureat_product_prose_html($html, &$middle_row = '') {
@@ -77,6 +94,8 @@ function luxureat_render_product_detail($id, $lang) {
         if ($src && !isset($gallery[$src])) $gallery[$src] = ($product['galleryAlts'][$index] ?? '') ?: $product['title'];
     }
     if (!$gallery && !empty($product['image'])) $gallery[$product['image']] = ($product['imageAlt'] ?? '') ?: $product['title'];
+    $model = $gallery && is_file(__DIR__ . '/model-styles.php')
+        ? luxureat_product_model_view($product, require __DIR__ . '/model-styles.php') : '';
     $elixir = ($product['series'] ?? '') === 'TrufflElixir';
     $jump = static function ($target, $key) use ($labels) {
         $full = $labels[$key] ?? '';
@@ -145,7 +164,7 @@ function luxureat_render_product_detail($id, $lang) {
     <article>
     <section class="lux-product-hero">
     <?php if ($gallery): ?>
-    <div class="lux-product-gallery<?php echo $elixir ? ' is-elixir' : (($product['category'] ?? '') === 'caviar' ? ' is-caviar' : ''); ?>">
+    <div class="lux-product-gallery<?php echo $elixir ? ' is-elixir' : (($product['category'] ?? '') === 'caviar' ? ' is-caviar' : ''); ?>"<?php if ($model): ?> data-lux-model="<?php echo esc_attr($model); ?>"<?php endif; ?>>
         <?php if (!empty($product['collectionFilm'])): ?>
         <span hidden data-collection-clip="<?php echo esc_url($product['collectionFilm']['src']); ?>" data-cover="<?php echo esc_url($product['collectionFilm']['poster']); ?>"></span>
         <?php endif; ?>

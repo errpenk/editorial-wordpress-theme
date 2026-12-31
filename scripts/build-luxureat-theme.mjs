@@ -1,4 +1,6 @@
 import {buildHomeAssets} from './home-assets.mjs';
+import {pathToFileURL} from 'node:url';
+import {minify} from 'terser';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +22,28 @@ fs.cpSync(themeSource, themeOutput, {
 });
 await buildHomeAssets(themeOutput);
 
+// Generate the PHP eligibility index from the renderer styles. No product
+// records, geometry or texture URLs are added to the HTML or catalogue JS.
+const styles = new Map();
+for (const kind of ['caviar','jar','pasta']) {
+  const file = path.join(themeSource, 'assets/js/product-model-' + kind + '.js');
+  const {designs} = await import(pathToFileURL(file));
+  for (const id of designs) {
+    if (!/^[a-z0-9-]+$/.test(id) || styles.has(id)) throw Error('Invalid model style selector');
+    styles.set(id,kind);
+  }
+}
+fs.writeFileSync(path.join(themeOutput,'model-styles.php'), [
+  '<?php', "defined('ABSPATH') || exit;", 'return array(',
+  ...[...styles].map(([id,kind]) => "    '" + id + "' => '" + kind + "',"), ');', ''
+].join('\n'));
+const jsDir = path.join(themeOutput,'assets/js');
+for (const name of fs.readdirSync(jsDir).filter(n => /^product-(?:3d|model)[-a-z]*\.js$/.test(n))) {
+  const file = path.join(jsDir,name);
+  const output = await minify(fs.readFileSync(file,'utf8'), {module:true, compress:{passes:2}});
+  fs.writeFileSync(file,output.code);
+}
+
 // The WordPress deployer rewrites mtimes even when a file is unchanged.
 // Hash the final bytes, including any home bundle transformations.
 const versions = new Map();
@@ -33,7 +57,7 @@ for (const dir of ['assets/css', 'assets/fonts', 'assets/js', '']) {
 }
 // Dynamically imported scripts inherit their loader's query string.
 const scripts = [...versions].filter(([name]) => name.endsWith('.js'));
-const runtime = createHash('sha256').update(JSON.stringify(scripts)).digest('hex').slice(0, 12);
+const runtime = createHash('sha256').update(JSON.stringify([scripts,versions.get('assets/css/product-3d.css')])).digest('hex').slice(0, 12);
 for (const [name] of scripts) versions.set(name, runtime);
 const rows = [...versions].map(([name, version]) => "    '" + name + "' => '" + version + "',");
 fs.writeFileSync(path.join(themeOutput, 'asset-versions.php'),
