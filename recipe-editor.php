@@ -80,6 +80,7 @@ function luxureat_recipe_editor_data($post, $input) {
                 $data['video'][$key] = $key === 'source' ? esc_url_raw($value, array('http', 'https')) : $value;
             }
             if (array_key_exists('poster', $row)) {
+                unset($data['video']['poster']);
                 if ($row['poster'] === '') unset($data['video']['posterAttachmentId']);
                 else { $poster = luxureat_product_attachment_url($row['poster'], 'image'); if (is_wp_error($poster)) return $poster; $data['video']['posterAttachmentId'] = (int) $row['poster']; }
             }

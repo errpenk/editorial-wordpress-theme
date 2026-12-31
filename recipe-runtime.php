@@ -32,6 +32,17 @@ function luxureat_validated_recipe_data($post) {
     return array_merge($data, array('type' => 'recipe', 'lang' => $lang, 'source' => $source));
 }
 
+// Shared bilingual attachments can provide one description per language.
+function luxureat_recipe_alt($post, $lang) {
+    $alt = (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true);
+    $parts = explode(' / ', $alt, 2);
+    if (count($parts) === 2 && preg_match('/\p{Han}/u', $parts[0]) &&
+        preg_match('/^[a-z]/i', $parts[1]) && !preg_match('/\p{Han}/u', $parts[1])) {
+        return $parts[$lang === 'en' ? 1 : 0];
+    }
+    return $alt;
+}
+
 function luxureat_recipe_record($post) {
     $data = luxureat_validated_recipe_data($post);
     if (is_wp_error($data)) return $data;
@@ -40,7 +51,7 @@ function luxureat_recipe_record($post) {
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode(get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: ''),
-        'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
+        'imageAlt' => luxureat_recipe_alt($post, $data['lang']),
     ));
 }
 
@@ -145,6 +156,7 @@ function luxureat_cms_recipe_media($source_id, $image) {
     $video = $data['video'] ?? null;
     $html = '';
     if ($video) $html = '<figure class="lux-recipe-video"><video controls playsinline preload="none" poster="' . esc_url($video['poster'] ?? $image) . '" aria-label="' . esc_attr($video['description']) . '"><source src="' . esc_url($video['src']) . '" type="' . esc_attr($video['mime']) . '"></video><figcaption>' . esc_html($video['description']) . '</figcaption></figure>';
+    if (empty($data['extraVideos'])) return array('video'=>$html, 'note'=>$data['recipe']['nutritionNote'] ?? '');
     $html .= '<div class="lux-recipe-extra-videos">';
     foreach ($data['extraVideos'] as $index => $src) {
         $ratio = (float) $data['extraVideoRatios'][$index];

@@ -454,6 +454,7 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
         $cover = $kind === 'blog' ? luxureat_blog_metadata($post) : array();
         $attrs = array('loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 708px) calc(100vw - 28px), (max-width: 840px) 680px, (max-width: 1220px) calc(42.5vw - 34px), 485px');
         if (isset($cover['coverAlt'])) $attrs['alt'] = $cover['coverAlt'];
+        if ($kind === 'recipe') $attrs['alt'] = luxureat_recipe_alt($post, $lang);
         echo '<figure class="lux-reader-cover">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, $attrs));
         echo '</figure>';
     }
@@ -1719,7 +1720,7 @@ add_filter('the_generator', '__return_empty_string');
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="026c047915c8798ff55784fe129fa8a26f406d3f">' . "\n";
+    echo '<meta name="luxureat-build" content="b23102961bf014a6817175eb9bb0e5a736f7e695">' . "\n";
 }, 1);
 
 function luxureat_static_remove_xmlrpc_pingbacks($methods) {
@@ -1815,7 +1816,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '026c047915c8798ff55784fe129fa8a26f406d3f',
+        'build' => 'b23102961bf014a6817175eb9bb0e5a736f7e695',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
