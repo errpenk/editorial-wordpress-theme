@@ -143,11 +143,12 @@
     align-items: center;
     min-height: 48px;
     color: #000;
-    white-space: normal;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
     text-decoration: none;
     padding: 8px 0;
     font: 400 16px/22px var(--lux-sans) !important;
-    letter-spacing: 0;
+    letter-spacing: .03em !important;
     transition: opacity .15s;
   }
   .lux-nav-toggle {
