@@ -1008,8 +1008,6 @@ function luxureat_content_search($request) {
         $posts = $kind === 'product' && empty($request['knowledge']) ? luxureat_card_posts($kind, $lang) : luxureat_cms_posts($kind);
         foreach ($posts as $post) {
             if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $lang) continue;
-            // A gallery entry without a photograph or film has no matching public card.
-            if ($kind === 'gallery' && !preg_match('~<(?:img|video)\b~i', $post->post_content)) continue;
             $href = luxureat_native_post_url($post);
             if ($href === '') continue;
             $search_content = $post->post_content;
