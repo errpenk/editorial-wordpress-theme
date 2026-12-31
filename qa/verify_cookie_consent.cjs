@@ -32,3 +32,31 @@ for (const legacy of ['analytics', 'necessary']) {const {state, c} = browser({lo
 assert.equal(browser({local: JSON.stringify({value: 'analytics', expires: 'forever'})}).c.get(), null);
 assert.equal(browser({local: '%broken'}).c.get(), null);
 console.log('PASS both consent choices, 180-day expiry, new session, cookie fallback, legacy migration and malformed storage.');
+
+// A phone covered by the welcome has no banner to reserve. On other visits
+// the banner must fit its real content from the first frame, even after zoom.
+function earlyBanner(value) {
+  const {c} = browser({local: value});
+  let resize;
+  const attached = [], sizes = [];
+  const banner = {style:{}, setAttribute(){}, append(){}, offsetHeight:172};
+  Object.assign(c.document, {
+    createElement: tag => tag === 'template' ? {content:{querySelectorAll:()=>[]}} : banner,
+    body: {appendChild: el => attached.push(el),style:{setProperty:(name,size)=>sizes.push([name,size])}}
+  });
+  c.document.documentElement.lang = 'zh-CN';
+  c.window = c;
+  c.matchMedia = () => ({matches:true});
+  c.ResizeObserver = class {constructor(fn){resize=fn;} observe(el){assert.equal(el,banner);}};
+  c.luxMountConsentBanner(true);
+  assert.deepEqual(attached,[banner]);
+  assert.equal(banner.style.visibility,'hidden');
+  assert.equal(banner.hidden,Boolean(value));
+  if(value) return assert.deepEqual(sizes,[]);
+  assert.deepEqual(sizes,[['--lux-cookie-height','172px']]);
+  resize([{borderBoxSize:[{blockSize:198.4}]}]);
+  assert.deepEqual(sizes.at(-1),['--lux-cookie-height','198px']);
+}
+earlyBanner(null);
+earlyBanner('necessary');
+earlyBanner('analytics');

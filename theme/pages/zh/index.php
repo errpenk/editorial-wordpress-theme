@@ -97,6 +97,9 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
     <button class="lux-menu" type="button" data-open="关闭" data-closed="菜单" aria-expanded="false">菜单</button>
   </div>
 </header>
+<?php if (is_file(__DIR__ . '/../../assets/js/home-consent.js')) {
+    wp_print_inline_script_tag(file_get_contents(__DIR__ . '/../../assets/js/home-consent.js'), array('id' => 'lux-home-consent'));
+} ?>
 <!-- lux:header:end -->
 
 <!-- lux:footer:start -->

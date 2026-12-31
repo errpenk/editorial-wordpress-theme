@@ -42,6 +42,19 @@ assert(fs.statSync(path.join(path.dirname(root),'luxureat-static-theme.zip')).si
 console.log(`PASS native visual theme: 30 empty page shells, 10 reusable reader layouts, native routes/SEO/media, no bundled content/media migration payloads (${files.length} files).`);
 assert(functions.includes('data-lux-home-styles') && !functions.includes('/home-first.css'), 'Keep the homepage cascade together.');
 const full = read('home.css');
+const consent = read('assets/js/home-consent.js');
+assert(consent.length < 2400 && !/<\/script|luxAnalyticsLoaded|loadAnalytics/i.test(consent),
+  'Consent bootstrap must be safe to inline without analytics.');
+assert(consent.includes('lux-welcome-pending') && consent.includes('--lux-cookie-height') &&
+  full.includes('--campaign-reserve:calc(var(--lux-cookie-height, 0px)') &&
+  full.includes(':not(:has(>.lux-welcome[open]))'),
+  'Only visible consent banners may reserve space in the first viewport.');
+for (const lang of ['en', 'zh']) {
+  const page = read('pages/' + lang + '/index.php');
+  const start = page.indexOf('home-consent.js');
+  assert(start > page.indexOf('<body ') && start < page.indexOf('<!-- lux:header:end -->'),
+    'Mount the banner before WordPress inserts the homepage hero.');
+}
 for (const selector of ['.lux-welcome-card', '.lux-home-hero', '.lux-menu', '.lux-cookie-banner', '.lux-home-inline-newsletter', '.lux-home-exhibitions']) {
   assert(full.includes(selector), 'Missing initial style ' + selector);
 }

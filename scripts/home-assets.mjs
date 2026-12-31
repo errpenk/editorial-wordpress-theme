@@ -122,6 +122,19 @@ export async function buildHomeAssets(dir) {
     write(file, styles.replaceAll('url("assets/', 'url("__THEME__/assets/'));
   }
 
+  // The photo caption depends on the consent banner height. Mount it before
+  // the first layout without waiting for core.js or starting any analytics.
+  const core = read('assets/js/core.js');
+  const start = core.indexOf('const luxCookieConsentKey =');
+  const stop = core.indexOf('let luxAnalyticsLoaded =');
+  if (start < 0 || stop <= start) throw Error('Missing consent bootstrap');
+  const consent = await minify(`(() => {
+    if (document.documentElement.classList.contains("lux-welcome-pending")) return;
+    ${core.slice(start, stop)}
+    luxMountConsentBanner(true);
+  })();`, {format: {inline_script: true}});
+  write('assets/js/home-consent.js', consent.code);
+
   // The hero contains inline links only. Defer article references and navigation.
   const links = read('assets/js/content-links.js');
   const end = links.indexOf('\nstyleLuxEditorialLinks();');

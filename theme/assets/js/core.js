@@ -188,6 +188,38 @@ const luxGetCookieConsent = () => {
   return null;
 };
 document.documentElement.dataset.luxCookieConsent = luxGetCookieConsent() || "unset";
+// The homepage also runs this block before parsing the hero. Use the same
+// expiry rules and WordPress markup in both paths, including cached pages.
+function luxMountConsentBanner(early = false) {
+  const isEn = document.documentElement.lang.toLowerCase().startsWith("en");
+  const label = isEn ? "Cookie preferences" : "Cookie 设置";
+  const banner = document.createElement("section");
+  banner.className = "lux-cookie-banner";
+  banner.setAttribute("role", "region");
+  banner.setAttribute("aria-label", label);
+  banner.hidden = document.documentElement.dataset.luxCookieConsent !== "unset";
+  // Keep the live banner out of the tab order until its handlers are ready.
+  if (early) banner.style.visibility = "hidden";
+  const template = document.createElement("template");
+  template.innerHTML = window.LUXUREAT_SHARED?.cookieHtml || "";
+  // The logo is hidden at phone widths. Avoid downloading the full PNG.
+  template.content.querySelectorAll("img").forEach(image => { image.loading = "lazy"; });
+  banner.append(template.content);
+  document.body.appendChild(banner);
+
+  if (early && !banner.hidden && matchMedia("(max-width: 480px)").matches) {
+    // At this point only the masthead and the banner have been parsed.
+    // Seed short screens before the first frame, then track wrapping and zoom.
+    document.body.style.setProperty("--lux-cookie-height", banner.offsetHeight + "px");
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(([entry]) => {
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? banner.offsetHeight;
+      document.body.style.setProperty("--lux-cookie-height", Math.round(height) + "px");
+    }).observe(banner, { box: "border-box" });
+  }
+  return banner;
+}
 let luxAnalyticsLoaded = false;
 const loadAnalytics = () => {
   if (!luxDelayedAnalytics.length || luxAnalyticsLoaded || luxGetCookieConsent() !== "analytics") return;
@@ -508,16 +540,7 @@ document.querySelectorAll(".lux-welcome [data-welcome-pending]").forEach(control
   control.removeAttribute("data-welcome-pending");
 });
 (() => {
-  const isEn = document.documentElement.lang.toLowerCase().startsWith("en");
-  const label = isEn ? "Cookie preferences" : "Cookie 设置";
-  const banner = document.createElement("section");
-  banner.className = "lux-cookie-banner";
-  banner.setAttribute("role", "region");
-  banner.setAttribute("aria-label", label);
-  banner.hidden = true;
-  banner.innerHTML = window.LUXUREAT_SHARED?.cookieHtml || "";
-  document.body.appendChild(banner);
-
+  const banner = document.querySelector("body > .lux-cookie-banner") || luxMountConsentBanner();
   document.addEventListener("click", (event) => {
     const choice = event.target.closest("[data-cookie-choice]")?.dataset.cookieChoice;
     if (!choice) return;
@@ -532,6 +555,7 @@ document.querySelectorAll(".lux-welcome [data-welcome-pending]").forEach(control
     }
   });
   banner.hidden = Boolean(luxGetCookieConsent());
+  banner.style.removeProperty("visibility");
 })();
 
 // Do not measure, clone or prefetch sections while they are offscreen and
@@ -1890,13 +1914,8 @@ function luxInitCornerActions() {
     if (matchMedia("(max-width: 1023px)").matches) controls += ", .lux-product-formats, .lux-product-after-purchase";
     product.querySelectorAll(controls).forEach(node => guard.observe(node));
   };
-  if (banner && window.ResizeObserver) {
-    new ResizeObserver(() => {
-      document.body.style.setProperty("--lux-cookie-height", banner.offsetHeight + "px");
-      protectActions();
-    }).observe(banner);
-  }
   if (product) {
+    if (banner && window.ResizeObserver) new ResizeObserver(protectActions).observe(banner);
     protectActions();
     window.addEventListener("resize", protectActions, { passive: true });
   }
