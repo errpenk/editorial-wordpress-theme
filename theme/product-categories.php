@@ -284,20 +284,17 @@ function luxureat_category_content($content, $lang, $route) {
     $content = preg_replace_callback('~(<strong\b[^>]*data-caviar-count[^>]*>).*?</strong>~is', function ($m) use ($meta) {
         return $m[1].count($meta['members']).'</strong>';
     }, $content, 1);
-    $image = esc_url($guide['image'] ?? '');
-    $photo = '<div class="lux-dark-photo-bg"'.($image ? ' style="background-image:url(&quot;'.$image.'&quot;)"' : '').'>';
     if ($current !== 'caviar') {
-        $content = preg_replace_callback('~<div\b[^>]*\blux-dark-photo-bg\b[^>]*>~i', static fn() => $photo, $content, 1);
+        $image = $guide['image'] ?? '';
+        $content = preg_replace_callback('~<div\b[^>]*\blux-dark-photo-bg\b[^>]*>~i', function () use ($image) {
+            return '<div class="lux-dark-photo-bg"'.($image ? ' style="background-image:url(&quot;'.esc_url($image).'&quot;)"' : '').'>';
+        }, $content, 1);
     }
-    $content = preg_replace_callback('~<section\b[^>]*\blux-promo-banner\b[^>]*>.*?</section>~is', function ($m) use ($guide,$lang,$image,$photo) {
+    $content = preg_replace_callback('~<section\b[^>]*\blux-promo-banner\b[^>]*>.*?</section>~is', function ($m) use ($guide,$lang) {
         if (!$guide) return '';
-        // Replace the entire parent photo slot, including any mobile source.
-        // A text-only guide must not leave the fixed-height photo row behind.
-        $banner = preg_replace_callback('~<div\b[^>]*\blux-dark-photo-bg\b[^>]*>\s*</div>~i',
-            static fn() => $image ? $photo.'</div>' : '', $m[0], 1);
         return preg_replace_callback('~(<h3\b[^>]*>).*?</h3>\s*(<p\b[^>]*>).*?</p>\s*<a\b[^>]*class="([^"]*)"[^>]*>.*?</a>~is', function ($parts) use ($guide,$lang) {
             return $parts[1].esc_html($guide['title']).'</h3>'.$parts[2].esc_html($guide['excerpt']).'</p><a class="'.esc_attr($parts[3]).'" href="'.esc_url($guide['url']).'">'.($lang==='zh'?'阅读指南':'Read the guide').'</a>';
-        }, $banner, 1);
+        }, $m[0], 1);
     }, $content, 1);
     $content = luxureat_collection_film_hero($content, $current, $lang, $meta['label']);
     return preg_replace_callback('~</main>~i', function ($m) use ($route) {

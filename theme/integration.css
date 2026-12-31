@@ -516,11 +516,6 @@ html.dark body.lux-academy-page {
   object-fit: cover;
 }
 .lux-blog-thumb.is-wide-cover img { object-fit: contain; }
-/* Text-only posts keep the linked title, without a second, empty control. */
-.lux-academy-card-media:empty,
-.lux-academy-card-media:has(> .lux-academy-card-art:empty),
-.lux-blog-thumb:has(> .lux-academy-card-art:empty) { display: none; }
-.lux-blog-thumb:has(> .lux-academy-card-art:empty) + .lux-blog-title { grid-column: 1 / -1; }
 .lux-blog-title { color: #303030; }
 .lux-blog-title > span { display: inline-block; max-width: 100%; }
 .lux-blog-title, .lux-blog-title > span {
@@ -3853,7 +3848,7 @@ html[lang^="zh"] .lux-recent-events-head h2 {
   font: 400 14px/1.75 var(--lux-page-heading);
 }
 @media (prefers-reduced-motion: reduce) {
-  video.lux-about-program-media { display: none; }
+  .lux-about-program-media { display: none; }
 }
 @media (max-width: 900px) {
   .lux-about-program-lead,
@@ -13128,12 +13123,6 @@ html[lang] body p.lux-further-reading:not(.lux-product-reference, .lux-editorial
 .lux-brand-news-links > a:is(:hover, :focus-visible) > span:last-child { transform: translateX(6px); }
 .lux-brand-news-event-link:focus-visible,
 .lux-brand-news-links > a:focus-visible { outline: 2px solid var(--lux-tiffany); outline-offset: 3px; }
-/* Let the copy take the thumbnail column when the editor clears a cover. */
-.lux-brand-news-event-link > span:first-child,
-.lux-brand-news-links > a > span:first-child:not(:empty) { grid-column: 1 / 3; }
-.lux-event-reader-index [data-event-open] > span:only-child,
-.lux-recent-events-latest .lux-event-card-copy:only-child { grid-column: 1 / -1; }
-.lux-news-grid .lux-event-card-copy:only-child { grid-row: 1 / -1; }
 .lux-brand-news-event-link { margin-top: 54px; cursor: pointer; }
 .lux-brand-news-event-link + .lux-brand-news-event-link { margin-top: 0; border-top: 0; }
 .lux-brand-news-links { display: grid; margin-top: 42px; }

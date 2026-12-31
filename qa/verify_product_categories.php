@@ -86,33 +86,6 @@ $en_html = luxureat_category_content($posts[2]->post_content, 'en', 'en/caviar')
 check(strpos($en_html, '<span class="block lux-category-intro">Selection of 1 &amp; details.</span>')!==false, 'English intro uses the same plain text styling');
 check(luxureat_route_seo_text('en/caviar')['description']==='Selection of 1 & details.', 'English previews use the matching introduction');
 check(luxureat_route_seo_text('olive-oil')['description']==='Sample description.', 'Other collections retain their original summaries');
-$promo = '<section class="lux-promo-banner"><div class="lux-dark-photo-bg" style="background-image:url(parent.jpg)" data-lux-bg-mobile="parent-small.jpg"></div>'
-    . '<div><h3>Parent feature</h3><p>Parent <a href="/reference/">reference</a>.</p><a class="read" href="/parent/">More</a></div></section>';
-$template = '<section class="lux-dark-photo-block"><div class="lux-dark-photo-bg" style="background-image:url(hero.jpg)"></div>'
-    . '<h1>All</h1><p class="lux-page-hero-subtitle">Generic</p></section>'.$promo;
-foreach (array('caviar'=>3, 'en/caviar'=>4, 'olive-oil'=>5) as $route=>$product) {
-    $lang = $c[$route]['lang'];
-    $prefix = $lang === 'en' ? 'en/' : '';
-    $image = 'https://example.test/guide-'.$product.'.jpg';
-    $posts[9] = (object) array('ID'=>9,'post_type'=>'post','post_status'=>'publish','post_password'=>'','post_title'=>'Guide & tips',
-        'post_excerpt'=>'Guide summary.', 'post_content'=>'<a href="/'.$prefix.'product/test-'.$product.'/">Example</a>');
-    $fields[9] = array('_luxureat_kind'=>'blog','_luxureat_lang'=>$lang,'_luxureat_route'=>$prefix.'blog/guide',
-        '_luxureat_source_id'=>$lang.'-guide','_yoast_wpseo_opengraph-image'=>$image);
-    $GLOBALS['luxureat_seo_catalog'] = null;
-    check(luxureat_category_content($template, $lang, $lang.'/product') === $template, 'Keep the parent page image and copy');
-    $group = luxureat_category_content($template, $lang, $route);
-    $banner = strstr($group, '<section class="lux-promo-banner">');
-    check($banner && str_contains($banner, $image) && !str_contains($banner, 'parent'), 'Only the current guide cover belongs in the banner');
-    check(str_contains($banner, 'Guide &amp; tips') && str_contains($banner, 'Guide summary.') && str_contains($banner, luxureat_static_url($prefix.'blog/guide')), 'Use the same localized guide for the copy, link and art');
-    check(str_contains($group, 'hero.jpg') === ($product !== 5), 'Preserve the independent caviar hero');
-    $fields[9]['_yoast_wpseo_opengraph-image'] = '';
-    $banner = strstr(luxureat_category_content($template, $lang, $route), '<section class="lux-promo-banner">');
-    check($banner && str_contains($banner, 'Guide summary.') && !str_contains($banner, 'lux-dark-photo-bg') && !str_contains($banner, '.jpg'), 'A cleared guide image leaves no photo or empty image row');
-    $posts[9]->post_status = 'draft';
-    check(!str_contains(luxureat_category_content($template, $lang, $route), 'lux-promo-banner'), 'Remove the banner when no guide is published');
-}
-unset($posts[9], $fields[9]);
-$GLOBALS['luxureat_seo_catalog'] = null;
 $display = array('current'=>array(array('key'=>'collection-caviar-intro','zh'=>'示例 {count} & A','en'=>'')));
 $short = luxureat_category_content($posts[1]->post_content, 'zh', 'caviar');
 check(str_contains($short, '>示例 1 &amp; A</span>'), 'Use the current count and escape the localized hero');
