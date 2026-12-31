@@ -2,7 +2,7 @@
 define('ABSPATH', __DIR__);
 $posts=[];$meta=[];$allow=true;
 class WP_Error {function __construct(...$args){}}
-function current_user_can(...$args){return $GLOBALS['allow'];}
+function current_user_can(...$args){return $GLOBALS['allow'] && ($GLOBALS['deny']??'')!==$args[0];}
 function add_action(...$args){}
 function get_post($id){return $GLOBALS['posts'][$id]??null;}
 function get_post_meta($id,$key,...$args){return $GLOBALS['meta'][$id][$key]??'';}
@@ -95,7 +95,7 @@ check(luxureat_portrait_sizes(1) && count($image_meta['sizes'])===3 && $image_me
 check(luxureat_portrait_sizes(1) && $resize_count===1, 'Revisiting does not recreate sizes');
 
 function get_post_thumbnail_id($id){return $GLOBALS['thumbs'][$id]??0;}
-function wp_slash($raw){return addslashes($raw);}
+function wp_slash($raw){return is_array($raw)?array_map('wp_slash',$raw):(is_string($raw)?addslashes($raw):$raw);}
 function update_post_meta($id,$key,$new,$prev){
     if(get_post_meta($id,$key,true)!==$prev)return false;
     $GLOBALS['meta'][$id][$key]=stripslashes($new);return true;
@@ -107,7 +107,7 @@ require __DIR__.'/../theme/recipe-editor.php';
 $prod=['version'=>1,'products'=>[['id'=>2,'expectedHash'=>hash('sha256',$meta[2]['_luxureat_product_data']),'fields'=>['groups'=>['gallery'=>'1','showcaseMedia'=>'1','videoUrls'=>'1']]]]];
 $reduced=json_decode(luxureat_media_review_plan($prod)['products'][0]['raw'],true);
 check($reduced['gallery']===[] && $reduced['showcaseMedia']===[] && $reduced['custom']===$data['custom'],'Removing a group preserves unrelated fields');
-$prod['products'][0]['fields']['groups']['formats']='1';rejected($prod,'Only editable media groups allowed');
+$prod['products'][0]['fields']['groups']['formats']='1';rejected($prod,'Formats require an explicit list');
 $posts[4]=(object)['ID'=>4,'post_type'=>'post','post_status'=>'publish','post_password'=>''];
 $thumbs=[4=>1];
 $raw=json_encode(['video'=>['attachmentId'=>3],'recipe'=>['region'=>'Keep'],'extraVideoIds'=>[3],'extraVideos'=>['sample'],'extraVideoRatios'=>[1.2]]);
@@ -137,3 +137,82 @@ $background=['version'=>1,'backgrounds'=>[['id'=>5,'fields'=>['hero'=>[['src'=>'
 check(luxureat_media_review_plan($background)['backgrounds'][0]['after']===['hero'=>0,'intro'=>3],'Background plan preserves other roles');
 $background['backgrounds'][0]['expected']['hero']=5;
 rejected($background,'Background changed');
+
+$posts[6]=(object)['ID'=>6,'post_type'=>'post','post_status'=>'publish','post_password'=>'','post_content'=>'<p>First</p>','post_excerpt'=>'Old'];
+$specs=['desc'=>'Original','cardDesc'=>'Original','formats'=>[['id'=>'a','label'=>'A','details'=>'Sample','keep'=>true]],'defaultFormat'=>'a',
+    'details'=>[['label'=>'Size','value'=>'Small'],['label'=>'List','values'=>['First','Second']]],'extra'=>['preserve']];
+$meta[6]=['_luxureat_kind'=>'product','_luxureat_product_data'=>json_encode($specs),'_yoast_wpseo_metadesc'=>'Old description'];
+$fields=['formats'=>[['id'=>'b','label'=>'B','details'=>'Large'],['id'=>'a','label'=>'A','details'=>'Small']],'defaultFormat'=>'b',
+    'desc'=>'New','cardDesc'=>'New card','details'=>[['label'=>'Size','value'=>'Large'],['label'=>'List','values'=>['First','Updated']]]];
+$spec=['version'=>1,'products'=>[['id'=>6,'expectedHash'=>hash('sha256',$meta[6]['_luxureat_product_data']),'fields'=>$fields]]];
+$raw=luxureat_media_review_plan($spec)['products'][0]['raw'];
+$expected=$fields;
+$expected['formats'][1]['keep']=true;
+check(json_decode($raw,true)===array_replace($specs,$expected),'Format IDs retain private row data and edits leave media keys untouched');
+$variant=$spec;
+$variant['products'][0]['fields']['groups']=['formats'=>'1'];
+$variant['products'][0]['fields']['formats'][0]['_key']='new';
+$variant['products'][0]['fields']['formats'][1]['_key']='0';
+check(luxureat_media_review_plan($variant)['products'][0]['raw']===$raw,'Editor format rows supported');
+$variant['products'][0]['fields']=['formats'=>[],'defaultFormat'=>''];
+check(json_decode(luxureat_media_review_plan($variant)['products'][0]['raw'],true)['formats']===[],'Explicit empty format list clears the variants');
+foreach ([
+    ['sku'=>'other'], ['formats'=>[]], ['defaultFormat'=>'absent'], ['cardDesc'=>'<b>unsafe</b>'], ['desc'=>[]], ['desc'=>'<i>unsafe</i>'],
+    ['formats'=>[$fields['formats'][1],$fields['formats'][1]]], ['formats'=>[['id'=>'a','label'=>'A','details'=>'<b>HTML</b>']]],
+    ['details'=>[]], ['details'=>[['label'=>'Size','value'=>'<em>X</em>'],$fields['details'][1]]],
+    ['details'=>[$fields['details'][0],['label'=>'List','values'=>['only one']]]],
+    ['details'=>[$fields['details'][0],['label'=>'List','value'=>'New type']]],
+] as $invalid) {
+    $bad=$spec;$bad['products'][0]['fields']=$invalid;rejected($bad,'Reject arbitrary fields, unsafe values and malformed specifications');
+}
+$bad=$spec;$bad['products'][0]['expectedHash']='stale';rejected($bad,'Protect product version');
+$bad=$spec;$bad['products'][0]['id']=2;$bad['products'][0]['expectedHash']=hash('sha256',$meta[2]['_luxureat_product_data']);
+foreach (['desc'=>'add','details'=>[]] as $key=>$value) {
+    $bad['products'][0]['fields']=[$key=>$value];rejected($bad,'No new legacy fields');
+}
+$deny='upload_files';rejected($spec,'Product editor permission required');$deny='';
+$meta[6]['_luxureat_product_data']=$raw;
+check(luxureat_media_review_plan($spec)['products']===[],'Repeated product updates are skipped');
+echo "PASS versioned product formats and plain-text changes to existing detail rows.\n";
+
+function metadata_exists($type,$id,$key){return array_key_exists($key,$GLOBALS['meta'][$id]);}
+function add_post_meta($id,$key,$value,$unique){
+    if($unique&&metadata_exists('post',$id,$key))return false;
+    $GLOBALS['meta'][$id][$key]=stripslashes($value);return true;
+}
+function wp_update_post($values,$return_error){
+    $GLOBALS['writes'][]=$values;
+    if(!empty($GLOBALS['fail_save']))return new WP_Error('save');
+    foreach ($values as $key=>$value) if($key!=='ID')$GLOBALS['posts'][$values['ID']]->$key=stripslashes($value);
+    return $values['ID'];
+}
+$writes=[];
+check(luxureat_review_product_summaries($posts[6])===['excerpt'=>'Old','metaDescription'=>'Old description']&&luxureat_review_product_summaries($posts[4])===[],'Only product posts export reviewable summaries');
+$postEdit=['id'=>6,'expectedHash'=>hash('sha256',$posts[6]->post_content),'content'=>'<p>Second</p>',
+    'expectedExcerpt'=>'Old','excerpt'=>"Editor's choice",'expectedMetaDescription'=>'Old description','metaDescription'=>"Author's choice"];
+$changes=['version'=>1,'posts'=>[$postEdit]];
+$planned=luxureat_media_review_plan($changes)['posts'][0];
+check(!$writes&&$posts[6]->post_excerpt==='Old'&&$meta[6]['_yoast_wpseo_metadesc']==='Old description','Summary validation makes no writes');
+foreach (['excerpt','expectedExcerpt','metaDescription','expectedMetaDescription','expectedHash'] as $key) {
+    $bad=$changes;unset($bad['posts'][0][$key]);rejected($bad,'Require paired old and new values and body version');
+}
+foreach (['expectedExcerpt'=>'stale','expectedMetaDescription'=>'stale','metaDescription'=>['invalid'],'excerpt'=>'<b>invalid</b>'] as $key=>$value) {
+    $bad=$changes;$bad['posts'][0][$key]=$value;rejected($bad,'Only current plain-text fields can be saved');
+}
+foreach (['edit_post','manage_options','unfiltered_html'] as $deny) rejected($changes,'Permissions apply to product summaries');
+$deny='';
+$meta[6]['_luxureat_kind']='blog';rejected($changes,'Do not edit summaries for other content types');$meta[6]['_luxureat_kind']='product';
+$meta[6]['_yoast_wpseo_metadesc']='Elsewhere';
+check(is_wp_error(luxureat_save_review_post($planned))&&!$writes,'Concurrent SEO edit cancels the entire post update before writing');
+$meta[6]['_yoast_wpseo_metadesc']='Old description';
+$fail_save=true;
+check(is_wp_error(luxureat_save_review_post($planned))&&$meta[6]['_yoast_wpseo_metadesc']==='Old description','Failed post save leaves SEO untouched');
+$fail_save=false;$writes=[];
+check(luxureat_save_review_post($planned)===true&&count($writes)===1&&$posts[6]->post_content===$postEdit['content']&&$posts[6]->post_excerpt===$postEdit['excerpt']&&$meta[6]['_yoast_wpseo_metadesc']===$postEdit['metaDescription'],'Save body and excerpt together and update SEO');
+check(luxureat_media_review_plan($changes)['posts']===[],'A repeated batch is skipped');
+$version=['id'=>6,'expectedHash'=>hash('sha256',$posts[6]->post_content)];
+check(luxureat_save_review_post($version+['expectedExcerpt'=>$postEdit['excerpt'],'excerpt'=>''])===true&&$posts[6]->post_excerpt===''&&!isset($writes[1]['post_content']),'Clearing only excerpt never submits body');
+unset($meta[6]['_yoast_wpseo_metadesc']);
+check(luxureat_save_review_post($version+['expectedMetaDescription'=>'','metaDescription'=>'Added'])===true&&count($writes)===2&&$meta[6]['_yoast_wpseo_metadesc']==='Added','Add absent SEO description without rewriting the post');
+check(luxureat_save_review_post($version+['expectedMetaDescription'=>'Added','metaDescription'=>''])===true&&$meta[6]['_yoast_wpseo_metadesc']==='','Explicit SEO clearing');
+echo "PASS product-only excerpt and SEO export, validation, guarded writes and retry.\n";
