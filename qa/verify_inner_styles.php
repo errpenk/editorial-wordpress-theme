@@ -66,6 +66,8 @@ check(str_contains($catalogues, '.lux-catalogue-copy') && !str_contains($catalog
 check(!str_contains($catalogues, '@font-face') && !str_contains($catalogues, 'Lux Catalogue Latin'));
 foreach (array('home','blog-reader','integration','inner','product-list','article') as $bundle) {
     $css = file_get_contents($dir . '/' . $bundle . '.css');
+    // WebKit can paint a stroke on text after a list even with a computed width of zero.
+    check(!preg_match('~\bpaint-order\s*:\s*stroke\b~i', $css));
     // A missing root token invalidates every spacing declaration using it.
     foreach (array('section-space','media-space','title-gap','action-gap','picture-gap','caption-gap','image-edge','copy-edge') as $space) {
         check(str_contains($css, '--lux-' . $space . ':'));

@@ -172,10 +172,6 @@ html[lang] body .lux-reader-table-wrap th .lux-content-link-arrow { display: non
   font-weight: 700;
   color: var(--lux-ink);
 }
-/* The Chinese subset has one weight and disables synthetic bold. */
-html[lang^="zh"] .lux-brand-news-reader .lux-brand-news-copy .lux-news-services > li > strong:first-child {
-  -webkit-text-stroke: .045em currentColor;
-}
 
 /* Standalone WordPress articles keep the real site navigation and native document scrolling. */
 @layer lux-reading {

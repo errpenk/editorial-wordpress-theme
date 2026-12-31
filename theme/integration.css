@@ -10710,8 +10710,6 @@ body {
 }
 .lux-home-gifting-intro p {
   color: #fff !important;
-  -webkit-text-stroke: .35px rgba(0,0,0,.9);
-  paint-order: stroke fill;
   text-shadow:
     -1px -1px 0 rgba(0,0,0,.85),
     1px -1px 0 rgba(0,0,0,.85),
@@ -11243,16 +11241,12 @@ html[lang^="zh"] body :is(h1, h2, h3, h4, h5, h6, .zh-display-title, .font-displ
 html[lang^="zh"] body :is(h1, h2, h3, h4, h5, h6, .zh-display-title, .font-display, .font-headline, .font-display-lg, .font-display-lg-mobile, .font-headline-lg, .font-headline-lg-mobile, .font-headline-md, .font-headline-sm, .lux-reader-related-grid strong) * {
   font-family: var(--lux-zh-headline) !important;
   font-weight: 700 !important;
-  -webkit-text-stroke: .16px currentColor;
-  paint-order: stroke fill;
 }
 html[lang^="zh"] .lux-home-maison blockquote,
 html[lang^="zh"] .lux-home-maison blockquote *,
 html[lang^="zh"] .lux-event-card-copy strong {
   font-family: var(--lux-zh-headline) !important;
   font-weight: 700 !important;
-  -webkit-text-stroke: .16px currentColor;
-  paint-order: stroke fill;
 }
 html[lang^="zh"] body p.lux-footprint-video-title {
   font-family: var(--lux-zh-headline) !important;
@@ -11301,8 +11295,6 @@ html[lang^="en"] .lux-about-story .lux-reader-quote {
 }
 #mission-objectives .lux-about-program-grid h3 {
   color: var(--lux-gold) !important;
-  -webkit-text-stroke: .6px #050505;
-  paint-order: stroke fill;
 }
 .lux-page-top-hero {
   box-sizing: border-box;
