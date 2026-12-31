@@ -18,7 +18,7 @@ return array(
     'assets/css/product-3d.css' => '674f2e184788',
     'assets/css/product-compare.css' => 'c21cf91737db',
     'assets/css/purchase-guide.css' => '330d15b8ca43',
-    'assets/css/reader-share.css' => '6d55c1bbceb7',
+    'assets/css/reader-share.css' => '7c3139d0d5e7',
     'assets/css/rituals.css' => 'f28f2055642d',
     'assets/css/tailwind-home.css' => '4bc1cccdd142',
     'assets/css/tailwind-site.css' => 'e8f491b9c2cd',
@@ -79,5 +79,5 @@ return array(
     'assets/js/reader-share.js' => '0301b85aac66',
     'assets/js/search.js' => '0301b85aac66',
     'assets/js/welcome.js' => '0301b85aac66',
-    'integration.css' => 'c1e77154ff45',
+    'integration.css' => '6cd228708faa',
 );
