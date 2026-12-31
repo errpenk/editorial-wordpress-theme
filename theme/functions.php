@@ -454,6 +454,7 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
         $cover = $kind === 'blog' ? luxureat_blog_metadata($post) : array();
         $attrs = array('loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 708px) calc(100vw - 28px), (max-width: 840px) 680px, (max-width: 1220px) calc(42.5vw - 34px), 485px');
         if (isset($cover['coverAlt'])) $attrs['alt'] = $cover['coverAlt'];
+        if ($kind === 'recipe') $attrs['alt'] = luxureat_recipe_alt($post, $lang);
         echo '<figure class="lux-reader-cover">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, $attrs));
         echo '</figure>';
     }

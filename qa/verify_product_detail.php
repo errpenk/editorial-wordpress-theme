@@ -107,6 +107,18 @@ foreach (array('zh', 'en') as $lang) {
     foreach (array('desktop.webp', 'phone.webp', 'thumb.webp', 'current-video.mp4', 'current-poster.webp', 'current.pdf') as $file) check(str_contains($html, '/uploads/' . $file));
     check(str_contains($html, '--lux-media-ratio: 0.5625; flex-grow: 0.5625; aspect-ratio: 0.5625'));
 }
+// Withdrawing the cover must leave the product and purchase controls available.
+$with_media = $GLOBALS['product'];
+foreach (array('zh', 'en') as $lang) {
+    $GLOBALS['product'] = array_merge($with_media, array('image'=>'', 'gallery'=>array(), 'showcaseMedia'=>array(),
+        'storageImages'=>array(), 'storyMedia'=>array(), 'videoUrls'=>array()));
+    ob_start(); $ok = luxureat_render_product_detail($lang . '-current', $lang); $html = ob_get_clean();
+    check($ok && str_contains($html, 'Current title') && str_contains($html, 'Keep current text'));
+    check(!preg_match('~<img\b|<video\b|data-collection-clip|lux-product-gallery|data-product-image-zoom~', $html));
+    check(str_contains($html, 'data-product-compare') && str_contains($html, 'data-product-quote') && str_contains($html, 'Contact ' . $lang));
+    check(str_contains($html, 'Current storage note') && str_contains($html, 'Authored detail'));
+}
+$GLOBALS['product'] = $with_media;
 // Image pairs belong to the gap between sections. The one-section case above stays at the end.
 $saved_prose = $GLOBALS['product']['bodySlots']['proseHtml'];
 foreach (array(2, 3, 5, 8) as $count) {

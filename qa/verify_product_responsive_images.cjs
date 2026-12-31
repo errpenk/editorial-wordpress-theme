@@ -79,3 +79,26 @@ vm.runInNewContext(source.slice(0,source.indexOf('function syncLuxProductBinding
 assert(categoryGrid.innerHTML.includes('href="/en/product/fixture/"'));
 assert(!categoryGrid.innerHTML.includes('Unrelated'));
 console.log('PASS category cards keep product permalinks and respect secondary memberships.');
+
+for (const lang of ['zh', 'en']) {
+  const key = lang + '-plain', plain = {
+    id: 'plain', title: 'Current title', desc: 'Description', brand: 'A <Brand>',
+    unit: '30 g', category: 'sample', image: '', thumbnail: '', imageSrcset: 'old.jpg 400w'
+  };
+  const context = {
+    Event, window: { LUXUREAT_PRODUCT_DATA: { products: {[key]: plain} }, dispatchEvent() {},
+      luxImageSource() { throw new Error('Empty image must not be resolved'); } },
+    location: {pathname: '/product/'}, document: { documentElement: {lang},
+      querySelector: s => s === '[data-caviar-grid]' ? grid : null }
+  };
+  vm.runInNewContext(source.slice(0,source.indexOf('function syncLuxProductBindings()')) +
+    source.slice(source.indexOf('const luxProductMoney ='), source.indexOf('function luxBindRecentNav')) +
+    ';renderLuxProductCatalog();', context);
+  const related = context.luxProductRecommendations({[key]:plain}, 'current', plain, lang, {detail:'Details'}, true);
+  for (const html of [grid.innerHTML, related]) {
+    assert(!html.includes('<img') && !html.includes('old.jpg'));
+    assert(html.includes('A &lt;Brand&gt;') && html.includes('30 g'));
+    assert(html.includes('Current title') && html.includes('/product/plain/'));
+  }
+}
+console.log('PASS photo-free product cards and recommendations in both languages.');

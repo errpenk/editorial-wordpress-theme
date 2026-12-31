@@ -187,6 +187,10 @@ function luxureat_product_editor_data($post, $input) {
             if (!empty($input['followCover']) && $saved) { $data['gallery'][0] = $data['image'] ?? ''; unset($data['galleryIds']); }
         }
         if ($group === 'showcaseVideoUrls') $data['showcaseVideoRatios'] = $ratios;
+        if ($group === 'showcaseVideoUrls' || $group === 'videoUrls') {
+            $legacy = $group === 'videoUrls' ? 'videoIds' : 'showcaseVideoIds';
+            if (isset($data[$legacy])) $data[$legacy] = array_values(array_filter($ids, function ($path) use ($group) { return strpos($path, $group . '/') === 0; }, ARRAY_FILTER_USE_KEY));
+        }
     }
     foreach (array('brochure', 'cataloguePdf', 'specificationPdf') as $key) {
         if (!isset($input[$key])) continue;

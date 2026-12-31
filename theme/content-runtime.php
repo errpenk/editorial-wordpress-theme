@@ -920,6 +920,7 @@ function luxureat_content_body($request) {
             'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
     ));
     $alt = $kind === 'blog' ? ($fields['coverAlt'] ?? null) : null;
+    if ($kind === 'recipe') $alt = $fields['recipeArticle']['imageAlt'] ?? null;
     if ($alt !== null) $fields['imageAlt'] = $alt;
     $response = new WP_REST_Response(array_merge($fields, array(
         'source' => $id,

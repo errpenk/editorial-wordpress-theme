@@ -93,3 +93,47 @@ function wp_get_image_editor($path) {
 $image_meta=['width'=>800,'sizes'=>['old'=>['width'=>220]]]; $resize_count=0;
 check(luxureat_portrait_sizes(1) && count($image_meta['sizes'])===3 && $image_meta['sizes']['old']['width']===220, 'Keep all existing image sizes');
 check(luxureat_portrait_sizes(1) && $resize_count===1, 'Revisiting does not recreate sizes');
+
+function get_post_thumbnail_id($id){return $GLOBALS['thumbs'][$id]??0;}
+function wp_slash($raw){return addslashes($raw);}
+function update_post_meta($id,$key,$new,$prev){
+    if(get_post_meta($id,$key,true)!==$prev)return false;
+    $GLOBALS['meta'][$id][$key]=stripslashes($new);return true;
+}
+function delete_post_meta($id,$key,$prev){
+    if($key==='_thumbnail_id'&&get_post_thumbnail_id($id)===$prev)unset($GLOBALS['thumbs'][$id]);
+}
+require __DIR__.'/../theme/recipe-editor.php';
+$prod=['version'=>1,'products'=>[['id'=>2,'expectedHash'=>hash('sha256',$meta[2]['_luxureat_product_data']),'fields'=>['groups'=>['gallery'=>'1','showcaseMedia'=>'1','videoUrls'=>'1']]]]];
+$reduced=json_decode(luxureat_media_review_plan($prod)['products'][0]['raw'],true);
+check($reduced['gallery']===[] && $reduced['showcaseMedia']===[] && $reduced['custom']===$data['custom'],'Removing a group preserves unrelated fields');
+$prod['products'][0]['fields']['groups']['formats']='1';rejected($prod,'Only editable media groups allowed');
+$posts[4]=(object)['ID'=>4,'post_type'=>'post','post_status'=>'publish','post_password'=>''];
+$thumbs=[4=>1];
+$raw=json_encode(['video'=>['attachmentId'=>3],'recipe'=>['region'=>'Keep'],'extraVideoIds'=>[3],'extraVideos'=>['sample'],'extraVideoRatios'=>[1.2]]);
+$meta[4]=['_luxureat_kind'=>'recipe','_luxureat_recipe_data'=>$raw];
+$recipe=['version'=>1,'recipes'=>[['id'=>4,'expectedHash'=>hash('sha256',$raw),'expectedThumbnailId'=>1,'thumbnailId'=>0,'video'=>[['src'=>'']],'groups'=>['extraVideos'=>'1']]]];
+$edit=luxureat_media_review_plan($recipe)['recipes'][0];
+check(get_post_thumbnail_id(4)===1&&$meta[4]['_luxureat_recipe_data']===$raw,'Preflight must not write');
+$bad=$recipe;$bad['recipes'][0]['expectedHash']='stale';rejected($bad,'Recipe changed');
+$bad=$recipe;$bad['recipes'][0]['expectedThumbnailId']=2;rejected($bad,'Thumbnail changed');
+$bad=$recipe;$bad['recipes'][0]['thumbnailId']=3;rejected($bad,'Cover must be an image');
+$bad=$recipe;$bad['recipes'][0]['groups']['relatedKnowledge']='1';rejected($bad,'No unrelated edits');
+$bad=$recipe;$bad['covers']=[$recipe['recipes'][0]];rejected($bad,'Only one cover edit per post');
+check(luxureat_save_review_companion($edit),'Apply recipe edit');
+$clean=json_decode($meta[4]['_luxureat_recipe_data'],true);
+check(get_post_thumbnail_id(4)===0&&!isset($clean['video'])&&$clean['extraVideos']===[]&&$clean['recipe']['region']==='Keep','Only selected media removed');
+check(luxureat_media_review_plan($recipe)['recipes']===[],'Skip applied recipe edits');
+echo "PASS guarded product and recipe media removals, featured images and retry.\n";
+
+function luxureat_page_background_editor_data($post,$fields) {
+    $out=get_post_meta($post->ID,'_luxureat_page_backgrounds',true);
+    foreach($fields as $role=>$rows)$out[$role]=(int)$rows[0]['src'];
+    return $out;
+}
+$posts[5]=(object)['ID'=>5,'post_type'=>'page','post_status'=>'publish','post_password'=>''];
+$meta[5]['_luxureat_page_backgrounds']=['hero'=>1,'intro'=>3];
+$background=['version'=>1,'backgrounds'=>[['id'=>5,'fields'=>['hero'=>[['src'=>'']]],'expected'=>['hero'=>1]]]];
+check(luxureat_media_review_plan($background)['backgrounds'][0]['after']===['hero'=>0,'intro'=>3],'Background plan preserves other roles');
+$background['backgrounds'][0]['expected']['hero']=5;
+rejected($background,'Background changed');

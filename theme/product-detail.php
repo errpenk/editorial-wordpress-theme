@@ -144,8 +144,8 @@ function luxureat_render_product_detail($id, $lang) {
     <div class="lux-product-body">
     <article>
     <section class="lux-product-hero">
+    <?php if ($gallery): ?>
     <div class="lux-product-gallery<?php echo $elixir ? ' is-elixir' : (($product['category'] ?? '') === 'caviar' ? ' is-caviar' : ''); ?>">
-        <?php if ($gallery): ?>
         <?php if (!empty($product['collectionFilm'])): ?>
         <span hidden data-collection-clip="<?php echo esc_url($product['collectionFilm']['src']); ?>" data-cover="<?php echo esc_url($product['collectionFilm']['poster']); ?>"></span>
         <?php endif; ?>
@@ -159,8 +159,8 @@ function luxureat_render_product_detail($id, $lang) {
         <button type="button" class="lux-product-image" data-product-image-zoom aria-label="<?php echo esc_attr($copy('放大查看：', 'Enlarge: ') . $product['title']); ?>">
             <img loading="eager" fetchpriority="high" decoding="async" sizes="<?php echo esc_attr($product['mainImageSizes'] ?? '(max-width: 1023px) 100vw, 50vw'); ?>" data-product-main-image src="<?php echo esc_url(array_key_first($gallery)); ?>" alt="<?php echo esc_attr(reset($gallery)); ?>">
         </button>
-        <?php endif; ?>
     </div>
+    <?php endif; ?>
     <div class="lux-product-summary">
     <?php if ($meta): ?><span><?php echo esc_html(implode(' · ', $meta)); ?></span><?php endif; ?>
     <h1 id="lux-product-title"><?php echo preg_replace('~\d+(?:[.,]\d+)?[\s\x{a0}]*(?:kg|g|ml)\b~iu', '<span class="lux-quantity">$0</span>', esc_html($product['title'])); ?></h1>

@@ -1,20 +1,86 @@
 <?php
 defined('ABSPATH') || exit;
 
+// Resolve only existing media using the same validators as the individual editors.
+function luxureat_review_companion($post, $row, $recipe) {
+    $id = $post->ID;
+    $before = $row['expectedThumbnailId'] ?? null;
+    $after = $row['thumbnailId'] ?? null;
+    $current = (int) get_post_thumbnail_id($id);
+    $kind = get_post_meta($id, '_luxureat_kind', true);
+    if (!current_user_can('upload_files') || $post->post_type !== 'post' || !is_int($before) || !is_int($after) ||
+        min($before, $after) < 0 || ($current !== $before && $current !== $after) ||
+        ($after && is_wp_error(luxureat_product_attachment_url($after, 'image')))) {
+        return new WP_Error('review_thumbnail', '封面不可用或已修改：' . $id);
+    }
+    $edit = array('id'=>$id, 'oldImage'=>$current, 'newImage'=>$after);
+    $cover = array_intersect_key($row, array('coverAlt'=>true, 'coverCaption'=>true));
+    if ($recipe || $cover) {
+        $type = $recipe ? 'recipe' : 'blog';
+        $key = '_luxureat_' . $type . '_data';
+        $raw = (string) get_post_meta($id, $key, true);
+        $data = json_decode($raw, true);
+        if ($kind !== $type || !is_array($data) || !is_string($row['expectedHash'] ?? null)) {
+            return new WP_Error('review_data', '请核对媒体字段及类型：' . $id);
+        }
+        if ($recipe) {
+            $fields = array_intersect_key($row, array('video'=>true, 'groups'=>true, 'extraVideos'=>true));
+            if (!is_array($fields['groups'] ?? array()) || array_diff(array_keys($fields['groups'] ?? array()), array('extraVideos'))) {
+                return new WP_Error('review_group', '只能修改食谱视频：' . $id);
+            }
+            $next = luxureat_recipe_editor_data($post, $fields);
+        } else {
+            $next = luxureat_blog_editor_data($post, $cover);
+        }
+        if (is_wp_error($next)) return $next;
+        if ($next !== $data) {
+            if (!hash_equals(hash('sha256', $raw), $row['expectedHash'])) return new WP_Error('review_conflict', '媒体信息已变化：' . $id);
+            $edit['key'] = $key;
+            $edit['before'] = $raw;
+            $edit['raw'] = wp_json_encode($next, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if (!$edit['raw']) return new WP_Error('review_encode', '不能编码媒体字段：' . $id);
+        }
+    }
+    return $current === $after && !isset($edit['key']) ? null : $edit;
+}
+
+function luxureat_save_review_companion($edit) {
+    $id = $edit['id'];
+    $old = $edit['oldImage'];
+    $new = $edit['newImage'];
+    $post = get_post($id);
+    if (!$post || $post->post_status !== 'publish' || $post->post_password !== '' ||
+        (int) get_post_thumbnail_id($id) !== $old || !current_user_can('edit_post', $id)) return false;
+    if (isset($edit['key'])) {
+        update_post_meta($id, $edit['key'], wp_slash($edit['raw']), $edit['before']);
+        if (get_post_meta($id, $edit['key'], true) !== $edit['raw']) return false;
+    }
+    if ($old === $new) return true;
+    if (!$new) delete_post_meta($id, '_thumbnail_id', $old);
+    elseif (!$old && !metadata_exists('post', $id, '_thumbnail_id')) add_post_meta($id, '_thumbnail_id', $new, true);
+    else update_post_meta($id, '_thumbnail_id', $new, $old);
+    if ((int) get_post_thumbnail_id($id) === $new) return true;
+    if (isset($edit['key'])) update_post_meta($id, $edit['key'], wp_slash($edit['before']), $edit['raw']);
+    return false;
+}
+
 // Explicit, version-checked WordPress edits; this tool never imports default content.
 function luxureat_media_review_plan($input) {
     if (!current_user_can('manage_options') || !is_array($input) || ($input['version'] ?? null) !== 1) return new WP_Error('review_input', '无权操作或文件格式不正确。');
     $plan = array('media' => array(), 'posts' => array(), 'products' => array());
+    $limits = array('media'=>1000, 'products'=>150, 'posts'=>200, 'recipes'=>50, 'covers'=>200, 'backgrounds'=>30);
+    $covers = array();
+    foreach (array('recipes', 'covers', 'backgrounds') as $section) if (array_key_exists($section, $input)) $plan[$section] = array();
     foreach ($plan as $kind => $_) {
         $rows = $input[$kind] ?? array();
-        if (!is_array($rows) || count($rows) > ($kind === 'media' ? 1000 : 25)) return new WP_Error('review_limit', '请拆分文件后重试。');
+        if (!is_array($rows) || count($rows) > $limits[$kind]) return new WP_Error('review_limit', '请拆分文件后重试。');
         $seen = array();
         foreach ($rows as $row) {
             if (!is_array($row) || !is_int($row['id'] ?? null) || isset($seen[$row['id']])) return new WP_Error('review_identity', '记录 ID 不正确或重复。');
             $id = $row['id']; $seen[$id] = true; $post = get_post($id);
             if (!$post || !current_user_can('edit_post', $id)) return new WP_Error('review_permission', '记录不可编辑：' . $id);
             if ($kind === 'media') {
-                if ($post->post_type !== 'attachment' || strpos((string) get_post_mime_type($id), 'image/') !== 0 || !is_string($row['alt'] ?? null) || !preg_match('/\p{Han}/u', $row['alt']) || strlen($row['alt']) > 1500 || $row['alt'] !== wp_strip_all_tags($row['alt'])) return new WP_Error('review_alt', '图片 ALT 必须是中文纯文本：' . $id);
+                if ($post->post_type !== 'attachment' || strpos((string) get_post_mime_type($id), 'image/') !== 0 || !is_string($row['alt'] ?? null) || (!preg_match('/\p{Han}/u', $row['alt']) && !(($row['clearAlt'] ?? false) === true && $row['alt'] === '')) || strlen($row['alt']) > 1500 || $row['alt'] !== wp_strip_all_tags($row['alt'])) return new WP_Error('review_alt', '图片 ALT 必须是中文纯文本：' . $id);
                 $current = (string) get_post_meta($id, '_wp_attachment_image_alt', true);
                 if ($current === $row['alt']) continue;
                 if (!is_string($row['expectedAlt'] ?? null) || $current !== $row['expectedAlt']) return new WP_Error('review_conflict', '图片已被另一窗口修改：' . $id);
@@ -29,11 +95,45 @@ function luxureat_media_review_plan($input) {
                 $plan[$kind][] = $row;
                 continue;
             }
+            if ($kind === 'backgrounds') {
+                $before = get_post_meta($id, '_luxureat_page_backgrounds', true);
+                if (!current_user_can('upload_files') || $post->post_type !== 'page' || !is_array($before) ||
+                    !is_array($row['fields'] ?? null) || !is_array($row['expected'] ?? null) ||
+                    array_diff_key($row['fields'], $before) || array_diff_key($row['fields'], $row['expected'])) {
+                    return new WP_Error('review_background', '背景图字段不正确：' . $id);
+                }
+                $next = luxureat_page_background_editor_data($post, $row['fields']);
+                if (is_wp_error($next)) return $next;
+                foreach ($row['fields'] as $role => $_field) {
+                    if ($before[$role] !== $row['expected'][$role] && $before[$role] !== $next[$role]) return new WP_Error('review_conflict', '页面背景已变化：' . $id);
+                }
+                if ($before !== $next) $plan[$kind][] = array('id'=>$id, 'before'=>$before, 'after'=>$next);
+                continue;
+            }
+            if ($kind === 'recipes' || $kind === 'covers') {
+                if (isset($covers[$id])) return new WP_Error('review_duplicate', '同一项封面不能重复提交：' . $id);
+                $covers[$id] = true;
+                $edit = luxureat_review_companion($post, $row, $kind === 'recipes');
+                if (is_wp_error($edit)) return $edit;
+                if ($edit) $plan[$kind][] = $edit;
+                continue;
+            }
             $raw = get_post_meta($id, '_luxureat_product_data', true);
             $data = is_string($raw) ? json_decode($raw, true) : null;
-            if (get_post_meta($id, '_luxureat_kind', true) !== 'product' || !is_array($data) || (!is_array($row['alts'] ?? $row['fillMedia'] ?? null) && !isset($row['moveStoryToShowcase']))) return new WP_Error('review_product', '产品媒体字段不可读取：' . $id);
+            if (get_post_meta($id, '_luxureat_kind', true) !== 'product' || !is_array($data) || (!is_array($row['alts'] ?? $row['fillMedia'] ?? $row['fields'] ?? null) && !isset($row['moveStoryToShowcase']))) return new WP_Error('review_product', '产品媒体字段不可读取：' . $id);
             $next = $data;
-            if (isset($row['moveStoryToShowcase'])) {
+            if (isset($row['fields'])) {
+                $fields = $row['fields'];
+                $allowed = array('gallery', 'showcaseMedia', 'storyMedia', 'storageImages', 'videoUrls', 'showcaseVideoUrls');
+                if (!current_user_can('upload_files') || !is_array($fields) || !is_array($fields['groups'] ?? null) ||
+                    array_diff(array_keys($fields['groups']), $allowed) ||
+                    array_diff(array_keys($fields), array_merge($allowed, array('groups', 'followCover', 'videoNotes', 'storageNotes'))) ||
+                    isset($row['alts']) || isset($row['fillMedia']) || isset($row['moveStoryToShowcase'])) {
+                    return new WP_Error('review_group', '只能单独编辑产品影像及说明：' . $id);
+                }
+                $next = luxureat_product_editor_data($post, $fields);
+                if (is_wp_error($next)) return $next;
+            } elseif (isset($row['moveStoryToShowcase'])) {
                 if ($row['moveStoryToShowcase'] !== true || !current_user_can('upload_files') || isset($row['alts']) || isset($row['fillMedia'])) return new WP_Error('review_product', '请单独校验影像位置：' . $id);
                 if (empty($data['storyMedia']) && !empty($data['showcaseMedia'])) continue;
                 if (empty($data['storyMedia']) || !is_array($data['storyMedia']) || !empty($data['showcaseMedia']) || !empty($data['showcaseVideoUrls'])) return new WP_Error('review_conflict', '说明影像为空或展示区已有影像：' . $id);
@@ -89,7 +189,15 @@ add_action('admin_post_luxureat_media_review_export', function () {
     foreach (get_posts(array('post_type' => array('post', 'page', 'wp_block'), 'post_status' => 'publish', 'has_password' => false, 'numberposts' => -1)) as $post) {
         if (!current_user_can('edit_post', $post->ID) || $post->post_password !== '') continue;
         $raw = (string) get_post_meta($post->ID, '_luxureat_product_data', true);
-        $result['posts'][] = array('id' => $post->ID, 'type' => $post->post_type, 'title' => $post->post_title, 'content' => $post->post_content, 'contentHash' => hash('sha256', $post->post_content), 'thumbnailId' => (int) get_post_thumbnail_id($post->ID), 'kind' => get_post_meta($post->ID, '_luxureat_kind', true), 'lang' => get_post_meta($post->ID, '_luxureat_lang', true), 'source' => get_post_meta($post->ID, '_luxureat_source_id', true), 'product' => $raw ? json_decode($raw, true) : null, 'productHash' => hash('sha256', $raw));
+        $entry = array('id' => $post->ID, 'type' => $post->post_type, 'title' => $post->post_title, 'content' => $post->post_content, 'contentHash' => hash('sha256', $post->post_content), 'thumbnailId' => (int) get_post_thumbnail_id($post->ID), 'kind' => get_post_meta($post->ID, '_luxureat_kind', true), 'lang' => get_post_meta($post->ID, '_luxureat_lang', true), 'source' => get_post_meta($post->ID, '_luxureat_source_id', true), 'product' => $raw ? json_decode($raw, true) : null, 'productHash' => hash('sha256', $raw));
+        if (in_array($entry['kind'], array('recipe', 'blog'), true)) {
+            $kind = $entry['kind'];
+            $extra = (string) get_post_meta($post->ID, '_luxureat_' . $kind . '_data', true);
+            $entry[$kind] = json_decode($extra, true);
+            $entry[$kind . 'Hash'] = hash('sha256', $extra);
+        }
+        if ($post->post_type === 'page') $entry['backgrounds'] = get_post_meta($post->ID, '_luxureat_page_backgrounds', true);
+        $result['posts'][] = $entry;
     }
     nocache_headers();
     header('Content-Type: application/json; charset=utf-8');
@@ -138,7 +246,7 @@ function luxureat_portrait_sizes($id) {
 add_action('admin_menu', function () {
     add_management_page('媒体与标签校对', '媒体与标签校对', 'manage_options', 'luxureat-media-review', function () {
         if (!current_user_can('manage_options')) return;
-        echo '<div class="wrap"><h1>媒体与标签校对</h1><p>先导出当前 WordPress 记录，核对图片与正文后上传修改文件。文件必须带原版本；遇到冲突会保留服务器内容。产品可用 fillMedia 补充空白的产品说明影像和料理与保存影像，字段使用产品编辑器中的媒体库 ID。单独设置 moveStoryToShowcase 为 true 可将整组说明影像移至空白的产品展示区。正文和产品每批各最多 25 条，图片每批最多 1000 条；重复提交已保存的内容会跳过。</p>';
+        echo '<div class="wrap"><h1>媒体与标签校对</h1><p>先导出当前 WordPress 记录，核对图片与正文后上传修改文件。文件必须带原版本；遇到冲突会保留服务器内容。产品可用 fillMedia 补充空白的产品说明影像和料理与保存影像，字段使用产品编辑器中的媒体库 ID。单独设置 moveStoryToShowcase 为 true 可将整组说明影像移至空白的产品展示区。使用 fields 可按媒体库编号更新产品相册与视频，recipes 可修改食谱封面与视频，covers 可修改特色图与博客图注，backgrounds 可修改已有背景。封面编号 0 表示撤下，空组会撤下该组全部影像，原附件仍保留。每批正文和封面各限 200 条、产品 150 条、食谱 50 条、图片 1000 条；重复提交已保存的内容会跳过。</p>';
         echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=luxureat_media_review_export'), 'luxureat-media-review-export')) . '">导出当前图片与正文记录</a></p>';
         $portraits = luxureat_portrait_ids();
         foreach ($portraits as $id) {
@@ -162,6 +270,10 @@ add_action('admin_menu', function () {
                 if (($_POST['review_mode'] ?? '') === 'apply') {
                     $saved = array(); $failed = null;
                     foreach ($plan['media'] as $row) {
+                        if ((string) get_post_meta($row['id'], '_wp_attachment_image_alt', true) !== $row['expectedAlt']) {
+                            $failed = new WP_Error('review_conflict', '图片已变化：' . $row['id']);
+                            break;
+                        }
                         update_post_meta($row['id'], '_wp_attachment_image_alt', wp_slash($row['alt']), $row['expectedAlt']);
                         if (get_post_meta($row['id'], '_wp_attachment_image_alt', true) !== $row['alt']) { $failed = new WP_Error('review_write', '图片保存失败或已被修改：' . $row['id']); break; }
                         $saved[] = $row['id'];
@@ -169,6 +281,21 @@ add_action('admin_menu', function () {
                     foreach ($failed ? array() : $plan['products'] as $row) {
                         update_post_meta($row['id'], '_luxureat_product_data', wp_slash($row['raw']), $row['before']);
                         if (get_post_meta($row['id'], '_luxureat_product_data', true) !== $row['raw']) { $failed = new WP_Error('review_write', '产品媒体保存失败或已被修改：' . $row['id']); break; }
+                        $saved[] = $row['id'];
+                    }
+                    foreach ($failed ? array() : array_merge($plan['recipes'] ?? array(), $plan['covers'] ?? array()) as $row) {
+                        if (!luxureat_save_review_companion($row)) {
+                            $failed = new WP_Error('review_write', '封面或视频保存失败，请核对：' . $row['id']);
+                            break;
+                        }
+                        $saved[] = $row['id'];
+                    }
+                    foreach ($failed ? array() : ($plan['backgrounds'] ?? array()) as $row) {
+                        update_post_meta($row['id'], '_luxureat_page_backgrounds', wp_slash($row['after']), $row['before']);
+                        if (get_post_meta($row['id'], '_luxureat_page_backgrounds', true) !== $row['after']) {
+                            $failed = new WP_Error('review_conflict', '背景图保存失败：' . $row['id']);
+                            break;
+                        }
                         $saved[] = $row['id'];
                     }
                     foreach ($failed ? array() : $plan['posts'] as $row) {
@@ -179,7 +306,7 @@ add_action('admin_menu', function () {
                     }
                     if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache();
                     echo '<div class="notice ' . ($failed ? 'notice-error' : 'notice-success') . '"><p>' . ($failed ? esc_html($failed->get_error_message()) : '修改已保存。') . ' 已保存 ID：' . esc_html(implode(', ', $saved)) . '</p></div>';
-                } else echo '<div class="notice notice-success"><p>校验通过。图片 ALT：' . (int) $count['media'] . '，正文：' . (int) $count['posts'] . '，产品媒体：' . (int) $count['products'] . '。</p></div>';
+                } else echo '<div class="notice notice-success"><p>校验通过。图片 ALT：' . (int) $count['media'] . '，正文：' . (int) $count['posts'] . '，产品媒体：' . (int) $count['products'] . '，食谱：' . (int) ($count['recipes'] ?? 0) . '，封面：' . (int) ($count['covers'] ?? 0) . '，背景：' . (int) ($count['backgrounds'] ?? 0) . '。</p></div>';
             }
         }
         echo '<form method="post" enctype="multipart/form-data">';

@@ -27,6 +27,13 @@ function luxBuyButton(product, labels, buyClass = "", disabledClass = "") {
   return `<button type="button"${style ? ` class="${style}"` : ""} ${available ? "data-buy-soon" : "disabled"}>${luxEscapeProductHtml(text)}</button>`;
 }
 
+// Keep cards readable when an editor has withdrawn a product's photograph.
+function luxProductCardText(product) {
+  const heading = product.brand || product.series || product.title;
+  const detail = [product.eyebrow, product.unit].filter(Boolean).join(" · ");
+  return `<span class="lux-product-card-text"><span>${luxEscapeProductHtml(heading)}</span>${detail ? `<span>${luxEscapeProductHtml(detail)}</span>` : ""}</span>`;
+}
+
 window.luxResponsiveData?.(window.LUXUREAT_PRODUCT_DATA);
 
 const luxQuoteDetails = (product = {}) => {
@@ -98,7 +105,9 @@ function renderLuxProductCatalog() {
   grid.innerHTML = entries.map(([key, product], index) => `
     <article class="group cursor-pointer flex flex-col gap-6${product.catalogOnly ? " is-catalog-only" : ""}" data-caviar-item data-brand="${luxEscapeProductHtml(product.brand || "")}" data-species="${luxEscapeProductHtml((product.categories || [product.category || speciesFor(key)]).join(" "))}" data-product-type="${luxEscapeProductHtml(product.typeKey || "")}" data-price="${Number(product.amount) || 0}" data-recommendation="${index + 1}" data-title="${luxEscapeProductHtml(product.title)}">
       <div class="relative w-full aspect-[4/3] overflow-hidden bg-surface-container-low" data-product-open="${luxEscapeProductHtml(key)}" role="button" tabindex="0" aria-label="${luxEscapeProductHtml(labels.detail)}: ${luxEscapeProductHtml(product.title)}">
-        <img class="absolute inset-0 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" width="720" height="540" decoding="async" ${cardImage(product)} src="${luxEscapeProductHtml(window.luxImageSource(product.thumbnail || product.image, true))}" alt="${luxEscapeProductHtml(product.imageAlt ?? product.title)}">
+        ${product.thumbnail || product.image
+          ? `<img class="absolute inset-0 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" width="720" height="540" decoding="async" ${cardImage(product)} src="${luxEscapeProductHtml(window.luxImageSource(product.thumbnail || product.image, true))}" alt="${luxEscapeProductHtml(product.imageAlt ?? product.title)}">`
+          : luxProductCardText(product)}
       </div>
       <div class="flex flex-col gap-2 border-t border-secondary/20 pt-4">
         <div class="flex justify-between items-start">
@@ -1087,20 +1096,25 @@ function luxProductPurchasePanel(panel, lang) {
   }
 }
 
-// The standalone page uses the original WordPress cover, followed by every
-// gallery image in source order. The collection film stays in slot two.
-function luxProductStack(gallery, main, thumbs, filmThumb, clip, lightbox, lang) {
+// A product without a gallery still needs its purchase, share and support controls.
+function luxProductInfo(hero, lang) {
   luxProductHeader();
-  const hero = gallery.parentElement;
   // Limit sticky positioning to the gallery row.
   const column = document.createElement("div");
   column.className = "lux-product-info-column";
-  gallery.after(column);
+  hero.append(column);
   const summary = document.createElement("div");
   summary.className = "lux-product-info";
   summary.append(...hero.querySelectorAll(":scope > .lux-product-summary"));
   column.append(summary);
   if (hero.closest("[data-product-page-reader]")) luxProductPurchasePanel(summary, lang);
+  return summary;
+}
+
+// The standalone page uses the original WordPress cover, followed by every
+// gallery image in source order. The collection film stays in slot two.
+function luxProductStack(gallery, main, thumbs, filmThumb, clip, lightbox, lang) {
+  const summary = luxProductInfo(gallery.parentElement, lang);
   // Tall panels scroll with the page until their last control is visible.
   new ResizeObserver(() => {
     summary.style.setProperty("--lux-info-height", summary.offsetHeight + "px");
@@ -1117,6 +1131,7 @@ function luxProductStack(gallery, main, thumbs, filmThumb, clip, lightbox, lang)
   summary.prepend(handle);
   const stage = document.createElement("div");
   stage.className = "lux-product-stage";
+  if (filmThumb) stage.dataset.collectionLabel = lang === "zh" ? "全系列视频" : "Collection film";
   const frames = document.createElement("div");
   frames.className = "lux-product-frames";
   const slides = thumbs.map((thumb, i) => {
@@ -1453,7 +1468,9 @@ function luxProductRecommendations(products, id, product, lang, labels, standalo
         const href = `${lang === "zh" ? "" : "/en"}/product/${encodeURIComponent(item.id)}/`;
         const link = `href="${href}"${standalone ? "" : ` data-product-open="${luxEscapeProductHtml(key)}"`}`;
         return `<article class="lux-product-recent-card">
-        <a class="lux-product-recent-media" ${link}><img loading="lazy" decoding="async" ${item.imageSrcset ? `srcset="${luxEscapeProductHtml(item.imageSrcset)}" sizes="auto, 240px"` : ""} src="${luxEscapeProductHtml(item.thumbnail || item.image)}" alt="${luxEscapeProductHtml(item.imageAlt ?? item.title)}"></a>
+        <a class="lux-product-recent-media" ${link}>${item.thumbnail || item.image
+          ? `<img loading="lazy" decoding="async" ${item.imageSrcset ? `srcset="${luxEscapeProductHtml(item.imageSrcset)}" sizes="auto, 240px"` : ""} src="${luxEscapeProductHtml(item.thumbnail || item.image)}" alt="${luxEscapeProductHtml(item.imageAlt ?? item.title)}">`
+          : luxProductCardText(item)}</a>
         <strong><a ${link}>${luxEscapeProductHtml(item.title)}</a></strong>
         ${!item.catalogOnly || labels.price ? `<small${item.catalogOnly ? ' class="lux-product-price is-inquiry"' : ""}>${item.catalogOnly ? luxEscapeProductHtml(labels.price) : `${luxEscapeProductHtml(luxProductMoney(item.currency, item.amount))} / ${luxEscapeProductHtml(item.unit)}`}</small>` : ""}
         <div class="lux-product-recent-actions">
@@ -1627,6 +1644,8 @@ function initLuxProductDetails() {
     if (body) {
       luxUpgradeProductSpecs(body, lang);
       luxBindProductOverview(body, lang);
+      const hero = body.querySelector(".lux-product-hero");
+      if (hero && !hero.querySelector(".lux-product-gallery")) luxProductInfo(hero, lang);
       luxBindProductGallery(page, body, lang).observeGallery();
       luxPageRecommendations(page, body, lang, copy());
     }
@@ -1635,7 +1654,6 @@ function initLuxProductDetails() {
   const feature = document.querySelector(".lux-collection-film");
   if (feature) luxCollectionPlayer(feature, lang);
   const productData = window.LUXUREAT_PRODUCT_DATA || {};
-  const galleries = productData.galleries || {};
   const products = productData.products || {};
   const hash = location.hash || "";
   const requestedProduct = new URLSearchParams(location.search).get("product");
@@ -1667,11 +1685,7 @@ function initLuxProductDetails() {
     return;
   }
   // Archived HTML exports have no WordPress permalink endpoint.
-  const galleryFor = (product) => {
-    if (product.gallery?.length) return product.gallery;
-    if (!window.LUXUREAT_WP_CONTENT && product.id.includes("truffle")) return galleries.truffle;
-    return [product.image];
-  };
+  const galleryFor = product => product.gallery?.length ? product.gallery : [product.image];
 
   const detail = document.createElement("div");
   detail.className = "lux-product-detail lux-reader";
@@ -1814,13 +1828,13 @@ function initLuxProductDetails() {
     template.innerHTML = `
       <article data-inquiry-product="${luxEscapeProductHtml(product.id)}">
         <section class="lux-product-hero">
-          <div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
+          ${galleryImages.length ? `<div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
             ${product.collectionFilm ? `<span hidden data-collection-clip="${luxEscapeProductHtml(product.collectionFilm.src)}" data-cover="${luxEscapeProductHtml(product.collectionFilm.poster)}"></span>` : ""}
             <div class="lux-product-thumbs" aria-label="${luxEscapeProductHtml(product.title)} gallery">
               ${galleryImages.map((src, index) => `<button type="button" class="lux-product-thumb${index === 0 ? " is-active" : ""}" data-product-gallery="${index}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(src)}" alt="${luxEscapeProductHtml(product.galleryAlts?.[index] || `${product.title} ${index + 1}`)}"></button>`).join("")}
             </div>
             <button type="button" class="lux-product-image" data-product-image-zoom aria-label="${luxEscapeProductHtml(localized("放大查看", "Enlarge"))}：${luxEscapeProductHtml(product.title)}"><img loading="eager" fetchpriority="high" decoding="async" data-product-main-image src="${luxEscapeProductHtml(galleryImages[0] || product.image)}" alt="${luxEscapeProductHtml(product.galleryAlts?.[0] ?? product.imageAlt ?? product.title)}"></button>
-          </div>
+          </div>` : ""}
           <div class="lux-product-summary">
             <span>${[product.eyebrow, product.unit, product.manufacturer].filter(Boolean).map(luxEscapeProductHtml).join(" · ")}</span>
             <h2 id="lux-product-title">${luxProductHeading(product.title)}</h2>
