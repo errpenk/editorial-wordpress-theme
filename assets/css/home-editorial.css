@@ -1336,6 +1336,12 @@
       scrollbar-width: none;
       scroll-snap-type: x mandatory;
       overscroll-behavior-x: contain;
+      &.is-looping {
+        overflow: clip;
+        scroll-snap-type: none;
+        touch-action: pan-y pinch-zoom;
+        &:active a { cursor: grabbing; }
+      }
       &::-webkit-scrollbar { display: none; }
     }
     .lux-home-exhibitions-set {
