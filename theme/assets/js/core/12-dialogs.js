@@ -85,7 +85,7 @@ function initLuxGiftScroller() {
   document.querySelectorAll("[data-gift-grid]").forEach((grid) => {
     const section = grid.closest(".lux-gift-catalogue-section");
     const buttons = section?.querySelectorAll("[data-gift-scroll]") || [];
-    let timer, hintTimer, resumeTimer, visible = false;
+    let hintTimer, resumeTimer, visible = false;
     const max = () => grid.scrollWidth - grid.clientWidth;
     const sync = () => buttons.forEach((button) => {
       const limit = max();
@@ -98,14 +98,10 @@ function initLuxGiftScroller() {
       if (limit <= 1) return;
       grid.scrollTo({ left: grid.scrollLeft >= limit - 1 ? 0 : Math.min(grid.scrollLeft + grid.clientWidth, limit), behavior: "smooth" });
     };
-    const stop = () => window.clearInterval(timer);
+    const {start, stop} = luxCarouselTimer(grid, advance, () => visible && max() > 1);
     const cancelHint = () => {
       window.clearTimeout(hintTimer);
       window.clearTimeout(resumeTimer);
-    };
-    const start = () => {
-      stop();
-      if (visible && !matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)").matches && max() > 1) timer = window.setInterval(advance, 4000);
     };
     const hint = () => {
       const limit = max();
@@ -130,12 +126,7 @@ function initLuxGiftScroller() {
     grid.addEventListener("scroll", sync, { passive: true });
     grid.addEventListener("pointerdown", cancelHint, { passive: true });
     grid.addEventListener("wheel", cancelHint, { passive: true });
-    grid.addEventListener("mouseenter", stop);
-    grid.addEventListener("mouseleave", start);
-    grid.addEventListener("focusin", stop);
-    grid.addEventListener("focusout", (event) => { if (!grid.contains(event.relatedTarget)) start(); });
     window.addEventListener("resize", () => { sync(); start(); });
-    document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
     if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)").matches) {
       const observer = new IntersectionObserver(([entry]) => {
         const wasVisible = visible;

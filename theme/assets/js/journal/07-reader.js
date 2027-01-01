@@ -332,7 +332,7 @@ async function initLuxReader() {
 
   const {eventView, newsView} = createLuxBrandViews({
     body, events, brandNews, galleryItems, lang, escapeHtml, formatTitle,
-    formatEmphasis, editorial, detailHref, eventHref, newsHref,
+    editorial, detailHref, eventHref, newsHref,
   });
   const renderEvent = async (id, push = false, preserveStack = false) => {
     const request = ++readerRequest;

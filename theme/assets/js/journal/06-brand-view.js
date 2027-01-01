@@ -1,6 +1,6 @@
 function createLuxBrandViews({
   body, events, brandNews, galleryItems, lang, escapeHtml, formatTitle,
-  formatEmphasis, editorial, detailHref, eventHref, newsHref,
+  editorial, detailHref, eventHref, newsHref,
 }) {
   const eventView = (event, id) => {
     const article = event[lang];
@@ -8,7 +8,6 @@ function createLuxBrandViews({
     const eventLabel = status ? editorial("event-" + status) : article.category;
     const relatedNews = brandNews.filter(story => story.eventId === id && story[lang]?.title && newsHref(story.id));
     const allEvents = events.map(item => ({ item, copy: item[lang] })).filter(({ item, copy }) => copy && eventHref(item.id));
-    const videoHtml = event.video ? `<figure class="lux-brand-news-media is-video"><video controls playsinline webkit-playsinline preload="metadata" width="${event.videoWidth || 720}" height="${event.videoHeight || 768}" poster="${escapeHtml(event.videoPoster || event.previewImage || event.image)}"><source src="${escapeHtml(event.video)}" type="video/mp4"></video><figcaption>${escapeHtml(event.videoSource?.[lang] || "")}</figcaption></figure>` : "";
     const media = galleryItems.find(item => item.eventId === id);
     const galleryHref = media && editorial("event-gallery-cta") && detailHref("gallery", "event-" + encodeURIComponent(id));
     const heading = escapeHtml(editorial("event-related-news"));
@@ -32,9 +31,7 @@ function createLuxBrandViews({
                 <span>${escapeHtml(eventLabel)}<br>${escapeHtml(article.location)}</span>
               </aside>
               <div>
-                ${event.cmsHtml !== undefined ? event.cmsHtml : `${article.sections.map(([heading, text]) => `<section><h3>${escapeHtml(heading)}</h3>${(Array.isArray(text) ? text : [text]).map((paragraph) => `<p>${formatEmphasis(paragraph)}</p>`).join("")}</section>`).join("")}
-                ${videoHtml}
-                <blockquote>${escapeHtml(article.quote)}</blockquote>`}
+                ${event.cmsHtml ?? ""}
                 ${relatedNews.length || galleryHref ? `<nav class="lux-brand-news-links" aria-label="${heading}">
                   <strong>${heading}</strong>
                   ${relatedNews.map(story => `<a href="${escapeHtml(newsHref(story.id))}" data-news-open="${escapeHtml(story.id)}">
@@ -59,7 +56,7 @@ function createLuxBrandViews({
 
   const newsView = (item, id, returning) => {
     const article = item[lang];
-    const cmsHtml = window.LUXUREAT_CMS?.news?.[`${id}:${lang}`]?.cmsHtml;
+    const record = window.LUXUREAT_CMS?.news?.[`${id}:${lang}`];
     const linkedEvent = events.find((event) => event.id === item.eventId);
     const alternatives = new Map(brandNews
       .filter(story => story.id && story.id !== id && story[lang]?.title && newsHref(story.id))
@@ -67,17 +64,6 @@ function createLuxBrandViews({
     const suggested = luxDrawThree("lux-news-draw:" + id, [...alternatives.keys()], lang,
       returning).map(key => alternatives.get(key));
     const heading = escapeHtml(editorial("recommended-reading"));
-    const renderMedia = (entry) => {
-      if (entry.type === "video") return `<figure class="lux-brand-news-media is-video"><video controls playsinline webkit-playsinline preload="metadata" width="${item.videoWidth || 1080}" height="${item.videoHeight || 1920}" poster="${escapeHtml(item.videoPoster || item.cardImage)}"><source src="${escapeHtml(item.video)}" type="video/mp4"></video><figcaption>${lang === "zh" ? "视频来源：" : "Video source: "}${item.videoSourceUrl ? `<a href="${escapeHtml(item.videoSourceUrl)}" target="_blank" rel="noopener">arsial.lazio</a>` : "arsial.lazio"}</figcaption></figure>`;
-      const alt = entry.alt?.[lang] ?? article.title;
-      const imageCredit = entry.sourceUrl
-        ? `<figcaption>${lang === "zh" ? "图片来源：" : "Image source: "}<a href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(entry.sourceName?.[lang] || entry.sourceUrl)}</a></figcaption>`
-        : entry.note?.[lang] ? `<figcaption>${escapeHtml(entry.note[lang])}</figcaption>` : "";
-      return `<figure class="lux-brand-news-media"><button type="button" data-reader-image="${escapeHtml(entry.src)}" aria-label="${escapeHtml(lang === "zh" ? `放大查看：${alt}` : `View full size: ${alt}`)}"><img loading="lazy" decoding="async" src="${escapeHtml(entry.src)}" alt="${escapeHtml(alt)}"></button>${imageCredit}</figure>`;
-    };
-    const renderParagraph = (paragraph) => paragraph?.type === "table"
-      ? `<div class="lux-reader-table-wrap"><table><tbody>${paragraph.rows.map((row, index) => `<tr>${row.map((cell) => `<${index ? "td" : "th"}>${escapeHtml(cell)}</${index ? "td" : "th"}>`).join("")}</tr>`).join("")}</tbody></table></div>`
-      : `<p>${escapeHtml(paragraph)}</p>`;
     const cover = item.imageHtml || (item.cardImage ? `<img loading="eager" decoding="async" src="${escapeHtml(item.cardImage)}" alt="${escapeHtml(article.imageAlt ?? article.title)}">` : "");
     body.innerHTML = `
       <article class="lux-brand-news-reader">
@@ -90,18 +76,7 @@ function createLuxBrandViews({
             ${article.sourceUrl ? `<a class="lux-brand-news-source" href="${escapeHtml(article.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(article.source)}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>` : ""}
           </header>
           <div class="lux-brand-news-copy">
-            ${cmsHtml !== undefined ? cmsHtml : `
-            ${article.opening.map(renderParagraph).join("")}
-
-            ${(item.relatedLinks || []).filter((link) => !link[`${lang}Href`].includes("?category=caviar")).map((link) => `<p><a class="lux-brand-news-source" href="${escapeHtml(link[`${lang}Href`])}">${escapeHtml(link[lang])}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>`).join("")}
-            ${(item.documents || []).map((file) => `<p><a class="lux-brand-news-source" href="${escapeHtml(luxJournalAsset(file.path))}" target="_blank" rel="noopener">${escapeHtml(file[lang])}</a></p>`).join("")}
-            ${article.sections.map(([heading, paragraphs, sectionMedia = []]) => `<section>
-              <h3>${escapeHtml(heading)}</h3>
-              ${paragraphs.map(renderParagraph).join("")}
-              ${sectionMedia.map(renderMedia).join("")}
-            </section>`).join("")}
-            ${(item.relatedLinks || []).filter((link) => link[`${lang}Href`].includes("?category=caviar")).map((link) => `<p><a class="lux-brand-news-source" href="${escapeHtml(link[`${lang}Href`])}">${escapeHtml(link[lang])}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>`).join("")}
-            `}
+            ${record?.cmsHtml ?? ""}
             ${linkedEvent && eventHref(linkedEvent.id) ? `<a href="${escapeHtml(eventHref(linkedEvent.id))}" class="lux-brand-news-event-link" data-event-open="${escapeHtml(linkedEvent.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(linkedEvent.thumbnail || linkedEvent.poster || linkedEvent.image)}" alt="${escapeHtml(linkedEvent.imageAlt ?? linkedEvent[lang].articleTitle)}"><span><small>Exhibitions &amp; Events</small><strong>${formatTitle(linkedEvent[lang].articleTitle)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
             ${suggested.length ? `<nav class="lux-brand-news-links" aria-label="${heading}">
               <strong>${heading}</strong>
@@ -114,11 +89,11 @@ function createLuxBrandViews({
           </div>
         </div>
       </article>`;
-    if (cmsHtml !== undefined) body.querySelectorAll(".lux-brand-news-copy img").forEach((image) => {
+    body.querySelectorAll(".lux-brand-news-copy img").forEach((image) => {
       if (image.closest("a, button")) return;
       const button = document.createElement("button");
       button.type = "button";
-      button.dataset.readerImage = window.LUXUREAT_CMS?.news?.[`${id}:${lang}`]?.imageOriginals?.[image.getAttribute("src")] || image.src;
+      button.dataset.readerImage = record?.imageOriginals?.[image.getAttribute("src")] || image.src;
       button.setAttribute("aria-label", lang === "zh" ? `放大查看：${image.alt}` : `View full size: ${image.alt}`);
       image.replaceWith(button);
       button.append(image);
