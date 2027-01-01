@@ -1,3 +1,4 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
@@ -52,7 +53,7 @@ async function load({response=record,ok=true,error}={}) {
   vm.createContext(selection);vm.runInContext(extract('  const change =','  document.addEventListener(\'click\'')+'\nglobalThis.change=change;',selection);
   selection.change('en-d');assert.equal(selection.selected.length,3);assert(selection.status.textContent.includes('Remove One First'));
   selection.change('en-a');selection.change('en-d');assert.deepEqual([...selection.selected],['en-b','en-c','en-d']);selection.change('__proto__');assert.equal(selection.selected.length,3);
-  for(const file of ['theme/assets/js/products.js','theme/product-detail.php'])assert(fs.readFileSync(file,'utf8').includes('data-product-compare='));
+  for(const template of [readScript('products'),fs.readFileSync('theme/product-detail.php','utf8')]) assert(template.includes('data-product-compare='));
   // The narrow layout hides long labels visually. Its live region still
   // announces the complete selection and the same actions work in both locales.
   for (const lang of ['zh','en']) {

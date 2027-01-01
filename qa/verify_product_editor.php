@@ -27,6 +27,12 @@ foreach (array(1 => 'image/webp', 2 => 'video/mp4', 3 => 'application/pdf', 4 =>
 $post = (object) array('ID' => 50);
 $old = array('id' => 'current', 'custom' => 'Manual value', 'image' => 'old-cover', 'gallery' => array('old-cover', 'old-second'), 'galleryAlts' => array('Original ALT'), 'showcaseMedia' => array(array('type' => 'video', 'ratio' => 1.777778, 'src' => 'old-video', 'poster' => 'old-poster', 'custom' => 'Keep media custom field')), 'mediaAttachmentIds' => array('gallery/0' => 1, 'gallery/1' => 4, 'showcaseMedia/0/src' => 2, 'showcaseMedia/0/poster' => 1), 'formats' => array(array('id' => 'small', 'label' => '10 g', 'details' => 'Old', 'custom' => 'Keep format field')), 'defaultFormat' => 'small', 'relatedContent' => array('title' => 'Guides', 'links' => array(array('Old label', '/en/blog/old/')), 'custom' => 'Keep related field'));
 $GLOBALS['raw'] = json_encode($old);
+$hidden = luxureat_product_editor_data($post, array('version'=>'test', 'hideCardDesc'=>'1', 'cardDesc'=>'Keep this', 'amount'=>'12.75'));
+check($hidden['hideCardDesc'] && $hidden['cardDesc']==='Keep this' && $hidden['amount']===12.75);
+$GLOBALS['raw'] = json_encode($hidden);
+$shown = luxureat_product_editor_data($post, array('version'=>'test', 'cardDesc'=>'', 'amount'=>''));
+check(!$shown['hideCardDesc'] && $shown['cardDesc']==='' && $shown['amount']==='');
+$GLOBALS['raw'] = json_encode($old);
 $marked = luxureat_product_editor_data($post, array('storageLogo' => array(array('src' => '4'))));
 check($marked['storageLogo'] === wp_get_attachment_url(4) && $marked['mediaAttachmentIds']['storageLogo'] === 4);
 check(is_wp_error(luxureat_product_editor_data($post, array('storageLogo' => array(array('src' => '3'))))));

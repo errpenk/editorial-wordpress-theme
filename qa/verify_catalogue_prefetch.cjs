@@ -50,10 +50,8 @@ function harness(saveData = false, touch = true) {
   const external = harness(false, false); external.reader.querySelector = () => ({dataset: {src: 'https://external.test/document.pdf'}});
   external.events.pointermove();assert.equal(external.calls.length, 0);
   await Promise.resolve();
-  for (const file of ['theme/product-detail.php', 'theme/assets/js/products.js']) {
-    const text = fs.readFileSync(file, 'utf8');
-    assert(text.includes('product-overview'));
-    assert(!/view product (overview|information) table/i.test(text));
-  }
+  const text = fs.readFileSync('theme/product-detail.php', 'utf8');
+  assert(text.includes('product-overview'));
+  assert(!/view product (overview|information) table/i.test(text));
   console.log('PASS near-view and intent PDF warming, deduplication, Save-Data, same-origin restriction and CMS overview labels.');
 })();

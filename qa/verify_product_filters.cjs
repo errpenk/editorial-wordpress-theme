@@ -1,7 +1,7 @@
-const fs = require('node:fs');
+const {readScript} = require('../scripts/js-sources.cjs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = fs.readFileSync('theme/assets/js/products.js', 'utf8');
+const source = readScript('products');
 const filterStart = source.indexOf('  const applyFilter = () => {');
 const clickStart = source.indexOf('  filterButtons.forEach((button) => {');
 const block = source.slice(filterStart, source.indexOf('  const applyView =', filterStart)) +
@@ -72,7 +72,7 @@ console.log('PASS category replacement, All, repeated clicks, empty results and 
 
 // Exercise the real control and pager setup together. Count DOM writes rather
 // than timing the VM so the workload is reproducible on different machines.
-const core = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const core = readScript('core');
 const pager = core.slice(core.indexOf('function luxPageWindow('), core.indexOf('function initLuxRecipePagination('));
 const controlsCode = source.slice(source.indexOf('function initLuxCaviarControls('), source.indexOf('\nrenderLuxProductCatalog();'));
 function catalogue(query = '') {

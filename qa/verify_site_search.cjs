@@ -1,3 +1,4 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -38,7 +39,7 @@ assert.equal(api.preview('  One  short summary.  ', false), 'One short summary.'
 assert.equal(api.preview('', true), '');
 console.log('PASS matching titles before body mentions, full-text matches, title priority, date ties and sentence previews.');
 
-const core = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const core = readScript('core');
 vm.runInNewContext(core.slice(core.indexOf('function luxPageWindow('), core.indexOf('function luxCreatePagination(')), api);
 for (const pages of [1, 2, 6, 9, 15, 25, 50]) {
   for (let slots = 5; slots <= 20; slots++) {
@@ -118,6 +119,18 @@ assert.deepEqual(bySize('250 克'), []);
 assert.deepEqual(bySize('100 ml'), ['Tin oil']);
 assert.deepEqual(bySize('1公斤'), ['Tasting tin', 'Wholesale tin']);
 assert.deepEqual(bySize('30 g'), ['Tasting tin']);
+const packVariants = [
+  {...record('product', 'Oil', '', 'Serve with 15 g'), unit:'Tin', formatLabels:['Small · 30 毫升', 'Large · 0.5 kg']},
+  record('product', '果汁', '', '包装规格：30、50、100 毫升。另配 10 克盐。'),
+  record('product', 'Juice', '', 'Pack sizes: 30, 50 and 100 ml. Serve 35 g.'),
+  record('product', 'Family', '', 'Pack sizes: 1, 2 and 3 kg.'),
+];
+const variantNames = query => Array.from(api.matches(packVariants, query.split(' ')), item=>item.title).sort();
+assert.deepEqual(variantNames('30 ml'), ['Juice','Oil','果汁']);
+assert.deepEqual(variantNames('50毫升'), ['Juice','果汁']);
+assert.deepEqual(variantNames('500 克'), ['Oil']);
+assert.deepEqual(variantNames('2kg'), ['Family']);
+for (const query of ['10g', '15g', '30g', '35g', '50g']) assert.deepEqual(variantNames(query), []);
 console.log('PASS bilingual pack sizes, precise units and kilogram equivalents.');
 
 const products = Array.from({length: 24}, (_, i) => ({

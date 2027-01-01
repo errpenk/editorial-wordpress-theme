@@ -1,3 +1,4 @@
+import {readScript} from './js-sources.cjs';
 import {buildHomeAssets} from './home-assets.mjs';
 import {pathToFileURL} from 'node:url';
 import {minify} from 'terser';
@@ -21,6 +22,13 @@ fs.cpSync(themeSource, themeOutput, {
   filter: file => !moduleDirs.has(file) && (path.dirname(file) !== fontRoot ||
     !/^(?:chinese$|ChineseTypography-|KingHwa|LuxurEatZhiSong|LXGWNeoZhiSong)/i.test(path.basename(file))),
 });
+const jsDir = path.join(themeOutput,'assets/js');
+for (const name of ['core', 'journal', 'products', 'content-links']) {
+  const dir = path.join(jsDir, name);
+  if (!fs.existsSync(dir)) continue;
+  fs.writeFileSync(dir + '.js', readScript(name, jsDir));
+  fs.rmSync(dir, {recursive:true});
+}
 await buildHomeAssets(themeOutput, themeSource);
 
 // Generate the PHP eligibility index from the renderer styles. No product
@@ -38,7 +46,6 @@ fs.writeFileSync(path.join(themeOutput,'model-styles.php'), [
   '<?php', "defined('ABSPATH') || exit;", 'return array(',
   ...[...styles].map(([id,kind]) => "    '" + id + "' => '" + kind + "',"), ');', ''
 ].join('\n'));
-const jsDir = path.join(themeOutput,'assets/js');
 for (const name of fs.readdirSync(jsDir).filter(n => /^product-(?:3d|model)[-a-z]*\.js$/.test(n))) {
   const file = path.join(jsDir,name);
   const output = await minify(fs.readFileSync(file,'utf8'), {module:true, compress:{passes:2}});

@@ -1,3 +1,4 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -37,7 +38,7 @@ async function checkPackage() {
 }
 
 // No network, canvas, image construction or GPU access while mounting the button.
-const script = fs.readFileSync('theme/assets/js/products.js','utf8');
+const script = readScript('products');
 const start = script.indexOf('const luxProductsScript');
 const mount = script.slice(start, script.indexOf('function luxProductInfo',start));
 const rails = [];

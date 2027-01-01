@@ -123,6 +123,17 @@ foreach (array('zh', 'en') as $lang) {
     foreach (array('desktop.webp', 'phone.webp', 'thumb.webp', 'current-video.mp4', 'current-poster.webp', 'current.pdf') as $file) check(str_contains($html, '/uploads/' . $file));
     check(str_contains($html, '--lux-media-ratio: 0.5625; flex-grow: 0.5625; aspect-ratio: 0.5625'));
 }
+foreach (array('zh', 'en') as $lang) {
+    $GLOBALS['product']['catalogOnly'] = false;
+    foreach (array('¥0', '$12.75 / 30 ml', 'Sale <edited>', '') as $price) {
+        $GLOBALS['product']['priceText'] = $price;
+        ob_start(); luxureat_render_product_detail($lang . '-current', $lang); $priced = ob_get_clean();
+        check(!str_contains($priced, 'lux-product-price is-inquiry'));
+        check($price === '' ? !str_contains($priced, 'class="lux-product-price"') :
+            str_contains($priced, '<strong class="lux-product-price">' . esc_html($price) . '</strong>'));
+    }
+    $GLOBALS['product']['catalogOnly'] = true;
+}
 // Withdrawing the cover must leave the product and purchase controls available.
 $with_media = $GLOBALS['product'];
 foreach (array('zh', 'en') as $lang) {

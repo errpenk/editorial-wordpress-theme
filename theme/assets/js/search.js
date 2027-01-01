@@ -32,14 +32,25 @@ const luxSearchFold = value => String(value || "").normalize("NFKC").toLowerCase
     })
   .replace(/\s+/g, " ").trim();
 
-// Some tins have a packaging type as their unit. Only use the labelled
-// pack-size list in that case, never quantities from serving suggestions.
-const luxProductSizes = (unit, title, text) => {
+// Prefer labels from the WordPress format selector. Older products sometimes
+// put sizes in an explicitly labelled list rather than in the unit field.
+const luxProductSizes = item => {
   const amounts = /\d+(?:\.\d+)?(?:g|ml)\b/g;
-  const explicit = luxSearchFold(unit).match(amounts) || title.match(amounts);
+  const labels = (item.formatLabels || []).flatMap(label => luxSearchFold(label).match(amounts) || []);
+  if (labels.length) return new Set(labels);
+  const explicit = luxSearchFold(item.unit).match(amounts) || luxSearchFold(item.title).match(amounts);
   if (explicit) return new Set(explicit);
-  const list = text.match(/(?:包装规格|pack sizes?)\s*(?:常规罐|standard metal tins of)?\s*((?:\d+(?:\.\d+)?(?:g|ml)?\s*(?:、|,|and)\s*)*\d+(?:\.\d+)?(?:g|ml)\b)/);
-  return new Set(list?.[1].replace(/(\d)\s*、/g, "$1g、").match(amounts) || []);
+
+  const text = String(item.searchText || item.text || "").normalize("NFKC").toLowerCase();
+  const list = text.match(/(?:包装规格|pack sizes?)\s*:?\s*(?:常规罐|standard metal tins of)?\s*((?:\d+(?:\.\d+)?\s*(?:g|kg|ml|克|千克|公斤|毫升)?\s*(?:、|,|\band\b|和)\s*)*\d+(?:[.,]\d+)?\s*(?:g\b|kg\b|ml\b|克|千克|公斤|毫升))/);
+  const sizes = new Set();
+  // In "30、50、100 毫升", each bare number inherits the unit to its right.
+  let suffix = "";
+  for (const [, number, unit] of [...(list?.[1] || "").matchAll(/(\d+(?:\.\d+)?)\s*(g|kg|ml|克|千克|公斤|毫升)?/g)].reverse()) {
+    suffix = unit || suffix;
+    if (suffix) sizes.add(luxSearchFold(number + suffix));
+  }
+  return sizes;
 };
 
 const luxProductSearchTerm = item => {
@@ -52,12 +63,12 @@ const luxSearchFields = new WeakMap();
 const luxSearchIndex = item => {
   if (!luxSearchFields.has(item)) {
     const title = luxSearchFold(item.title);
-    const name = luxSearchFold([title, item.brand, item.alias, item.unit, item.eyebrow].filter(Boolean).join(" "));
+    const name = luxSearchFold([title, item.brand, item.alias, item.unit, item.eyebrow, ...(item.formatLabels || [])].filter(Boolean).join(" "));
     const text = luxSearchFold(item.searchText || item.text);
     luxSearchFields.set(item, {
       title, name, sku: luxSearchFold(item.sku), text: name + " " + text,
       term: item.type === "product" && title ? luxSearchFold(luxProductSearchTerm(item)) : "",
-      sizes: item.type === "product" ? luxProductSizes(item.unit, title, text) : new Set(),
+      sizes: item.type === "product" ? luxProductSizes(item) : new Set(),
     });
   }
   return luxSearchFields.get(item);

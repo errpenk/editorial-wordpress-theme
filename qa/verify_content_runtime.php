@@ -36,7 +36,9 @@ function luxureat_native_post_url($post) {
     return $route !== '' ? luxureat_static_url($route) : '';
 }
 function luxureat_static_url($path, $suffix = '') { return 'https://example.test/' . $path . '/' . $suffix; }
-function luxureat_static_seo_catalog() { return array('en/page-live'=>array('cms_kind'=>'page','cms_source'=>'en/page-live','lang'=>'en'),'en/page-draft'=>array('cms_kind'=>'page','cms_source'=>'en/page-draft','lang'=>'en'),'en/page-disabled'=>array('cms_kind'=>'page','cms_source'=>'en/page-disabled','lang'=>'en'),'en/blog/test' => array('native_id' => 1, 'cms_kind' => 'blog', 'cms_source' => 'en-academy-test', 'lang' => 'en')); }
+function luxureat_static_seo_catalog() {
+    $product = array('native_id'=>30,'cms_kind'=>'product','cms_source'=>'en-test','lang'=>'en');
+    return array('en/product/fixture'=>$product, 'en/product/test'=>$product, 'en/page-live'=>array('cms_kind'=>'page','cms_source'=>'en/page-live','lang'=>'en'),'en/page-draft'=>array('cms_kind'=>'page','cms_source'=>'en/page-draft','lang'=>'en'),'en/page-disabled'=>array('cms_kind'=>'page','cms_source'=>'en/page-disabled','lang'=>'en'),'en/blog/test' => array('native_id' => 1, 'cms_kind' => 'blog', 'cms_source' => 'en-academy-test', 'lang' => 'en')); }
 function luxureat_cms_post($id, $lang, $kind) {
     if (in_array($kind, array('gallery', 'news', 'product'), true)) {
         foreach ($GLOBALS['posts'][$kind] ?? array() as $p) if (get_post_meta($p->ID, '_luxureat_source_id', true) === $id && get_post_meta($p->ID, '_luxureat_lang', true) === $lang) return $p;
@@ -313,6 +315,23 @@ check(luxureat_validated_product_data($product)['showcaseLayout'] === 'landscape
 $GLOBALS['meta'][30]['_luxureat_product_data'] = $raw_product;
 check(!str_contains(luxureat_card_srcset(30), '1024w'));
 $index = luxureat_product_data('en')['products'];
+check($index->{'en-test'}['url'] === 'https://example.test/en/product/fixture/');
+check($index->{'en-test'}['cardDesc'] === $product->post_excerpt && $index->{'en-test'}['priceText'] === '');
+foreach (array(
+    array(array('cardDesc'=>'Independent', 'amount'=>0, 'currency'=>'¥'), 'Independent', '¥0'),
+    array(array('cardDesc'=>'Independent', 'hideCardDesc'=>true, 'priceLabel'=>'On sale', 'amount'=>35), '', 'On sale'),
+    array(array('cardDesc'=>'', 'amount'=>12.75, 'currency'=>'$', 'unit'=>'30 ml'), 'Edited excerpt', '$12.75 / 30 ml'),
+    array(array('amount'=>'', 'currency'=>'$', 'unit'=>'30 ml'), 'Edited excerpt', ''),
+    array(array('amount'=>'unknown', 'currency'=>'$'), 'Edited excerpt', ''),
+    array(array('catalogOnly'=>true, 'amount'=>12), 'Edited excerpt', ''),
+    array(array('formats'=>array(array('id'=>'x','label'=>'100 ml','details'=>'100 ml')), 'defaultFormat'=>'x', 'priceLabel'=>'Old'), 'Edited excerpt', ''),
+) as [$fields, $summary, $price]) {
+    $GLOBALS['meta'][30]['_luxureat_product_data'] = json_encode($fields + json_decode($raw_product,true));
+    $card = luxureat_product_data('en')['products']->{'en-test'};
+    check($card['priceText'] === $price && $card['cardDesc'] === $summary && $card['desc'] === $product->post_excerpt);
+    check($card['catalogOnly'] === (!empty($fields['catalogOnly']) || !empty($fields['formats'])));
+}
+$GLOBALS['meta'][30]['_luxureat_product_data'] = $raw_product;
 check($index->{'en-test'}['quoteUrl'] === 'https://example.test/en/cooperation/');
 check($index->{'en-test'}['title'] === 'Current WP product' && $index->{'en-test'}['desc'] === 'Edited excerpt' && $index->{'en-test'}['image'] === $GLOBALS['covers'][30]);
 check(!str_contains($index->{'en-test'}['imageSrcset'], '2000w'));
@@ -355,7 +374,25 @@ echo "PASS product current title/summary/cover, body-free ordered language index
 
 $product->post_password = '';
 $GLOBALS['meta'][30]['_luxureat_route'] = 'en/product/test';
-$GLOBALS['meta'][30]['_luxureat_product_data'] = json_encode(array('category'=>'fruit') + json_decode($saved, true));
+foreach (array(
+    array('_luxureat_route'=>'en/blog/test'),
+    array('_luxureat_route'=>'en/product/unregistered'),
+    array('_luxureat_route'=>''),
+    array('_luxureat_product_data'=>json_encode(array('storyMedia'=>array(array('ratio'=>0))) + json_decode($saved,true))),
+) as $invalid) {
+    $original = $GLOBALS['meta'][30];
+    $GLOBALS['meta'][30] = $invalid + $original;
+    check(!(array) luxureat_product_data('en')['products']);
+    foreach (array(array(), array('view'=>'quick'), array('knowledge'=>true)) as $request_data) {
+        check(!array_filter(luxureat_content_search($request_data + array('lang'=>'en'))->data, fn($item)=>$item['type']==='product'));
+    }
+    check(!luxureat_product_search_names('zh'));
+    $GLOBALS['meta'][30] = $original;
+}
+$GLOBALS['meta'][30]['_luxureat_product_data'] = json_encode(array(
+    'category'=>'fruit', 'defaultFormat'=>'small',
+    'formats'=>array(array('id'=>'small', 'label'=>'30 ml', 'details'=>'Serve with 80 g'),array('id'=>'large','label'=>'50 ml'))
+) + json_decode($saved, true));
 $product_search = array_values(array_filter(luxureat_content_search(array('lang' => 'en'))->data, function ($item) { return $item['type'] === 'product'; }));
 check(count($product_search) === 1 && $product_search[0]['date'] === '' && $product_search[0]['sortDate'] === '');
 check($product_search[0]['readerHref'] === 'https://example.test/en/product/#product-en-test');
@@ -369,6 +406,7 @@ $quick = array_values(array_filter(luxureat_content_search(array('lang'=>'en','v
 check($quick['text'] === '' && $quick['summary'] === 'Edited excerpt' && $quick['href'] === $product_search[0]['href']);
 foreach (array($quick, $product_search[0]) as $item) {
     check($item['category'] === 'fruit');
+    check($item['formatLabels'] === array('30 ml','50 ml') && !isset($item['formats']));
     check($item['imageSmall'] === 'https://example.test/phone-thumb.webp' && $item['image'] === $GLOBALS['covers'][30]);
 }
 $GLOBALS['meta'][30]['_luxureat_product_data'] = $saved;

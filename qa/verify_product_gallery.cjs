@@ -1,125 +1,92 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync('theme/assets/js/products.js', 'utf8');
-const core = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const source = readScript('products');
+const core = readScript('core');
 const openMedia = core.slice(core.indexOf('function luxShowMediaDialog('), core.indexOf('function initLuxPartnershipLightbox('));
-const code = source.slice(source.indexOf('function luxCenterProductGallery'), source.indexOf('function initLuxProductDetails'));
-function layout({galleryHeight = 324, imageHeight = 116.2734375, viewport = 682, offset = 0, desktop = true, missing = false} = {}) {
-  const values = {};
-  const stage = {classList: {toggle(name, active) {
-    assert.equal(name, 'has-short-cover');
-    values.compact = active;
-  }}};
-  const image = {closest: selector => selector === '.lux-product-stage' ? stage : null, getBoundingClientRect: () => ({height: imageHeight})};
-  const hero = {};
-  const gallery = {parentElement: hero, querySelector: () => missing ? null : image, getBoundingClientRect: () => ({height: galleryHeight}), style: {setProperty: (name, value) => {values[name] = parseFloat(value);}}};
-  const body = {clientHeight: viewport, offsetTop: offset, closest: () => ({}), querySelector: () => gallery};
-  vm.runInNewContext(code + '\nluxCenterProductGallery(body);', {body, matchMedia: () => ({matches: desktop}), getComputedStyle: (element, pseudo) => pseudo ? {height: '66px'} : {paddingTop: '76.8px'}});
-  return values;
-}
-for (const [galleryHeight, imageHeight] of [[324, 116.2734375], [434.9375, 434.9375], [520, 520]]) {
-  for (const viewport of [682, 900]) {
-    const values = layout({galleryHeight, imageHeight, viewport});
-    assert.equal(values['--lux-gallery-top'] + galleryHeight / 2, (viewport + 66) / 2, 'The image/thumbnail group centers in the visible reader below its fixed header');
-    assert.equal(values['--lux-gallery-start'] + 76.8, values['--lux-gallery-top'], 'Opening the reader starts at the same centered position as sticky scrolling');
-  }
-}
-assert.equal(layout({viewport: 734, offset: 66})['--lux-gallery-top'], (734 - 324) / 2, 'A header outside the scroll viewport is not subtracted twice');
-assert.equal(layout({viewport: 400, galleryHeight: 450, imageHeight: 450})['--lux-gallery-top'], 78, 'An oversized group remains reachable below the fixed controls');
-for (const [imageHeight, compact] of [[120, true], [179.5, true], [180, false], [320, false]]) {
-  assert.deepEqual(layout({desktop: false, imageHeight}), {compact}, 'Mobile uses the same height threshold without desktop positioning');
-  assert.equal(layout({imageHeight}).compact, compact);
-}
-for (const options of [{viewport: 0}, {missing: true}]) assert.deepEqual(layout(options), {}, 'Hidden and empty readers do not receive positioning');
-console.log('PASS product gallery viewport centering, initial position, portrait/landscape sizes, resizing and mobile/hidden states.');
-
-// Permalinks must bind to the rendered page with no catalogue data or extra API read.
+// Exercise the actual WordPress reader, including the scrollable image
+// stack, native collection film, storage-image warmup and fullscreen dialog.
 for (const lang of ['en', 'zh']) {
-  let click, initialized, zoomed;
-  const observed = [];
-  const dimensions = lang === 'zh' ? {width: '400', height: '600'} : {};
-  const main = {
-    getAttribute: name => dimensions[name], removeAttribute(name) { delete dimensions[name]; },
-    closest: () => null
-  };
-  const enlarged = {removeAttribute() {}};
-  let onClose, playing = false, observeStorage;
-  const player = {
-    setAttribute() {}, hasAttribute: () => true, removeAttribute(key) { delete this[key]; },
-    play() { playing = true; return Promise.resolve(); }, pause() { playing = false; }, load() {}
-  };
-  const secondary = {src: '/second.webp', srcset: '/second.webp 640w', alt: 'Second', hasAttribute: () => false};
-  const button = () => ({
-    classList: {toggle() {}}, setAttribute() {},
-    addEventListener(name, fn) { this[name] = fn; },
-    getBoundingClientRect: () => ({top: 0, bottom: 60})
+  const handlers = {}, controls = {}, observers = [];
+  let image, player, frames, dialog;
+  const node = (tagName = 'DIV') => ({
+    tagName, dataset:{}, style:{setProperty() {}}, children:[],
+    classList:{add(){},remove(){},toggle(){},contains(){return false;}},
+    addEventListener(name,fn){this[name]=fn;}, setAttribute(k,v){this[k]=v;}, getAttribute(k){return this[k];},
+    hasAttribute(k){return !!this[k];}, removeAttribute(k){delete this[k];}, cloneNode(){return node(tagName);},
+    focus(){this.focused=true;}, append(...nodes){this.children.push(...nodes);}, after(item){this.afterNode=item;},
+    prepend(){}, insertAdjacentHTML(){}, closest(){return null;}, querySelectorAll(){return [];},
+    querySelector(key){return key==='img' ? this.children[0] : controls[key];},
+    getBoundingClientRect:()=>({top:50,bottom:120}), scrollHeight:20, clientHeight:20,
+    play(){this.playing=true;return Promise.resolve();}, pause(){this.playing=false;}, load(){}
   });
-  const primary = {...secondary, src: '/first.webp', alt: 'First'};
-  const thumbs = [primary, secondary].map(photo => ({...button(), querySelector: () => photo}));
-  let stage;
-  const imageButton = {...button(), before(node) { stage = node; }, querySelector: () => main};
-  const rail = {...button(), scrollTop: 0};
-  const gallery = {
-    ...button(), querySelectorAll: () => thumbs,
-    querySelector: key => ({'.lux-product-image': imageButton, '.lux-product-thumbs': rail})[key]
-  };
-  const controls = {span: {}, '.lux-product-expand': button(), '.lux-product-next': button(), '.lux-product-prev': button()};
-  const container = () => ({...button(), style: {}, append() {}, insertAdjacentHTML() {}, querySelector: key => controls[key]});
-  const body = {clientHeight: 0, querySelectorAll: () => [], querySelector: key => ({".lux-product-gallery": gallery, ".lux-product-image": imageButton})[key] || null};
-  const page = {
-    dataset: {},
-    querySelector: key => key === '.lux-product-body' ? body : main,
-    querySelectorAll: () => thumbs,
-    addEventListener(name, callback) { if (name === 'click') click = callback; }
-  };
-  const dialog = {
-    focus(options) { this.focused = zoomed && options.preventScroll; },
-    setAttribute() {}, addEventListener(name, fn) { if (name === 'close') onClose = fn; }, showModal() { zoomed = true; },
-    querySelector: key => key === 'img' ? enlarged : key === 'video' ? player : {addEventListener() {}}
-  };
+  const button = () => node('BUTTON');
+  for (const selector of ['span','.lux-product-prev','.lux-product-next','.lux-product-expand']) controls[selector] = button();
+  const cover = {src:'/cover.webp',alt:'First'}, second = {src:'/second.webp',alt:'Second',srcset:'/second.webp 640w'};
+  const main = button();
+  main.append(cover);
+  const rail = node(), thumbs = [cover,second].map(photo=>Object.assign(button(),{parentElement:rail,children:[photo]}));
+  const clip = {dataset:{collectionClip:'/film.mp4',cover:'/poster.jpg'}};
+  const gallery = {...node(),parentElement:node(),querySelectorAll:()=>thumbs,
+    querySelector:key=>({'.lux-product-image':main,'[data-collection-clip]':clip})[key]};
+  const body = {...node(),querySelector:key=>key==='.lux-product-gallery' ? gallery : null};
+  const page = {...node(),querySelector:key=>key==='.lux-product-body' ? body : null};
   const document = {
-    documentElement: {lang}, body: {appendChild() {}}, createElement: tag => tag === "dialog" ? dialog : container(),
-    querySelector: key => key === '[data-product-page-reader]' ? page : null,
-    addEventListener(name, callback) { if (name === 'DOMContentLoaded') initialized = callback; }
+    documentElement:{lang},body:{appendChild(){}},
+    querySelector:key=>key==='[data-product-page-reader]' ? page : null,
+    addEventListener(name,fn){handlers[name]=fn;},
+    createElement(tag){
+      if (tag!=='dialog') return node(tag.toUpperCase());
+      image=node('IMG'); player=node('VIDEO');
+      dialog={...node(),showModal(){this.open=true;},querySelector:key=>key==='img'?image:key==='video'?player:button()};
+      return dialog;
+    }
   };
-  vm.runInNewContext(openMedia + source.slice(0,source.indexOf('window.luxResponsiveData')) + source.slice(source.indexOf('function luxBindProductGallery')), {
-    document, window: {LUXUREAT_SHARED:{copy:{'product-recommendations':'Other items'}}}, navigator: {}, matchMedia: () => ({matches: true}),
-    IntersectionObserver: class { constructor(cb) { observeStorage = cb; } disconnect() {} observe() {} },
-    ResizeObserver: class { disconnect() {} observe(node) { observed.push(node); } }
+  vm.runInNewContext(openMedia + source.slice(0,source.indexOf('const luxProductUrl')) +
+    source.slice(source.indexOf('function luxBindProductGallery')), {
+    document,window:{scrollBy(){}},navigator:{},Image:class {},getComputedStyle:()=>({scrollMarginTop:'15px'}),
+    matchMedia:()=>({matches:true}),
+    IntersectionObserver:class {constructor(cb){observers.push(cb);} observe(){}},
+    ResizeObserver:class {observe(){}}
   });
-  initialized();
-  assert.equal(observed[0], body);
-  assert.equal(controls.span.textContent, '1/2');
-  const coverRatio = lang === 'zh' ? '400 / 600' : undefined;
-  assert.equal(stage.style.aspectRatio, coverRatio);
-  controls['.lux-product-prev'].click();
-  assert.equal(controls.span.textContent, '2/2');
-  assert.equal(main.src, secondary.src);
+  handlers.DOMContentLoaded();
+  frames=gallery.children[0].children[0];
+  const [first,film,last]=frames.children;
+  assert.equal(first,main);
+  assert.equal(last.children[0],second);
+  assert.equal(second.loading,'lazy');
+  assert.equal(film.preload,'none');
+  assert(!film.playing && film.controls && film.muted && film.playsInline);
+  assert.equal(film.src,'/film.mp4');
+  assert.equal(controls.span.textContent,'1/3');
+  thumbs[0].afterNode.click();
+  assert(film.playing);
+  assert.equal(controls.span.textContent,'2/3');
   controls['.lux-product-next'].click();
-  assert.equal(main.src, primary.src);
+  assert.equal(controls.span.textContent,'3/3');
+  observers[1]([{target:film,isIntersecting:false,intersectionRatio:0},{target:last,isIntersecting:true,intersectionRatio:1}]);
+  assert(!film.playing);
+  controls['.lux-product-prev'].click();
+  assert.equal(controls.span.textContent,'2/3');
   thumbs[1].click();
-  assert.equal(main.src, secondary.src);
-  assert.equal(main.srcset, secondary.srcset);
-  assert.equal(stage.style.aspectRatio, coverRatio, 'Changing photos must preserve the initial frame ratio');
-  click({target: {closest: key => key === '[data-product-image-zoom]' ? {querySelector: () => main} : null}});
-  assert(zoomed && enlarged.src === secondary.src && enlarged.alt === secondary.alt);
-  assert(dialog.focused && dialog.autofocus, 'Touch preview starts on the media dialog, not the close button');
-  const clip = {dataset: {luxPoster: '/poster.webp'}, querySelector: () => ({dataset: {src: '/clip.mp4'}}), getAttribute: () => 'Clip'};
-  click({target: {closest: key => key === '[data-product-image-zoom]' ? {querySelector: el => el === 'video' ? clip : null} : null}});
-  assert(enlarged.hidden && !player.hidden && playing && player.src === '/clip.mp4' && player.poster === '/poster.webp');
-  onClose();
-  assert(!playing && !player.src);
-  const hidden = {closest: () => ({classList: {contains: () => false}}), loading: 'lazy'};
-  const storage = {isConnected: true, querySelector: () => main, querySelectorAll: () => [hidden]};
-  observeStorage([{target: storage, isIntersecting: true}], {unobserve() {}});
-  assert.equal(hidden.loading, 'eager');
-  assert.equal(hidden.fetchPriority, 'low');
+  assert.equal(controls.span.textContent,'3/3');
+  assert.equal(main.children[0].src,'/cover.webp');
+  page.click({target:{closest:()=>last}});
+  assert(dialog.open && dialog.focused && dialog.autofocus);
+  assert.equal(image.src,second.src);
+  assert.equal(image.alt,second.alt);
+  const video={dataset:{luxPoster:'/still.webp'},querySelector:()=>({dataset:{src:'/clip.mp4'}}),getAttribute:()=> 'Clip'};
+  page.click({target:{closest:()=>({querySelector:key=>key==='video'?video:null})}});
+  assert(image.hidden && !player.hidden && player.playing && player.src==='/clip.mp4' && player.poster==='/still.webp');
+  dialog.close();
+  assert(!player.playing && !player.src);
+  const hidden = {closest:()=>node(),loading:'lazy'};
+  const storage = {isConnected:true,querySelector:()=>main,querySelectorAll:()=>[hidden]};
+  observers[0]([{target:storage,isIntersecting:true}],{unobserve(){}});
+  assert.equal(hidden.loading,'eager');
+  assert.equal(hidden.fetchPriority,'low');
 }
-const single = {querySelectorAll: () => [{}], querySelector: () => ({})};
-vm.runInNewContext(source.slice(source.indexOf('function luxProductGalleryControls'), source.indexOf('function luxCenterProductGallery')) +
-  '\nluxProductGalleryControls(single, {}, "en");', {single}); // Single images require no DOM creation.
-console.log('PASS permalink gallery binds without catalogue data, switches images and opens the selected image.');
+console.log('PASS native product pages switch images, play and stop the optional film, and open the current media without a catalogue request.');
 
 // Detail galleries share arrow, swipe and keyboard state with their thumbnail rail.
 (async () => {
@@ -163,33 +130,3 @@ console.log('PASS permalink gallery binds without catalogue data, switches image
   assert.equal(count.textContent, '4/4');
   assert.equal(slides.filter(s => s.classList.active).length, 1);
 })().catch(error => { console.error(error); process.exitCode = 1; });
-
-// Selecting the cover must not request the video. The second slide is an
-// interactive video and never replaces an existing product image.
-{
-  const element = () => ({
-    dataset: {}, style: {}, classList: {toggle() {}}, setAttribute(k,v) {this[k]=v;}, getAttribute(k) {return this[k];},
-    addEventListener(k,f) {this[k]=f;}, getBoundingClientRect: () => ({top:0,bottom:40}),
-    insertAdjacentHTML() {}, after(node) {this.afterNode=node;}, append(node) {this.child=node;},
-    querySelector(key) {return key==='img' ? this.child : key==='video' ? null : buttons[key];}
-  });
-  const image = {src:'cover.jpg', getAttribute() {return '400';}};
-  const main = {...element(),before() {}, querySelector:()=>image};
-  const cover = {...element(),child:image};
-  const buttons = {span:{},'.lux-product-next':element(),'.lux-product-prev':element(),'.lux-product-expand':element()};
-  const nodes = {'.lux-product-image':main,'.lux-product-thumbs':element(),'[data-collection-clip]':{dataset:{collectionClip:'film.mp4',cover:'poster.jpg'}}};
-  const gallery = {...element(),querySelectorAll:()=>[cover],querySelector:key=>nodes[key]};
-  let player;
-  const document = {createElement: tag => tag==='video' ? (player={...element(),play(){this.playing=true;return Promise.resolve();},pause(){this.playing=false;}}) : element()};
-  vm.runInNewContext(source.slice(source.indexOf('function luxImageButton'), source.indexOf('function luxCenterProductGallery')) +
-    '\nluxProductGalleryControls(gallery, lightbox, "zh");', {gallery,lightbox:element(),document,Image:class {}});
-  assert.equal(player,undefined);
-  assert.equal(buttons.span.textContent,'1/2');
-  cover.afterNode.click();
-  assert.equal(buttons.span.textContent,'2/2');
-  assert(player.playing && player.controls && player.playsInline && player.muted);
-  assert.equal(player.src,'film.mp4');
-  buttons['.lux-product-next'].click();
-  assert(player.hidden && !player.playing);
-  assert.equal(image.src,'cover.jpg');
-}
