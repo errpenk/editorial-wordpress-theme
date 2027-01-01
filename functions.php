@@ -1371,6 +1371,11 @@ function luxureat_static_assets() {
             $frames = get_option('luxureat_cover_frames', array());
             if ($frames) wp_add_inline_script('luxureat-core', 'window.LUXUREAT_COVER_FRAMES = ' .
                 wp_json_encode($frames, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) . ';', 'before');
+            $sides = get_option('luxureat_cover_sides', array());
+            if ($sides && is_array($sides) && is_array($frames)) {
+                wp_add_inline_script('luxureat-core', 'window.LUXUREAT_COVER_SIDES = ' .
+                    wp_json_encode(array_intersect_key($sides, $frames), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) . ';', 'before');
+            }
             wp_add_inline_script('luxureat-core', 'window.LUXUREAT_CATEGORY_PATHS = ' . wp_json_encode($paths, JSON_HEX_TAG) . ';', 'before');
             wp_localize_script('luxureat-core', 'LuxureatNewsletter', array(
                 'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -1720,7 +1725,7 @@ add_filter('the_generator', '__return_empty_string');
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="0b88f5632d5e0b810201180f0bb256af1561aec8">' . "\n";
+    echo '<meta name="luxureat-build" content="ff34c021759e8967966df9ed5571a8305ff5232c">' . "\n";
 }, 1);
 
 function luxureat_static_remove_xmlrpc_pingbacks($methods) {
@@ -1816,7 +1821,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '0b88f5632d5e0b810201180f0bb256af1561aec8',
+        'build' => 'ff34c021759e8967966df9ed5571a8305ff5232c',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
