@@ -3,12 +3,24 @@ defined('ABSPATH') || exit;
 
 // A side profile contains percentages only, never executable image transforms.
 function luxureat_valid_cover_sides($rows) {
-    if (!is_array($rows) || count($rows) < 2 || count($rows) > 96 || array_values($rows) !== $rows) return false;
+    if (!is_array($rows)) return false;
+    // A round tin uses one or two complete outlines in original-photo coordinates.
+    $ellipses = array_keys($rows) === array('ellipses');
+    if ($ellipses) $rows = $rows['ellipses'];
+    if (!is_array($rows) || count($rows) < ($ellipses ? 1 : 2) || count($rows) > ($ellipses ? 2 : 96) ||
+        array_values($rows) !== $rows) return false;
+    $keys = $ellipses ? array(0, 1, 2, 3) : array(0, 1, 2);
     $last = count($rows) - 1;
     $previous = -1;
     foreach ($rows as $i => $row) {
-        if (!is_array($row) || array_keys($row) !== array(0, 1, 2)) return false;
+        if (!is_array($row) || array_keys($row) !== $keys) return false;
         foreach ($row as $value) if ((!is_int($value) && !is_float($value)) || !is_finite($value)) return false;
+        if ($ellipses) {
+            list($cx, $cy, $rx, $ry) = $row;
+            if ($rx <= 0 || $ry <= 0 || $cx >= 100 || $cy >= 100 ||
+                $cx - $rx < 0 || $cx + $rx > 100 || $cy - $ry < 0 || $cy + $ry > 100) return false;
+            continue;
+        }
         list($y, $left, $right) = $row;
         if ($y < 0 || $y > 100 || $y <= $previous || abs($left) > 4 || abs($right) > 4) return false;
         if (($i === 0 || $i === $last) && ($left != 0 || $right != 0)) return false;
@@ -87,7 +99,7 @@ function luxureat_cover_plan($batch, $reverse = false) {
             $previous = array_key_exists('previousSides', $item) ? $item['previousSides'] : array();
             $sides = $item['sides'] ?? null;
             if (!luxureat_valid_cover_sides($sides) || ($previous !== array() && !luxureat_valid_cover_sides($previous))) {
-                return new WP_Error('cover_sides', '请核对侧边位置和位移：' . $to);
+                return new WP_Error('cover_sides', '请核对侧边位移或椭圆范围：' . $to);
             }
             $stored = array_key_exists($path, $plan['sides']) ? $plan['sides'][$path] : array();
             if ($stored !== $previous && $stored !== $sides) return new WP_Error('cover_conflict', '侧边设置已改变：' . $to);
