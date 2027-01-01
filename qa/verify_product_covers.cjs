@@ -34,6 +34,8 @@ class Image extends Box {
     this.dataset = {};
     this.style = new Map();
     this.style.setProperty = this.style.set;
+    this.style.getPropertyValue = this.style.get;
+    this.style[Symbol.iterator] = this.style.keys;
     this.style.removeProperty = this.style.delete;
     parent.append(this);
   }
@@ -42,7 +44,18 @@ class Image extends Box {
   before(box) { box.parentElement = this.parentElement; }
 }
 
-let observe, load;
+let observe, load, resize, intersect;
+const watched = new Set();
+class ResizeObserver {
+  constructor(callback) { resize=callback; }
+  observe(){}
+  unobserve(){}
+}
+class IntersectionObserver {
+  constructor(callback) { intersect=callback; }
+  observe(image){ watched.add(image); }
+  unobserve(image){ watched.delete(image); }
+}
 const first = new Image(base + 'fixture-300x400.webp?v=2#x');
 const document = {
   baseURI:'https://example.test/', head:{append(){}}, body:new Box(),
@@ -58,7 +71,7 @@ class MutationObserver {
   }
 }
 function boot(data, sides) {
-  vm.runInNewContext(source,{URL, document, MutationObserver, HTMLImageElement:Image, btoa,
+  vm.runInNewContext(source,{URL, document, MutationObserver, ResizeObserver, IntersectionObserver, HTMLImageElement:Image, btoa,
     CSS:{supports:() => true}, window:{LUXUREAT_COVER_FRAMES:data, LUXUREAT_COVER_SIDES:sides}});
 }
 boot(undefined);
@@ -143,51 +156,104 @@ assert(lazy.classList.contains('lux-subject'));
 Object.assign(lazy, {complete:true, currentSrc:base + 'fixture-150x150.webp', naturalWidth:150, naturalHeight:150});
 load({target:lazy});
 assert.equal(lazy.style.size,0);
-// Only reviewed attachments receive a shared filter. Verify both styles
-// of image reuse, including a zero-angle, white-background photograph.
-const definitions = [];
-document.createElementNS = (ns, name) => {
-  assert.equal(ns,'http://www.w3.org/2000/svg');
-  assert.equal(name,'svg');
-  return {style:{},setAttribute(){},querySelector(){return {addEventListener(){}};}};
-};
-document.body.append = svg => definitions.push(svg.innerHTML);
-const sideRows = [[20,0,0],[35,.8,-.4],[80,0,0]];
+// Use only a reviewed profile, painted once in full photo coordinates.
+assert.doesNotMatch(source, /feDisplacementMap|feImage|getImageData|toDataURL/i);
+const rows = [[20,0,0],[35,.8,-.4],[80,0,0]];
 const studioPath = base + 'studio.webp';
 const fixture = base + 'fixture.webp';
 for (const bad of [false,[],[[1,0,0]],[[1,0,0],[2,5,0],[3,0,0]],
   [[1,0,0],[0,0,0]],[[2,0,0],[3,NaN,0]],[[0,0,0],[1,1,1]],
-  [[0,0,0],[5,'x',0],[90,0,0]]]) {
+  [[0,0,0],[5,'x',0],[90,0,0]], {ellipses:[[21,40,22,10]]}, {ellipses:[[20,20,20,'20']]},
+  {ellipses:[[30,30,10,-10]]}]) {
   boot(frames,{[fixture]:bad});
   const invalid = new Image(fixture);
   update(invalid);
-  assert(!invalid.style.has('--frame-filter'));
+  assert(!watched.has(invalid));
+  assert(!invalid.style.has('--frame-backdrop'));
 }
-assert.equal(definitions.length,0);
-boot(frames,{[studioPath]:sideRows});
-const profiled = new Image(base + 'studio-300x400.webp');
+boot(frames,{[studioPath]:rows,[fixture]:{ellipses:[[40,45,20,15],[50,60,30,35]]}});
+const round = new Image(fixture);
+update(round);
+assert.equal(round.style.get('--frame-backdrop').split('radial-gradient').length,3);
+assert(!watched.has(round));
+round.src = base + 'different.webp';
+update(round);
+assert.equal(round.style.size,0);
+
+const surfaces = [];
+document.createElement = tag => {
+  assert.equal(tag,'canvas');
+  const log = [];
+  return {
+    style:{setProperty(){}}, log, setAttribute(){}, addEventListener(){},
+    getContext:()=>({drawImage(...args){log.push(args.slice(1));}}),
+    remove(){this.removed=true;}
+  };
+};
+const profiled = new Image(studioPath);
+Object.assign(profiled, {
+  clientWidth:300, naturalWidth:600, naturalHeight:800, currentSrc:studioPath,
+  decode:async()=>{}, after(surface) { surface.previousElementSibling=this; surfaces.push(surface); }
+});
 update(profiled);
-assert.equal(definitions.length,1);
-assert.match(definitions[0],/feDisplacementMap/);
-assert(definitions[0].includes('feFuncR type="linear" slope="' + (255 / 246) + '"'));
-assert.equal(profiled.style.get('--frame-filter'),'url(#lux-side-0)');
+assert(watched.has(profiled));
 assert.equal(profiled.style.get('--frame-blend'),'multiply');
-profiled.preview = true;
-update(profiled);
-assert.equal(definitions.length,1);
-assert.equal(profiled.style.get('--frame-filter'),'url(#lux-side-0)');
-assert.equal(profiled.style.get('--frame-ratio'),'0.75');
-assert.equal(profiled.style.get('--frame-turn'),'0deg');
-assert(profiled.classList.has('lux-sided'));
-profiled.src = base + 'scene.webp';
-update(profiled);
-assert.equal(profiled.style.size,0);
-assert(!profiled.classList.has('lux-sided'));
-profiled.preview = false;
-profiled.src = studioPath;
-update(profiled);
-profiled.src = fixture;
-update(profiled);
-assert(!profiled.style.has('--frame-filter'));
-assert.equal(definitions.length,1);
-console.log('PASS attachment framing, CDN retries, responsive and lazy images, dynamic tiles, node reuse and cropped or unavailable media.');
+assert.equal(profiled.style.get('--frame-filter'),'brightness(' + (255 / 246) + ')');
+const visible = isIntersecting => intersect([{target:profiled,isIntersecting}]);
+const tick = () => new Promise(resolve=>setImmediate(resolve));
+
+(async () => {
+  visible(true);
+  assert.equal(surfaces.length,0); // lazy image
+  profiled.complete = true;
+  load({target:profiled});
+  await tick();
+  const first = surfaces[0];
+  assert.deepEqual([first.width,first.height],[300,400]);
+  const strips = first.log.filter(call=>call[3]===1);
+  assert.equal(strips.length,2*240);
+  for (let i=0;i<strips.length;i+=2) {
+    const l = strips[i], r = strips[i+1];
+    const y = 80+i/2;
+    assert.equal(l[1],y);
+    assert.equal(l[5],y);
+    assert.equal(r[1],y);
+    assert.equal(r[5],y);
+    assert(Math.abs(l[4]+l[6]-l[2]) < 1e-8);
+    assert.equal(r[4],r[0]);
+  }
+  assert(strips[120][4] > 0 && strips[121][6] < strips[121][2]);
+  resize([{target:profiled}]);
+  assert.equal(surfaces.length,1);
+  profiled.clientWidth=150;
+  resize([{target:profiled}]);
+  assert(first.removed && surfaces[1].width===150);
+  visible(false);
+  assert(surfaces[1].removed);
+  profiled.preview=true;
+  update(profiled);
+  visible(true);
+  await tick();
+  assert.equal(profiled.style.get('--frame-ratio'),'0.75');
+  assert(profiled.classList.has('lux-sided') && surfaces[2].className.includes('lux-leveled'));
+  profiled.currentSrc=profiled.src=base+'scene.webp';
+  update(profiled);
+  assert(surfaces[2].removed && !watched.has(profiled));
+  assert.equal(profiled.style.size,0);
+  assert(!profiled.classList.has('lux-sided'));
+
+  let finish;
+  profiled.preview=false;
+  profiled.decode=()=>new Promise(resolve=>{finish=resolve;});
+  profiled.currentSrc=profiled.src=studioPath;
+  update(profiled);
+  visible(true);
+  profiled.currentSrc=profiled.src=fixture;
+  update(profiled);
+  finish();
+  await tick();
+  assert.equal(surfaces.length,3); // stale decode must not cover the new photo
+  assert(!watched.has(profiled));
+  assert(!profiled.style.has('--frame-filter'));
+  console.log('PASS attachment framing, whole-photo projections, round backdrops, resize, lazy decode and node reuse.');
+})().catch(err=>{console.error(err);process.exitCode=1;});

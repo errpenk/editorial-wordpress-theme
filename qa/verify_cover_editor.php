@@ -177,3 +177,33 @@ $options[$sideKey][$other]=$profile;
 check(luxureat_apply_cover_plan(luxureat_cover_plan($sideBatch))===1 && $options[$sideKey]===$after);
 check($options['luxureat_cover_frames']===$expected && $fields===$untouched);
 echo "PASS side profile limits, existing angle, independent storage, replay, conflicts and exact restoration.\n";
+
+// One or two complete ellipses can replace linear offsets in the same v3 option.
+$oval=[50,55.25,43.5,26.75];
+$single=['ellipses'=>[[50,50,50,50]]];
+$pair=['ellipses'=>[$oval,[50,35,43,32]]];
+check(luxureat_valid_cover_sides($single) && luxureat_valid_cover_sides($pair));
+foreach ([null,[],[$oval,$oval,$oval],[1=>$oval],[[1,2,3]],[[1,2,3,4,5]],
+          [['cx'=>50,'cy'=>50,'rx'=>40,'ry'=>40]],[[50,50,0,10]],[[50,50,1,-1]],
+          [[39.99,50,40,40]],[[60.01,50,40,40]],[[50,39.99,40,40]],[[50,60.01,40,40]],
+          [[50,50,INF,5]],[[NAN,50,5,5]],[[50,'40',10,10]],[$oval,[50,50,1,true]]] as $invalid) {
+    check(!luxureat_valid_cover_sides(['ellipses'=>$invalid]));
+}
+foreach ([$pair+['rows'=>$profile], $pair+$profile, $single+['extra'=>'<script>'], ['ellipse'=>[$oval]]] as $mixed) {
+    check(!luxureat_valid_cover_sides($mixed));
+}
+$ovalBatch=['version'=>3,'covers'=>[['sides'=>$pair,'previousSides'=>$profile]+$one]];
+$plan=luxureat_cover_plan($ovalBatch);
+check($plan['sideCount']===1 && $plan['sides'][$path]===$pair && $options[$sideKey]===$after);
+$options[$sideKey][$path]=$single;
+check(luxureat_apply_cover_plan($plan) instanceof WP_Error && $options[$sideKey][$path]===$single);
+$options[$sideKey]=$after;
+check(luxureat_apply_cover_plan($plan)===1 && luxureat_apply_cover_plan(luxureat_cover_plan($ovalBatch))===0);
+$public=json_decode(json_encode(array_intersect_key($options[$sideKey],$expected)),true);
+check($public[$path]===$pair && !isset($public['/unrelated.webp']));
+$replacement=['version'=>3,'covers'=>[['sides'=>$single,'previousSides'=>$pair]+$one]];
+check(luxureat_apply_cover_plan(luxureat_cover_plan($replacement))===1 && $options[$sideKey][$path]===$single);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($replacement,true))===1 && $options[$sideKey][$path]===$pair);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($ovalBatch,true))===1 && $options[$sideKey]===$after);
+check($options['luxureat_cover_frames']===$expected && $fields===$untouched);
+echo "PASS bounded ellipse profiles, unchanged JSON shape, concurrency, replay and restoration across profile types.\n";
