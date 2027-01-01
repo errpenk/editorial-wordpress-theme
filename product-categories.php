@@ -256,10 +256,15 @@ function luxureat_category_content($content, $lang, $route) {
     $catalog = luxureat_static_seo_catalog(false);
     $meta = $catalog[$route] ?? array();
     $current = $meta['group'] ?? 'all';
-    $content = luxureat_category_buttons($content, function ($m) use ($lang, $current, $catalog) {
+    $cover_id = null;
+    $content = luxureat_category_buttons($content, function ($m) use ($lang, $current, $catalog, &$cover_id) {
         $key = $m[1];
         $dest = $key === 'all' ? $lang.'/product' : luxureat_category_route($lang, $key);
         if (!$dest || !isset($catalog[$dest])) return $m[0];
+        if ($key === $current && $key !== 'all') {
+            $button = new WP_HTML_Tag_Processor($m[0]);
+            if ($button->next_tag('BUTTON')) $cover_id = $button->get_attribute('data-lux-cover-id');
+        }
         $active = $key === $current ? ' aria-current="page"' : '';
         return '<a data-product-category="' . esc_attr($key) . '"' . $active . ' href="' . esc_url(luxureat_static_url($dest)) . '">' . $m[2] . '</a>';
     }, $content);
@@ -284,8 +289,14 @@ function luxureat_category_content($content, $lang, $route) {
     $content = preg_replace_callback('~(<strong\b[^>]*data-caviar-count[^>]*>).*?</strong>~is', function ($m) use ($meta) {
         return $m[1].count($meta['members']).'</strong>';
     }, $content, 1);
-    if ($current !== 'caviar') {
+    // Only buttons without a cover field inherit the original page or guide image.
+    // An empty field or a withdrawn attachment must leave the cover blank.
+    if ($cover_id !== null || $current !== 'caviar') {
         $image = $guide['image'] ?? '';
+        if ($cover_id !== null) {
+            $cover = luxureat_product_attachment_url($cover_id, 'image');
+            $image = is_wp_error($cover) ? '' : $cover;
+        }
         $content = preg_replace_callback('~<div\b[^>]*\blux-dark-photo-bg\b[^>]*>~i', function () use ($image) {
             return '<div class="lux-dark-photo-bg"'.($image ? ' style="background-image:url(&quot;'.esc_url($image).'&quot;)"' : '').'>';
         }, $content, 1);
