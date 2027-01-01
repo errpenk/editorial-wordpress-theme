@@ -24,8 +24,15 @@ for (const name of ['integration.css','assets/css/buttons.css','assets/fonts/Lux
  const hash = createHash('sha256').update(fs.readFileSync(path.join(root, name))).digest('hex').slice(0,12);
  assert(versions.includes("'" + name + "' => '" + hash + "'"), name + ' version must match final bytes');
 }
-const scripts = [...versions.matchAll(/'assets\/js\/[^']+\.js' => '([a-f0-9]+)'/g)];
-assert(scripts.length > 5 && new Set(scripts.map(m => m[1])).size === 1, 'Deferred scripts must inherit the same bundle version.');
+const scripts = new Map([...versions.matchAll(/'assets\/js\/([^']+)\.js' => '([a-f0-9]+)'/g)].map(([,name,v]) => [name,v]));
+for (const group of [['core','product-covers','engagement'], ['academy','journal'],
+                     ['products','product-3d','product-3d-tin','product-3d-pasta','product-3d-jar','product-3d-gl','product-model-caviar','product-model-jar','product-model-pasta']]) {
+  assert(group.every(name => scripts.has(name) && scripts.get(name) === scripts.get(group[0])), 'Version mismatch in ' + group[0]);
+}
+for (const name of ['home-interactions','search','chat','brand','gallery']) {
+  const hash = createHash('sha256').update(read('assets/js/' + name + '.js')).digest('hex').slice(0,12);
+  assert.equal(scripts.get(name), hash, name + ' should only update when its bytes change');
+}
 const guide = read('assets/js/purchase-guide.js');
 assert(guide.includes('.photo-pan img{') && guide.includes('var(--lux-sans') && guide.includes('@keyframes slide-in') &&
   !guide.includes('__LUXUREAT_GUIDE_CSS__') && !guide.includes('createElement("link")'),

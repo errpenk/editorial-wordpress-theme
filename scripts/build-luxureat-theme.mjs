@@ -46,7 +46,8 @@ fs.writeFileSync(path.join(themeOutput,'model-styles.php'), [
   '<?php', "defined('ABSPATH') || exit;", 'return array(',
   ...[...styles].map(([id,kind]) => "    '" + id + "' => '" + kind + "',"), ');', ''
 ].join('\n'));
-for (const name of fs.readdirSync(jsDir).filter(n => /^product-(?:3d|model)[-a-z]*\.js$/.test(n))) {
+const models = fs.readdirSync(jsDir).filter(n => /^product-(?:3d|model)[-a-z]*\.js$/.test(n)).sort();
+for (const name of models) {
   const file = path.join(jsDir,name);
   const output = await minify(fs.readFileSync(file,'utf8'), {module:true, compress:{passes:2}});
   fs.writeFileSync(file,output.code);
@@ -63,10 +64,22 @@ for (const dir of ['assets/css', 'assets/fonts', 'assets/js', '']) {
     versions.set(name, createHash('sha256').update(bytes).digest('hex').slice(0, 12));
   }
 }
-// Dynamically imported scripts inherit their loader's query string.
-const scripts = [...versions].filter(([name]) => name.endsWith('.js'));
-const runtime = createHash('sha256').update(JSON.stringify([scripts,versions.get('assets/css/product-3d.css')])).digest('hex').slice(0, 12);
-for (const [name] of scripts) versions.set(name, runtime);
+// Only scripts that propagate their own query string to another file need
+// a shared version. Include each loader's deferred CSS and vendor assets.
+function versionGroup(names, dependencies = []) {
+  const members = names.map(name => 'assets/js/' + name + '.js');
+  const hash = createHash('sha256');
+  for (const file of [...members, ...dependencies]) {
+    hash.update(file).update(fs.readFileSync(path.join(themeOutput, file)));
+  }
+  const version = hash.digest('hex').slice(0, 12);
+  for (const name of members) versions.set(name, version);
+}
+versionGroup(['core', 'engagement', 'product-covers']);
+versionGroup(['academy', 'journal']);
+versionGroup(['reader-share'], ['assets/css/reader-share.css', 'assets/js/vendor/qrcode.js']);
+versionGroup(['product-compare'], ['assets/css/product-compare.css']);
+versionGroup(['products', ...models.map(n => n.slice(0, -3))], ['assets/css/product-3d.css']);
 const rows = [...versions].map(([name, version]) => "    '" + name + "' => '" + version + "',");
 fs.writeFileSync(path.join(themeOutput, 'asset-versions.php'),
   ["<?php", "defined('ABSPATH') || exit;", "return array(", ...rows, ");", ""].join('\n'));

@@ -33,6 +33,7 @@
     "verify_inner_styles",
     "verify_category_archive",
     "verify_editor_versions",
+    "verify_editor_blanks",
     "verify_root_metadata_publish",
     "verify_static_cache",
     "verify_search_submissions",
