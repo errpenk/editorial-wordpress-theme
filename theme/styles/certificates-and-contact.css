@@ -43,14 +43,10 @@
     background: linear-gradient(180deg, rgba(16, 17, 17, .08) 15%, rgba(16, 17, 17, .9) 72%);
   }
   & img {
-    position: absolute;
     inset: 13% 10% auto;
     z-index: 0;
     width: 80%;
-    height: 54%;
     object-fit: contain;
-    filter: grayscale(1) brightness(.9) contrast(1.2);
-    opacity: .28;
   }
   & h5, & p {
     position: relative;
@@ -86,19 +82,10 @@
 .lux-cert-card {
   &[data-certification="FDA"] .lux-cert-card-front img {
     z-index: 1;
-    filter: none;
-    opacity: 1;
-  }
-  &[data-certification="OU Kosher"] .lux-cert-card-front img {
-    filter: grayscale(1) invert(1) brightness(1.45) contrast(1.15);
-    opacity: .7;
   }
   &[data-certification="FDA"] .lux-cert-card-back img {
     max-width: 82%;
     max-height: 142px;
-  }
-  &[data-certification="Excellent Taste 2025"] .lux-cert-card-front img {
-    transform: scale(1.45);
   }
   &[data-certification="Excellent Taste 2025"] .lux-cert-card-back img {
     max-width: 82%;

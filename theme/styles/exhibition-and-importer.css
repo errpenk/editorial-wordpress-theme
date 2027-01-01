@@ -155,7 +155,6 @@
     flex-direction: column;
     justify-content: center;
     padding: clamp(26px, 5vw, 72px);
-    color: #f5f3ee;
     transition: opacity .3s ease;
     pointer-events: none;
   }
@@ -208,13 +207,13 @@
   & blockquote:focus-visible .lux-contact-results-quote-image {
     transform: scale(1.045);
   }
-  & blockquote p { margin: 0 0 34px; color: var(--lux-ink); }
+  & blockquote p { margin: 0 0 34px; }
   & blockquote footer { display: grid; gap: 6px; padding-top: 18px; border-top: 1px solid var(--lux-gold); }
   & blockquote span { color: var(--lux-tiffany); font-size: 12px; letter-spacing: .12em; }
 }
 @media (max-width: 900px) {
   [data-lux-caviar-controls] > div:first-child,
-  .lux-caviar-search { width: 100%; min-width: 250px; }
+  .lux-caviar-search { width: 100%; }
   .lux-news-feature { grid-template-columns: 1fr; }
   .lux-news-center .lux-news-feature > img {
     height: auto;
@@ -228,7 +227,7 @@
 }
 @media (max-width: 560px) {
   [data-lux-caviar-controls] > div:first-child,
-  .lux-caviar-search { width: 100%; min-width: 100%; }
+  .lux-caviar-search { width: 100%; }
   .lux-map-popover { right: 18px; top: auto; bottom: 78px; max-height: calc(100% - 96px); transform: none; }
   .lux-news-feature > figure { min-height: 260px; }
   .lux-contact-results-grid { grid-template-columns: 1fr; grid-template-rows: 300px auto repeat(4, 180px); }
@@ -238,11 +237,7 @@
 .lux-importer-invite-grid article > .lux-importer-contact,
 .lux-importer-qr-grid {
   width: 100%;
-  min-height: 0;
   height: 214px;
-  margin-top: 28px;
-  padding-top: 22px;
-  border-top: 1px solid var(--lux-line);
 }
 .lux-importer-qr-grid figure {
   height: 100%;
@@ -267,7 +262,6 @@
   .lux-importer-invite-grid article > .lux-importer-contact,
   .lux-importer-qr-grid {
     height: auto;
-    min-height: 190px;
   }
   .lux-about-section-divider {
     aspect-ratio: 4 / 3;
@@ -309,7 +303,6 @@
     font-style: normal;
   }
   & .lux-page-hero-subtitle {
-    margin: 0 0 16px;
     color: var(--lux-ink);
   }
   & > strong {
@@ -381,7 +374,6 @@
   text-align: center;
 }
 .lux-importer-qr-grid figcaption {
-  margin-top: 8px;
   color: var(--lux-ink);
 }
 .lux-importer-qr {

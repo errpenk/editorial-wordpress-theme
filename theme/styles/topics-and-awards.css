@@ -327,33 +327,22 @@ section[data-recipe-panel] {
     flex: 1 1 0;
     min-width: 0;
     max-width: 330px;
-    max-height: 390px;
     height: auto;
     aspect-ratio: 3 / 4;
-    margin: 0 -12px;
-    border: 10px solid #292929;
     background: #fff;
-    box-shadow: 0 20px 42px rgba(0, 0, 0, .22);
     transition: flex-grow .45s cubic-bezier(.2,.75,.25,1), transform .45s cubic-bezier(.2,.75,.25,1), box-shadow .25s ease;
     cursor: zoom-in;
-  }
-  & figure:first-child {
-    transform: translateY(34px);
   }
   & figure:nth-child(2) {
     z-index: 2;
     flex-grow: 1.22;
-    transform: translateY(-18px);
   }
   & figure:last-child {
     z-index: 1;
-    transform: translateY(34px);
   }
   & figure:hover, & figure:focus-within {
     z-index: 5;
     flex-grow: 2.35;
-    transform: translateY(-16px) scale(1.025);
-    box-shadow: 0 30px 58px rgba(0, 0, 0, .32);
   }
   & > figure > a, & button {
     display: grid;
@@ -440,21 +429,14 @@ section[data-recipe-panel] {
     max-height: 205px;
     padding: 18px 5px;
     & figure {
-      width: auto;
       height: auto;
-      max-height: 170px;
-      margin: 0 -3px;
-      border-width: 4px;
     }
-    & figure:first-child, & figure:last-child { transform: translateY(14px); }
     & figure:nth-child(2) {
       z-index: 3;
       flex-grow: 1.45;
-      transform: translateY(-8px);
     }
     & figure:hover, & figure:focus-within {
       flex-grow: 2.8;
-      transform: translateY(-6px) scale(1.02);
     }
     & button { padding: 8px; }
   }

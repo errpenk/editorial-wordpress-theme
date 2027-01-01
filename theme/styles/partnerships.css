@@ -108,12 +108,7 @@
 }
 .lux-partnership-lightbox {
   box-sizing: border-box;
-  width: min(94vw, 1500px);
-  max-width: 94vw;
-  max-height: 94vh;
   padding: 50px 18px 18px;
-  border: 0;
-  background: var(--lux-paper);
   color: var(--lux-ink);
   &[open] {
     display: grid;
@@ -212,7 +207,6 @@
   border: 1px solid rgba(129, 216, 208, 0.5);
   background: rgba(255,255,255,.035);
   color: var(--lux-tiffany);
-  min-width: 210px;
   padding: 0 12px;
   & .lux-lucide {
     flex: 0 0 auto;

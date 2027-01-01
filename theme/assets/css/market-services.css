@@ -126,9 +126,7 @@ html[lang="en"] .lux-ms-source { font-family: var(--lux-en-body); }
   & h4 {
     margin: 0 0 10px;
     color: var(--lux-ink);
-    font: 400 clamp(24px, 2.8vw, 36px)/1.12 var(--lux-page-heading);
   }
-  & h4 { font-size: clamp(20px, 2vw, 28px); }
   & p,
   & li {
     color: var(--lux-muted);
@@ -155,7 +153,7 @@ html[lang="en"] :is(.lux-ms-card p, .lux-ms-card li) { font-family: var(--lux-en
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(18px, 2.5vw, 32px);
   & article { position: relative; min-height: 130px; padding: 18px 0 0; border-top: 1px solid var(--lux-line); }
-  & h3 { margin: 0 0 12px; color: var(--lux-ink); font: 400 26px/1.1 var(--lux-page-heading); }
+  & h3 { margin: 0 0 12px; color: var(--lux-ink); }
   & p { margin: 0; color: var(--lux-muted); font: 400 14px/1.6 var(--lux-zh-body, var(--lux-page-heading)); }
 }
 html[lang="en"] .lux-ms-process p { font-family: var(--lux-en-body); }
@@ -258,8 +256,6 @@ html[lang="en"] .lux-ms-cta p { font-family: var(--lux-en-body); }
     }
     & h2 {
       color: var(--lux-gold);
-      font-size: clamp(38px, 5vw, 66px);
-      line-height: 1;
     }
     & h2 em { color: var(--lux-gold); }
     & .lux-ms-lead {
@@ -302,7 +298,6 @@ html[lang="en"] .lux-ms-cta p { font-family: var(--lux-en-body); }
   & #market-overview .lux-ms-stat {
     background-position: center;
     background-size: cover;
-    box-shadow: 0 15px 42px rgba(20, 17, 12, .2);
     transition: transform .35s ease, filter .35s ease, box-shadow .35s ease;
   }
   & #market-overview .lux-ms-stat > :is(strong, span) {
@@ -329,7 +324,6 @@ html[lang="en"] .lux-market-insights-page #market-overview .lux-ms-stat[data-mar
     z-index: 1;
     transform: translateY(-7px) scale(1.015);
     filter: saturate(1.08) brightness(1.06);
-    box-shadow: 0 22px 48px rgba(20, 17, 12, .28);
   }
   & #market-overview .lux-ms-stat:nth-child(1) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), var(--lux-bg-market-stat-gdp, none); }
   & #market-overview .lux-ms-stat:nth-child(2) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), var(--lux-bg-market-stat-growth, none); }
@@ -340,7 +334,6 @@ html[lang="en"] .lux-market-insights-page #market-overview .lux-ms-stat[data-mar
   & #market-overview .lux-ms-stat span { color: rgba(255, 255, 255, .86); }
   & #cities .lux-ms-card-grid {
     grid-template-columns: repeat(5,minmax(0,1fr));
-    gap: 32px 20px;
     margin: 40px auto 0;
     max-width: 1380px;
   }
@@ -353,7 +346,6 @@ html[lang="en"] .lux-market-insights-page #market-overview .lux-ms-stat[data-mar
     padding: 0 6px;
     min-height: 0;
     text-align: center;
-    background: #fff;
     border: none;
     box-shadow: none;
   }
@@ -548,9 +540,6 @@ html[lang="en"] .lux-market-data-tabs button { font-family: var(--lux-en-body); 
     gap: 10px;
     margin: 0;
     color: var(--lux-gold);
-    font: 600 13px/1.4 var(--lux-page-heading);
-    letter-spacing: .18em;
-    text-transform: uppercase;
   }
 }
 html[lang="en"] .lux-market-data-period h3 { font-family: var(--lux-en-body); }
@@ -720,11 +709,9 @@ html[lang="en"] .lux-market-metric-popover { font-family: var(--lux-en-body) !im
     gap: 34px;
     max-width: 1120px;
     margin: 0 auto;
-    padding-top: 48px;
     counter-reset: market-step;
   }
   & #market-judgement .lux-ms-card-grid::before {
-    content: "";
     position: absolute;
     top: 68px;
     left: 10%;
@@ -741,7 +728,6 @@ html[lang="en"] .lux-market-metric-popover { font-family: var(--lux-en-body) !im
     counter-increment: market-step;
   }
   & #market-judgement .lux-ms-card::before {
-    content: counter(market-step, decimal-leading-zero);
     width: 42px;
     height: 42px;
     display: grid;
@@ -792,7 +778,6 @@ html[lang="en"] .lux-market-insights-page {
     min-height: 2.3em;
     align-items: flex-start;
     justify-content: center;
-    line-height: 1.05;
   }
   & #market-judgement .lux-ms-card[data-market-card-explanation]::after { top: 150px; }
 }
@@ -923,7 +908,7 @@ html[lang="en"] .lux-market-insights-page {
     stroke-linejoin: round;
   }
   & strong { font: 500 clamp(17px, 1.7vw, 24px)/1.15 var(--lux-zh-body, var(--lux-page-heading)); }
-  & small { max-width: 620px; font: 400 clamp(12px, 1vw, 15px)/1.5 var(--lux-zh-body, var(--lux-page-heading)); color: var(--lux-muted); }
+  & small { max-width: 620px; color: var(--lux-muted); }
 }
 .lux-section-flip-zone.is-service .lux-section-flip-back small { font-size: clamp(15px, 1.2vw, 18px) !important; }
 html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--lux-en-body); }
@@ -941,7 +926,7 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
   .lux-market-growth .lux-ms-stats,
   .lux-market-insights-page #market-judgement .lux-ms-card-grid { grid-template-columns: 1fr; }
   .lux-market-insights-page {
-    & #market-judgement .lux-ms-card-grid { gap: 40px; padding-top: 20px; }
+    & #market-judgement .lux-ms-card-grid { gap: 40px; }
     & #market-judgement .lux-ms-card-grid::before { display: none; }
     & #market-judgement .lux-ms-card::before { margin-bottom: 16px; }
   }
@@ -1001,7 +986,6 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
   & header h2 {
     margin: 0;
     color: var(--lux-ink);
-    font: 400 clamp(42px, 5.5vw, 70px)/1 var(--lux-page-heading);
   }
   & header h2 em { color: var(--lux-gold); font-style: normal; }
 }
@@ -1141,7 +1125,7 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
     background: var(--lux-panel);
   }
   & #import-into-china > .lux-ms-shell > .lux-ms-card { background: transparent; }
-  & :is(#import-into-china, #market-entry) .lux-ms-card-label { font-size: clamp(20px, 2vw, 26px); font-weight: 700; letter-spacing: .06em; }
+  & :is(#import-into-china, #market-entry) .lux-ms-card-label { letter-spacing: .06em; }
   & :is(#sourcing-export, #brand-digital) > .lux-ms-shell > .lux-service-media { grid-column: 2; grid-row: 2; }
   & :is(#sourcing-export, #brand-digital) > .lux-ms-shell > .lux-ms-card-grid {
     grid-column: 1;
@@ -1208,11 +1192,6 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
     color: #f4f1eb !important;
   }
   & :is(#sourcing-export, #market-entry) :is(.lux-ms-lead, .lux-ms-card p, .lux-ms-card li, .lux-ms-notice p) { color: var(--lux-muted); }
-  & #sourcing-export .lux-ms-card,
-  & #market-entry > .lux-ms-shell > .lux-ms-card {
-    border: 1px solid var(--lux-line);
-    background: rgba(255,255,255,.045);
-  }
   & #sourcing-export .lux-ms-card { border: 0; background: transparent; }
   & #sourcing-export .lux-ms-shell .lux-ms-card-grid .lux-ms-card h3 { color: var(--lux-gold) !important; }
   & #market-entry > .lux-ms-shell > .lux-ms-card {
@@ -1278,7 +1257,7 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
   background: var(--lux-raised);
   transform: rotateY(180deg);
   & .lux-lucide { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  & small { color: var(--lux-ink); font: 400 11px/1.25 var(--lux-page-heading); text-align: center; }
+  & small { color: var(--lux-ink); text-align: center; }
 }
 .lux-flip-orbit:focus-visible { outline: 2px solid var(--lux-tiffany); outline-offset: 4px; }
 .lux-market-entry-disclaimer {
@@ -1449,14 +1428,13 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
     right: 22px;
     padding-bottom: 7px;
     border-bottom: 1px solid rgba(223, 193, 141, 0.5);
-    color: var(--lux-gold);
     font: 400 11px/1 var(--lux-page-heading);
     letter-spacing: .12em;
   }
   & #why-luxureat-china .lux-ms-card:nth-child(2)::before { transform: rotate(90deg); }
   & #why-luxureat-china .lux-ms-card:nth-child(3)::before { transform: rotate(180deg); }
   & #why-luxureat-china .lux-ms-card:nth-child(4)::before { transform: rotate(270deg); }
-  & #why-luxureat-china .lux-ms-card h3 { color: #f4f1eb; font-size: clamp(21px, 2vw, 29px); }
+  & #why-luxureat-china .lux-ms-card h3 { color: #f4f1eb; }
   & #why-luxureat-china .lux-ms-card p { color: var(--lux-muted); }
   & #why-luxureat-china .lux-ms-card {
     transition: transform .3s ease, background-color .3s ease;
@@ -1795,7 +1773,6 @@ html[lang] body.lux-import-export-page .lux-ms-card h3[lang="en"] { font-family:
   #market-overview .lux-ms-stat { box-shadow: none !important; }
   #cities, #cities .lux-ms-card { background: #fff !important; }
   #cities .lux-ms-card p { font: 400 14px/20px var(--lux-sans) !important; }
-  #cities .lux-ms-card h3 { font: 500 16px/22px var(--lux-sans) !important; }
   #cities .lux-ms-card-grid { gap: 32px 20px !important; }
   #cities .lux-market-growth .lux-ms-stat strong { font-size: 24px !important; }
 }
@@ -1980,7 +1957,7 @@ html[lang] body.lux-import-export-page .lux-ms-card h3[lang="en"] { font-family:
     & .lux-ms-card li:target { text-decoration: underline; text-underline-offset: 4px; }
     @media (max-width:767px) {
       & .lux-service-overview header { margin-bottom: 28px !important; text-align: left; }
-      & .lux-service-overview header h2 { font-size: 20px !important; text-align: left !important; }
+      & .lux-service-overview header h2 { text-align: left !important; }
       & :is(.lux-ms-card,.lux-ms-process article) > :is(h3,ul,p,.lux-ms-card-label) {
         width: 100% !important;
         text-align: center !important;

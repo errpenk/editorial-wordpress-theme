@@ -37,10 +37,6 @@
 .lux-event-card-copy strong {
   font: 400 clamp(28px, 3.2vw, 46px)/1.08 var(--lux-page-heading);
 }
-html[lang^="zh"] .lux-event-card-copy strong {
-  font-family: var(--lux-zh-headline);
-  font-weight: 700;
-}
 .lux-event-card-copy {
   & > span:not(.lux-narrative-link) {
     color: var(--lux-muted);
@@ -120,7 +116,6 @@ html[lang^="zh"] .lux-event-card-copy strong {
   gap: 48px;
   align-items: end;
   padding: 28px 0 36px;
-  border-bottom: 0;
   & p {
     margin: 0;
     color: var(--lux-muted);

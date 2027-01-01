@@ -7,7 +7,7 @@
 .lux-newsletter-icon{display:block;width:76px;height:112px;object-fit:contain;object-position:left center;transform:translateX(20px)}
 .lux-newsletter-copy {
   &>span{display:block;margin-bottom:12px;color:var(--lux-tiffany);font:600 var(--lux-type-label-sm,12px)/1.2 var(--lux-page-heading);letter-spacing:.18em}
-  & h2{margin:0 0 10px;color:var(--lux-gold);font:400 var(--lux-type-body-sm,13px)/1.5 var(--lux-page-heading);letter-spacing:0}
+  & h2{margin:0 0 10px;color:var(--lux-gold)}
   & p{max-width:650px;margin:0;color:var(--lux-muted)}
 }
 html body .lux-newsletter .lux-newsletter-copy>p,
@@ -82,7 +82,7 @@ html[lang^="en"] body .lux-cookie-banner :is(p,button){font-family:var(--lux-en-
       transform: none !important;
     }
     &:not(.lux-home-inline-newsletter) .lux-newsletter-icon { display: none !important; }
-    & .lux-newsletter-copy h2 { color: var(--lux-ink) !important; font-weight: 500 !important; }
+    & .lux-newsletter-copy h2 { color: var(--lux-ink) !important; }
   }
   .lux-footer,.lux-newsletter { background-color: #fff !important; }
   .lux-footer { padding-bottom: 78px !important; }

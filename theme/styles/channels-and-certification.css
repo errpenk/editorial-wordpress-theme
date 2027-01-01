@@ -1,5 +1,4 @@
 .lux-collab-mosaic {
-  width: min(calc(100% - 48px), 1500px);
   margin: 96px auto 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -372,7 +371,6 @@
 }
 @media (max-width: 640px) {
   .lux-collab-mosaic {
-    width: calc(100% - 24px);
     gap: 6px;
     grid-template-rows: auto 230px repeat(2, 125px);
   }

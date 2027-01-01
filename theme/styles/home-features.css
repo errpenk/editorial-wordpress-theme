@@ -14,7 +14,6 @@
   gap: clamp(24px, 3vw, 48px);
 }
 .lux-latest-event-viewport {
-  min-width: 0;
   contain: paint;
 }
 video[autoplay],
@@ -45,11 +44,9 @@ video[data-lux-autoplay]::-webkit-media-controls-play-button {
   align-items: center;
   flex: 0 0 100%;
   width: 100%;
-  min-width: 0;
   overflow: hidden;
 }
 .lux-latest-event-inner {
-  position: relative;
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
@@ -100,7 +97,6 @@ video[data-lux-autoplay]::-webkit-media-controls-play-button {
   flex: 0 0 auto;
 }
 .lux-event-frame {
-  position: relative;
   margin: 0;
   overflow: hidden;
   background: var(--lux-paper);
@@ -112,28 +108,19 @@ video[data-lux-autoplay]::-webkit-media-controls-play-button {
   object-fit: cover;
 }
 .lux-event-carousel-controls {
-  position: relative;
-  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: 28px;
   padding: 4px 0;
   & button {
     width: 46px;
     height: 46px;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(129, 216, 208, 0.5);
-    border-radius: 50%;
-    color: var(--lux-tiffany);
-    background: rgba(17, 17, 17, 0.9);
     transition: background .18s ease, color .18s ease, transform .18s ease;
   }
   & button:hover, & button:focus-visible {
-    background: var(--lux-aqua);
-    color: var(--lux-ui-black);
     transform: scale(1.06);
   }
   & span {
@@ -547,7 +534,6 @@ html[lang^="zh"] .lux-home-maison-head blockquote {
   display: grid;
   justify-items: start;
   gap: 34px;
-  padding-bottom: 4px;
   position: relative;
   z-index: 20;
 }
@@ -559,7 +545,6 @@ html[lang^="zh"] .lux-home-maison-head blockquote {
   grid-row: 3 / 5;
   align-self: center;
   display: grid;
-  padding-left: clamp(22px, 3vw, 52px);
   position: relative;
   z-index: 20;
 }
@@ -655,7 +640,6 @@ html[lang^="zh"] .lux-home-maison-head blockquote {
   .lux-latest-event-carousel::before {
     top: 18px;
     right: 10px;
-    font-size: clamp(30px, 9vw, 46px);
   }
   .lux-home-why::before {
     top: 24px;

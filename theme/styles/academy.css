@@ -32,7 +32,6 @@ html.dark body.lux-academy-page {
   grid-template-columns: minmax(0, 1fr) minmax(280px, 520px);
   margin-bottom: 70px;
   padding-bottom: 34px;
-  border-bottom: 1px solid var(--lux-line);
   & > span {
     grid-column: 1 / -1;
     color: var(--lux-gold);
@@ -186,7 +185,6 @@ html.dark body.lux-academy-page {
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(64px, 8vw, 102px);
 }
 .lux-academy-card {
   min-width: 0;
@@ -227,15 +225,12 @@ html.dark body.lux-academy-page {
   & p {
     max-width: 780px;
     margin: 0;
-    color: var(--lux-muted);
   }
   & > button {
     margin-top: 18px;
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--lux-tiffany);
-    font: 700 12px/1.4 var(--lux-page-heading);
     letter-spacing: .12em;
     text-transform: uppercase;
     cursor: pointer;

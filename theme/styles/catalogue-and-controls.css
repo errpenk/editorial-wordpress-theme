@@ -4,9 +4,6 @@
   &:not(.is-list) {
     display: grid !important;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)) !important;
-    gap: 0 !important;
-    border-top: 2px solid var(--lux-line);
-    border-left: 2px solid var(--lux-line);
   }
   & [data-caviar-item] {
     --lux-product-title-size: 30px;
@@ -14,8 +11,6 @@
     display: grid;
     grid-template-rows: 1fr auto;
     gap: 0 !important;
-    border-right: 2px solid var(--lux-line);
-    border-bottom: 2px solid var(--lux-line);
     background: var(--lux-panel);
     overflow: hidden;
   }
@@ -27,7 +22,6 @@
   }
   & [data-caviar-item] > div:first-child {
     min-height: 340px;
-    border-bottom: 2px solid var(--lux-line);
     aspect-ratio: auto !important;
     background: var(--lux-raised) !important;
   }
@@ -160,7 +154,6 @@
   position: absolute;
   right: 0;
   top: calc(100% + 10px);
-  z-index: 60;
   min-width: 220px;
   padding: 8px;
   border: 1px solid rgba(129, 216, 208, 0.22);

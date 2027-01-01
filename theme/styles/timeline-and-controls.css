@@ -182,7 +182,6 @@
   .lux-home-timeline-visual { min-height: 300px; }
   .lux-latest-event-carousel {
     width: 100%;
-    min-width: 0;
   }
   .lux-event-thumbnails {
     width: 100%;
@@ -294,7 +293,6 @@
 .lux-cert-quote-nav button:hover,
 .lux-cert-quote-nav button:focus-visible {
   background: rgba(17, 17, 17, 0.76);
-  color: var(--lux-tiffany);
   transform: none;
 }
 .lux-product-catalog [data-caviar-item] > div:last-child {

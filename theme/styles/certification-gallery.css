@@ -124,7 +124,6 @@
     overflow: hidden;
     border: 0;
     background: var(--lux-panel);
-    box-shadow: 0 14px 36px rgba(34, 37, 35, .16);
     cursor: pointer;
     pointer-events: auto;
   }

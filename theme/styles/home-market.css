@@ -87,7 +87,6 @@
   gap: 18px;
   min-height: 560px;
   padding-bottom: 22px;
-  border-bottom: 1px solid var(--lux-line);
   & > figure, & > button, & > a {
     position: relative;
     z-index: 1;
@@ -132,10 +131,8 @@
   z-index: 0;
   top: 36px;
   right: 0;
-  width: 56%;
   color: rgba(255,255,255,.12);
   font: 700 clamp(96px, 8.2vw, 144px)/.82 var(--lux-page-heading);
-  letter-spacing: -.1em;
   white-space: normal;
   pointer-events: none;
   text-transform: uppercase;
@@ -145,8 +142,6 @@
   grid-column: 1;
   grid-row: 1;
   flex-direction: column;
-  border-top: 1px solid var(--lux-line);
-  border-bottom: 1px solid var(--lux-line);
   text-decoration: none;
   transition: background-color .3s ease, color .3s ease;
 }
@@ -192,7 +187,6 @@
 .lux-home-market-features {
   display: grid;
   grid-template-columns: 1fr;
-  border-bottom: 1px solid var(--lux-line);
 }
 .lux-market-feature {
   position: relative;
@@ -201,10 +195,7 @@
   gap: clamp(20px, 3vw, 44px);
   min-height: 140px;
   padding: 18px 0;
-  border: 0;
-  border-top: 1px solid var(--lux-line);
   background: transparent;
-  color: var(--lux-ink);
 }
 .lux-market-feature:hover {
   z-index: 2;
@@ -275,10 +266,7 @@
 .lux-home-selected-products-watermark {
   position: absolute;
   z-index: 0;
-  top: clamp(44px, 4.5vw, 72px);
-  right: clamp(-46px, 1vw, 18px);
   font: 700 clamp(112px, 13vw, 220px)/.8 var(--lux-page-heading);
-  letter-spacing: -.065em;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -663,9 +651,6 @@
     grid-column: 1 / -1;
     grid-row: 3;
   }
-  .lux-home-market-stat .lux-home-market-learn {
-    margin-top: 24px;
-  }
   .lux-home-market-features {
     grid-template-columns: 1fr;
   }
@@ -681,8 +666,6 @@
   .lux-home-market-watermark {
     top: 92px;
     right: 0;
-    width: 100%;
-    font-size: clamp(58px, 16vw, 72px);
     white-space: normal;
   }
   .lux-home-services {

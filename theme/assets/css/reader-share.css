@@ -39,8 +39,7 @@ html[lang^="zh"] .lux-academy-reader .lux-reader-copy figure figcaption {
 
 .lux-reader-share {
   display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
-  & :is(button, a) { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: var(--lux-tiffany); cursor: pointer; text-decoration: none; transition: color .18s, background .18s, border-color .18s; }
-  & :is(button, a):is(:hover,:focus-visible) { color: var(--lux-gold); background: var(--lux-panel); border-color: var(--lux-champagne); }
+  & :is(button, a) { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid currentColor; border-radius: 50%; cursor: pointer; text-decoration: none; transition: color .18s, background .18s, border-color .18s; }
   & .lux-lucide { width: 18px; height: 18px; }
   & .lux-share-brand { width: 18px; height: 18px; }
 }
@@ -332,7 +331,6 @@ html[lang] body .lux-reader-table-wrap th .lux-content-link-arrow { display: non
     }
     & p:not(td *,th *,li *,.lux-editorial-reference) { text-align: var(--reading-align) !important; margin-bottom: 22px !important; }
     & :is(h2,h3,h4,.lux-reader-inline-heading) {
-      font: 700 20px/1.1 var(--lux-sans) !important;
       margin: 40px 0 20px !important;
       text-align: var(--reading-align) !important;
       color: #111 !important;
@@ -362,7 +360,7 @@ html[lang] body .lux-reader-table-wrap th .lux-content-link-arrow { display: non
     -webkit-text-stroke-width: 0 !important;
   }
   [data-text-kind] .lux-reader-related { width: calc(100% - 40px) !important; margin-top: 40px !important; }
-  .lux-reader-related-head :is(h2,h3) { font: 700 20px/24px var(--lux-sans) !important; color: #111 !important; }
+  .lux-reader-related-head :is(h2,h3) { color: #111 !important; }
   .lux-reader-related-head { margin-bottom: 26px !important; text-align: center !important; }
   [data-text-kind] .lux-event-reader-layout { width: 94%; margin: auto; padding-top: var(--reading-gap) !important; grid-template-columns: minmax(0,1fr) min(24vw,300px) !important; }
   .lux-event-reader-article .lux-event-reader-copy {

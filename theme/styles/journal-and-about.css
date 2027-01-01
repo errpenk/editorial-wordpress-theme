@@ -13,7 +13,6 @@
   padding-top: 30px;
   padding-bottom: 30px;
   margin-bottom: clamp(44px, 6vw, 88px);
-  border-bottom: 1px solid var(--lux-line);
 }
 .lux-journal-season-grid {
   display: grid;
@@ -92,7 +91,6 @@
   align-items: center;
   padding-bottom: 32px;
   border-top: 1px solid var(--lux-line);
-  border-bottom: 0;
 }
 [data-recent-events] .lux-recent-events-head { padding-block: 16px; }
 .lux-recent-events-head > span {
@@ -252,7 +250,6 @@
 }
 .lux-about-program-kicker {
   margin: 0 0 18px;
-  color: var(--lux-tiffany);
   font: 700 12px/1.4 var(--lux-page-heading);
   letter-spacing: .22em;
 }
@@ -502,12 +499,7 @@
 }
 .lux-about-lightbox {
   box-sizing: border-box;
-  width: min(94vw, 1440px);
-  max-width: 94vw;
-  max-height: 94vh;
   padding: 46px 18px 18px;
-  border: 0;
-  background: var(--lux-paper);
   color: var(--lux-ink);
   box-shadow: none;
   &[open] {
