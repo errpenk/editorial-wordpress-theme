@@ -62,5 +62,5 @@ add_action('init', function () { add_post_type_support('page', 'excerpt'); });
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="be45f0c20443cc72859aa1114165be39ec8b9df4">' . "\n";
+    echo '<meta name="luxureat-build" content="23942ee755cbbddf37d7fc4b1908db03bfafffea">' . "\n";
 }, 1);
