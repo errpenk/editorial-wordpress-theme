@@ -5,18 +5,26 @@ defined('ABSPATH') || exit;
 // a gallery, a post body or an upload. Each row is safe to retry or reverse.
 function luxureat_cover_plan($batch, $reverse = false) {
     $rows = $batch['covers'] ?? null;
+    $version = $batch['version'] ?? null;
+    $angles = $version === 2;
     if (!current_user_can('manage_options') || !current_user_can('upload_files') ||
-        ($batch['version'] ?? 0) !== 1 || !is_array($rows) || !$rows || count($rows) > 200) {
+        !in_array($version, array(1, 2), true) || !is_array($rows) || !$rows || count($rows) > 200) {
         return new WP_Error('covers', '无法读取封面清单。');
     }
     $frames = get_option('luxureat_cover_frames', array());
     $plan = array('posts' => array(), 'alts' => array(), 'frames' => $frames);
+    if ($angles) {
+        if (!is_array($frames)) return new WP_Error('cover_frame', '已有构图不可用。');
+        $plan['original'] = $frames;
+        $plan['angleCount'] = 0;
+        $paths = array();
+    }
     $seen = array();
     foreach ($rows as $item) {
         $from = $item['before'] ?? 0;
         $to = $item['after'] ?? 0;
         $targets = $item['products'] ?? null;
-        if (!is_int($from) || !is_int($to) || $from < 1 || $to < 1 || !is_array($targets) || !$targets || count($targets) > 10) {
+        if (!is_int($from) || !is_int($to) || $from < 1 || $to < 1 || ($angles && $from !== $to) || !is_array($targets) || !$targets || count($targets) > 10) {
             return new WP_Error('cover_id', '请检查产品和图片编号。');
         }
         foreach (array_unique(array($from, $to)) as $id) {
@@ -39,24 +47,51 @@ function luxureat_cover_plan($batch, $reverse = false) {
             max($frame[4], $frame[5], $frame[6], $frame[7]) > 100 || min($frame[6], $frame[7]) <= 0 ||
             abs($frame[8]) > 360) return new WP_Error('cover_file', '文件或构图校验失败：' . $to);
         $frame = array_map('floatval', $frame);
-        // A white studio backdrop can be blended into the card without
-        // cutting an outline into the photograph. Leave cutouts untouched.
         $existing = $plan['frames'][$path] ?? null;
-        if ($existing !== null && (!is_array($existing) || array_slice($existing, 0, 9) !== $frame)) {
-            return new WP_Error('cover_frame', '已有其他构图设置：' . $to);
-        }
-        $white = $item['whitePoint'] ?? $existing[9] ?? null;
-        if ($white !== null) {
-            if (!is_int($white) || $white < 240 || $white > 255 || (isset($existing[9]) && $existing[9] !== $white)) {
-                return new WP_Error('cover_backdrop', '请核对封面白底亮度设置：' . $to);
+        if ($angles) {
+            // Both directions accept exactly the reviewed endpoints. The original
+            // angle can be larger than the correction allowed for a new setting.
+            $angle = $item['angle'] ?? null;
+            if (isset($paths[$path]) || (!is_int($angle) && !is_float($angle)) || !is_finite($angle) || abs($angle) > 3) {
+                return new WP_Error('cover_angle', '图片重复或新角度超出 ±3°：' . $to);
             }
-            $frame[] = $white;
-        }
-        if ($reverse) unset($plan['frames'][$path]);
-        else $plan['frames'][$path] = $frame;
-        if (!$reverse && $from !== $to && !metadata_exists('post', $to, '_wp_attachment_image_alt')) {
-            $alt = (string) get_post_meta($from, '_wp_attachment_image_alt', true);
-            if ($alt !== '') $plan['alts'][$to] = $alt;
+            $paths[$path] = true;
+            if (!is_array($existing) || array_keys($existing) !== range(0, isset($existing[9]) ? 9 : 8) ||
+                count(array_filter($existing, 'is_numeric')) !== count($existing) ||
+                (isset($existing[9]) && (!is_int($existing[9]) || $existing[9] < 240 || $existing[9] > 255)) ||
+                (array_key_exists('whitePoint', $item) && $item['whitePoint'] !== ($existing[9] ?? null))) {
+                return new WP_Error('cover_frame', '请核对原构图和白底亮度：' . $to);
+            }
+            $current = array_map('floatval', array_slice($existing, 0, 9));
+            $adjusted = $frame;
+            $adjusted[8] = (float) $angle;
+            if ($current !== $frame && $current !== $adjusted) {
+                return new WP_Error('cover_conflict', '构图或角度已改变：' . $to);
+            }
+            $next = $reverse ? $frame[8] : $adjusted[8];
+            if ($current[8] !== $next) {
+                $plan['frames'][$path][8] = $next;
+                $plan['angleCount']++;
+            }
+        } else {
+            // A white studio backdrop can be blended into the card without
+            // cutting an outline into the photograph. Leave cutouts untouched.
+            if ($existing !== null && (!is_array($existing) || array_slice($existing, 0, 9) !== $frame)) {
+                return new WP_Error('cover_frame', '已有其他构图设置：' . $to);
+            }
+            $white = $item['whitePoint'] ?? $existing[9] ?? null;
+            if ($white !== null) {
+                if (!is_int($white) || $white < 240 || $white > 255 || (isset($existing[9]) && $existing[9] !== $white)) {
+                    return new WP_Error('cover_backdrop', '请核对封面白底亮度设置：' . $to);
+                }
+                $frame[] = $white;
+            }
+            if ($reverse) unset($plan['frames'][$path]);
+            else $plan['frames'][$path] = $frame;
+            if (!$reverse && $from !== $to && !metadata_exists('post', $to, '_wp_attachment_image_alt')) {
+                $alt = (string) get_post_meta($from, '_wp_attachment_image_alt', true);
+                if ($alt !== '') $plan['alts'][$to] = $alt;
+            }
         }
         foreach ($targets as $product) {
             $id = $product['id'] ?? null;
@@ -65,7 +100,7 @@ function luxureat_cover_plan($batch, $reverse = false) {
                 $post->post_type !== 'post' || $post->post_status !== 'publish' || $post->post_password !== '' ||
                 get_post_meta($id, '_luxureat_kind', true) !== 'product' ||
                 get_post_meta($id, '_luxureat_source_id', true) !== ($product['source'] ?? null) ||
-                (!$reverse && hash('sha256', (string) get_post_meta($id, '_luxureat_product_data', true)) !== ($product['hash'] ?? null))) {
+                (($angles || !$reverse) && hash('sha256', (string) get_post_meta($id, '_luxureat_product_data', true)) !== ($product['hash'] ?? null))) {
                 return new WP_Error('cover_product', '产品不可用、重复或已修改：' . (int) $id);
             }
             $seen[$id] = true;
@@ -79,6 +114,11 @@ function luxureat_cover_plan($batch, $reverse = false) {
 }
 
 function luxureat_apply_cover_plan($plan) {
+    if (isset($plan['angleCount'])) {
+        $current = get_option('luxureat_cover_frames', array());
+        if ($current === $plan['frames']) return 0;
+        if ($current !== $plan['original']) return new WP_Error('cover_conflict', '构图设置已改变，请重新校验。');
+    }
     foreach ($plan['alts'] as $id => $alt) {
         add_post_meta($id, '_wp_attachment_image_alt', wp_slash($alt), true);
     }
@@ -92,14 +132,14 @@ function luxureat_apply_cover_plan($plan) {
     }
     update_option('luxureat_cover_frames', $plan['frames'], false);
     if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache();
-    return get_option('luxureat_cover_frames', array()) === $plan['frames'] ? $saved :
-        new WP_Error('cover_settings', '封面已切换，构图设置保存失败，可再次提交。');
+    return get_option('luxureat_cover_frames', array()) === $plan['frames'] ? ($plan['angleCount'] ?? $saved) :
+        new WP_Error('cover_settings', isset($plan['angleCount']) ? '角度保存失败，请重新校验。' : '封面已切换，构图设置保存失败，可再次提交。');
 }
 
 add_action('admin_menu', function () {
     add_management_page('产品预览封面', '产品预览封面', 'manage_options', 'luxureat-covers', function () {
         if (!current_user_can('manage_options') || !current_user_can('upload_files')) return;
-        echo '<div class="wrap"><h1>产品预览封面</h1><p>仅切换已发布产品的特色图片。相册按当前跟随设置显示，独立图片及原文件保留。使用同一份清单可恢复原封面。</p>';
+        echo '<div class="wrap"><h1>产品预览封面</h1><p>清单版本 1 切换已发布产品的特色图片，版本 2 仅调整已有构图的角度。原文件保留，可用同一份清单恢复。</p>';
         if (isset($_POST['cover_mode'])) {
             check_admin_referer('luxureat-covers');
             $file = $_FILES['cover_file'] ?? array();
@@ -108,15 +148,16 @@ add_action('admin_menu', function () {
             $mode = $_POST['cover_mode'];
             $plan = luxureat_cover_plan($batch, $mode === 'restore');
             $save = in_array($mode, array('apply', 'restore'), true);
-            $result = is_wp_error($plan) ? $plan : ($save ? luxureat_apply_cover_plan($plan) : count($plan['posts']));
+            $result = is_wp_error($plan) ? $plan : ($save ? luxureat_apply_cover_plan($plan) : ($plan['angleCount'] ?? count($plan['posts'])));
             if (is_wp_error($result)) echo '<p role="alert">' . esc_html($result->get_error_message()) . '</p>';
+            elseif (isset($plan['angleCount'])) printf('<p role="status">%s %d 张图片的角度。</p>', $save ? ($mode === 'restore' ? '已恢复' : '已调整') : '校验通过，待调整', $result);
             else printf('<p role="status">%s %d 条产品记录。构图共 %d 项。</p>', $save ? '已保存' : '校验通过，待切换', $result, count($plan['frames']));
         }
         echo '<form method="post" enctype="multipart/form-data">';
         wp_nonce_field('luxureat-covers');
         echo '<label>产品封面清单 <input type="file" name="cover_file" accept=".json" required></label>
-            <p><button class="button" name="cover_mode" value="check">校验封面</button>
-            <button class="button button-primary" name="cover_mode" value="apply">应用封面</button>
-            <button class="button" name="cover_mode" value="restore">恢复原封面</button></p></form></div>';
+            <p><button class="button" name="cover_mode" value="check">校验清单</button>
+            <button class="button button-primary" name="cover_mode" value="apply">应用清单</button>
+            <button class="button" name="cover_mode" value="restore">恢复原设置</button></p></form></div>';
     });
 });

@@ -744,7 +744,7 @@ function luxureat_product_image_sizes($src, $layout = 'detail') {
         if ($w > 0 && $h > 0 && $l >= 0 && $t >= 0 && $r <= 100 && $b <= 100 &&
             $r > $l && $b > $t && $mw > 0 && $mh > 0 && abs($angle) <= 360) {
             $x = $mw / ($r - $l);
-            $y = $angle ? .96 : $mh * ($w / $h) / ($b - $t);
+            $y = abs($angle) > 3 ? .96 : $mh * ($w / $h) / ($b - $t);
         }
     }
     // The full-width phone frame is at most 115vw tall. Desktop and
