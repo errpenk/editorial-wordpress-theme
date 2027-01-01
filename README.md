@@ -16,6 +16,8 @@ For a small example, open the [English](theme/pages/en/new.php) and [Chinese](th
 
 Edit [shared styles](theme/styles/) or [homepage styles](theme/assets/css/home/) and list each module once in [integration.css](theme/integration.css) or [home-editorial.css](theme/assets/css/home-editorial.css), respectively. The source theme uses native CSS imports. The build combines the files in that order and stores each sheet once. The [style index](scripts/style-index.mjs) records which rules belong to each component. [WordPress](theme/page-styles.php) uses the route and rendered blocks to include the applicable CSS in its original order. Keep shared selectors available everywhere and register components inserted by JavaScript on every route that uses them. Unknown routes use the full cascade.
 
+[Utility styles](theme/assets/css/tailwind.css) are shared by both layouts. Use the existing zero-specificity `:where(.lux-home-root)` and `:where(:root:not(.lux-home-root))` prefixes only for their differences. The build removes those prefixes and keeps the original order in each page variant.
+
 ## Build and test locally
 
 Use Node.js 22, npm, PHP CLI 8.2 or later, Python 3 and `zip`. Run these commands from the repository root.

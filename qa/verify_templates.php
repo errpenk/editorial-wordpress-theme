@@ -104,14 +104,14 @@ foreach ($files as $file) {
             }
         }
         if ($home) {
-            in_order($html, 'data-lux-home-critical', $built ? '<home-styles>' : 'tailwind-home.css?', '<wp-head>');
+            in_order($html, 'data-lux-home-critical', $built ? '<home-styles>' : 'tailwind.css?', '<wp-head>');
             if ($built) in_order($html, '<body ', '<script id="lux-home-consent">', '<!-- lux:header:end -->');
         } elseif ($blog) {
-            in_order($html, '<blog-prep>', '<image-hint>', $built ? '<blog-base>' : 'tailwind-site.css?', '<wp-head>');
+            in_order($html, '<blog-prep>', '<image-hint>', $built ? '<blog-base>' : 'tailwind.css?', '<wp-head>');
             if ($built) in_order($html, '<!-- lux:footer:start -->', 'data-lux-blog-links', '<footer>');
         } else {
             in_order($html, '<sheet-tailwind-site>', '<sheet-newsletter>', '<wp-head>');
-            verify(!preg_match('~/(?:tailwind-site|newsletter)\.css\?~', $html), 'Do not fetch styles already inlined');
+            verify(!preg_match('~/(?:tailwind(?:-site)?|newsletter)\.css\?~', $html), 'Do not fetch styles already inlined');
         }
         verify(str_contains($html, '<blog-prep>') === $blog, 'Keep the listing isolated from the blog reader');
     }

@@ -67,7 +67,24 @@ export async function buildHomeAssets(dir, source) {
   // Store every sheet once. The index is generated after minification so
   // its UTF-8 byte ranges also work for non-ASCII CSS strings in PHP.
   write('integration.css', compact(integration));
-  for (const name of ['tailwind-home', 'tailwind-site', 'home-watermarks-lock', 'newsletter',
+  // The unbuilt theme uses the scoped sheet directly. Publish the exact
+  // page variants in the same order, without the other palette or scopes.
+  const utilities = 'assets/css/tailwind.css';
+  const base = postcss.parse(read(utilities), {from:utilities});
+  const scopes = {home: ':where(.lux-home-root) ', site: ':where(:root:not(.lux-home-root)) '};
+  for (const [variant, scope] of Object.entries(scopes)) {
+    const sheet = base.clone();
+    sheet.walkRules(rule => {
+      const prefix = Object.values(scopes).find(s => rule.selector.startsWith(s));
+      if (!prefix) return;
+      if (!rule.selectors.every(s => s.startsWith(prefix))) throw Error('Mixed utility scopes: ' + rule.selector);
+      if (prefix !== scope) rule.remove();
+      else rule.selector = rule.selector.replaceAll(prefix, '');
+    });
+    write('assets/css/tailwind-' + variant + '.css', compact(sheet).trim());
+  }
+  fs.unlinkSync(path.join(dir, utilities));
+  for (const name of ['home-watermarks-lock', 'newsletter',
                       'buttons', 'blog-welcome', 'reader-share', 'product-compare', 'product-3d',
                       'gallery-viewer', 'rituals', 'journal', 'certification', 'new-arrivals', 'our-vision',
                       'market-services', 'import-export-catalogues']) {

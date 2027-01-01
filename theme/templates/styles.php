@@ -10,7 +10,7 @@ if ($blog) {
     if (!empty($GLOBALS['luxureat_inline_blog'])) {
         echo luxureat_blog_styles('base');
     } else {
-        foreach (['tailwind-site', 'newsletter'] as $name) {
+        foreach (['tailwind', 'newsletter'] as $name) {
             echo '<link rel="stylesheet" href="' . esc_url(get_template_directory_uri() . '/assets/css/' . $name . '.css?v=20261205-soy-seo-performance2') . '">' . "\n";
         }
     }

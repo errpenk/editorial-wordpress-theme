@@ -29,7 +29,7 @@ function luxureat_early_page_assets($route, $detail_view = null) {
     $styles = array('/integration.css?ver=' . luxureat_asset_version($directory . '/integration.css'));
     if ($route === 'index' || ($route === 'blog' && isset($GLOBALS['luxureat_inline_blog']))) {
         // Source theme fallback when the build index is absent.
-        $styles[] = '/assets/css/tailwind-' . ($route === 'index' ? 'home' : 'site') . '.css?v=20261205-soy-seo-performance2';
+        $styles[] = '/assets/css/tailwind.css?v=20261205-soy-seo-performance2';
         $styles[] = '/assets/css/newsletter.css?v=20261205-soy-seo-performance2';
         if ($route === 'index') $styles[] = '/assets/css/home-editorial.css?v=' . luxureat_asset_version($directory . '/assets/css/home-editorial.css');
     }
@@ -40,6 +40,7 @@ function luxureat_early_page_assets($route, $detail_view = null) {
 // If the index is missing or stale, keep the full cascade.
 function luxureat_style_css($name) {
     $file = $name === 'integration' ? '/integration.css' : '/assets/css/' . $name . '.css';
+    if ($name === 'tailwind-site' && !is_file(__DIR__ . $file)) $file = '/assets/css/tailwind.css';
     $css = file_get_contents(__DIR__ . $file);
     $index = $GLOBALS['luxureat_style_files'][$name] ?? null;
     $mask = $GLOBALS['luxureat_style_mask'] ?? -1;

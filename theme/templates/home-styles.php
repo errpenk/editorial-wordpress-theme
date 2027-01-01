@@ -3,7 +3,7 @@
 <style data-lux-home-critical><?php echo file_get_contents(__DIR__ . '/../assets/css/home-critical.css'); ?></style>
 <!-- lux:home-critical:end -->
 <?php if (!is_readable(__DIR__ . '/../style-index.json')): ?>
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-home.css?v=20261205-soy-seo-performance2'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind.css?v=20261205-soy-seo-performance2'); ?>">
 <?php endif; ?>
 <?php if ($zh) : ?>
 <style>
