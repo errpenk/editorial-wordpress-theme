@@ -1,6 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 return array(
+    'assets/css/blog-detail-reader-share.css' => 'bd0fbd09cce5',
     'assets/css/blog-welcome.css' => '972dabef2361',
     'assets/css/buttons.css' => 'fa6e49183fd7',
     'assets/css/certification.css' => '15d345716202',
@@ -16,6 +17,8 @@ return array(
     'assets/css/our-vision.css' => 'd5fb8ed36031',
     'assets/css/product-3d.css' => '129716af5ba9',
     'assets/css/product-compare.css' => '3366fad06bc6',
+    'assets/css/product-detail-product-compare.css' => '798065282f1e',
+    'assets/css/product-detail-reader-share.css' => 'be0a53b9ea7c',
     'assets/css/purchase-guide.css' => '330d15b8ca43',
     'assets/css/reader-share.css' => 'b3875552c89c',
     'assets/css/rituals.css' => '4252287ecf9b',
