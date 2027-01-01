@@ -3,7 +3,10 @@
 (() => {
   const frames = window.LUXUREAT_COVER_FRAMES;
   if (!frames || !Object.keys(frames).length || !CSS.supports("width: 1cqw")) return;
+  // Fullscreen and the quick view keep their own layout and controls.
+  const preview = ".lux-product-image-lightbox > img, .lux-product-stage > .lux-product-image > img[data-product-main-image], .lux-product-thumb > img";
   const selector = [
+    preview,
     "[data-caviar-item] > [data-product-open] > img:first-child",
     ".lux-catalogue-picks [data-catalogue-pick] > img",
     ".lux-catalogue-picks [data-catalogue-pick] > .lux-pick-photo > img",
@@ -49,15 +52,37 @@
     const old = applied.get(image);
     const frame = image.isConnected && image.matches(selector) && frameFor(image);
     let box = image.parentElement;
-    if (old && old.frame === frame && old.box === box) return;
+    const simple = frame && image.matches(preview);
+    if (old && old.frame === frame && old.box === box && old.simple === simple) return;
     if (old && box !== old.box) release(old.box);
     const style = image.style;
-    if (!frame) {
-      if (!old && !image.classList.contains("lux-subject")) return;
+    if (!frame || simple) {
+      if (!old && !simple && !image.classList.contains("lux-subject")) return;
       applied.delete(image);
-      image.classList.remove("lux-subject");
-      for (const key of ["width", "aspect", "center", "turn", "blend", "filter"]) style.removeProperty("--frame-" + key);
-      if (box === old?.box || box?.matches(".lux-still")) release(box);
+      if (image.classList.contains("lux-subject")) {
+        image.classList.remove("lux-subject");
+        for (const key of ["width", "aspect", "center", "origin", "turn", "blend", "filter"]) style.removeProperty("--frame-" + key);
+        if (box === old?.box || box?.matches(".lux-still")) release(box);
+      }
+    }
+    if (old?.simple) {
+      image.classList.remove("lux-leveled");
+      style.removeProperty("--frame-turn");
+      style.removeProperty("--frame-fit");
+    }
+    if (!frame) return;
+    const [w,h,l,t,r,b,mw,mh,angle,white] = frame;
+    // Keep near-vertical products at their original size. The diagonal
+    // compositions have a separate height cap (see luxureat_product_image_sizes).
+    const diagonal = Math.abs(angle) > 3;
+    if (simple) {
+      if (!angle || diagonal) return;
+      const radians = Math.abs(angle) * Math.PI / 180;
+      const fit = 1 / (Math.cos(radians) + Math.max(w/h,h/w) * Math.sin(radians));
+      style.setProperty("--frame-turn", angle + "deg");
+      style.setProperty("--frame-fit", String(fit));
+      image.classList.add("lux-leveled");
+      applied.set(image, {box, frame, simple});
       return;
     }
     // Category links also contain a label and sometimes several photographs.
@@ -67,12 +92,12 @@
       image.before(box);
       box.append(image);
     }
-    const [w,h,l,t,r,b,mw,mh,angle,white] = frame;
     const width = (mw * 100 / (r-l)).toFixed(3);
-    const height = angle ? 96 : (mh * (w/h) * 100 / (b-t)).toFixed(3);
+    const height = diagonal ? 96 : (mh * (w/h) * 100 / (b-t)).toFixed(3);
     style.setProperty("--frame-width","min("+width+"cqw,"+height+"cqh)");
     style.setProperty("--frame-aspect", w + "/" + h);
     style.setProperty("--frame-center", -(l+r)/2+"% "+-(t+b)/2+"%");
+    style.setProperty("--frame-origin", (l+r)/2+"% "+(t+b)/2+"%");
     style.setProperty("--frame-turn", angle + "deg");
     if (white) {
       style.setProperty("--frame-blend", "multiply");
@@ -83,7 +108,7 @@
     }
     box.classList.add("lux-still");
     image.classList.add("lux-subject");
-    applied.set(image, {box, frame});
+    applied.set(image, {box, frame, simple});
   }
   const styles = document.createElement("style");
   styles.textContent = `
@@ -107,7 +132,11 @@
         background:transparent !important; box-shadow:none !important;
         transform:none !important; translate:var(--frame-center) !important;
         rotate:var(--frame-turn,0deg) !important;
-        transform-origin:center; scale:1 !important; transition:scale .35s ease !important;
+        transform-origin:var(--frame-origin) !important; scale:1 !important; transition:scale .35s ease !important;
+      }
+      html body img.lux-leveled {
+        object-fit:contain !important; transform-origin:center !important;
+        rotate:var(--frame-turn) !important; scale:var(--frame-fit) !important;
       }
       @media(hover:hover) and (prefers-reduced-motion:no-preference) {
         :is([data-caviar-item],.lux-search-result,.lux-product-recent-card):hover .lux-still img.lux-subject { scale:1.04 !important; }

@@ -295,6 +295,11 @@ check(luxureat_product_image_sizes('https://example.test/new-cover-768x768.webp?
 check(luxureat_product_image_sizes($GLOBALS['covers'][30], 'single') === '(max-width: 767px) 105vw, 52.5vw');
 $GLOBALS['frames']['/new-cover.webp'][] = 246;
 check(luxureat_product_image_sizes($GLOBALS['covers'][30], 'single') === '(max-width: 767px) 105vw, 52.5vw');
+$GLOBALS['frames']['/new-cover.webp'][8] = -0.75;
+check(luxureat_product_image_sizes($GLOBALS['covers'][30], 'single') === '(max-width: 767px) 105vw, 52.5vw');
+$GLOBALS['frames']['/new-cover.webp'][8] = -36;
+check(luxureat_product_image_sizes($GLOBALS['covers'][30], 'single') === '(max-width: 767px) 100vw, 50vw');
+$GLOBALS['frames']['/new-cover.webp'][8] = 0;
 $raw_product = $GLOBALS['meta'][30]['_luxureat_product_data'];
 $strip = json_decode($raw_product, true) + array(
     'showcaseVideoUrls' => array('one.mp4', 'two.mp4', 'three.mp4'),

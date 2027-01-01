@@ -7,6 +7,7 @@ assert.doesNotMatch(source, /clip-path|clipPath|createElementNS|\.(?:png|webp|jp
 const base = '/wp-content/uploads/2031/02/';
 const frames = {
   [base + 'fixture.webp']: [600,800,10,20,70,80,72,64,0],
+  [base + 'level.webp']: [600,800,10,20,70,80,72,64,-0.75,246],
   [base + 'wide.png']: [900,300,0,0,100,100,88,72,-36],
   [base + 'studio.webp']: [600,800,10,20,70,80,72,64,0,246],
   [base + 'bad-point.webp']: [600,800,10,20,70,80,72,64,0,256],
@@ -37,7 +38,7 @@ class Image extends Box {
     parent.append(this);
   }
   getAttribute(k) { return this[k]; }
-  matches(s) { return this.inScope && s.includes('.lux-product-frames'); }
+  matches(s) { return this.inScope && s.includes(this.preview ? '.lux-product-image-lightbox' : '.lux-product-frames'); }
   before(box) { box.parentElement = this.parentElement; }
 }
 
@@ -71,6 +72,26 @@ assert.equal(first.style.get('--frame-aspect'),'600/800');
 assert.equal(first.src,base + 'fixture-300x400.webp?v=2#x');
 assert(first.parentElement.classList.contains('lux-still'));
 const update = target => observe([{type:'attributes', target}]);
+const level = new Image(base + 'level.webp');
+update(level);
+assert.equal(level.style.get('--frame-width'),first.style.get('--frame-width'));
+assert.equal(level.style.get('--frame-origin'),'40% 50%');
+assert.equal(level.style.get('--frame-turn'),'-0.75deg');
+assert.equal(level.style.get('--frame-blend'),'multiply');
+level.preview = true;
+update(level);
+assert(!level.parentElement.classList.contains('lux-still'));
+assert(!level.style.has('--frame-width'));
+assert(level.classList.contains('lux-leveled'));
+assert.equal(level.style.get('--frame-turn'),'-0.75deg');
+assert(+level.style.get('--frame-fit') < 1 && +level.style.get('--frame-fit') > .98);
+level.src = base + 'different.webp';
+update(level);
+assert.equal(level.style.size,0);
+assert(!level.classList.contains('lux-leveled'));
+level.src = base + 'wide.png';
+update(level);
+assert.equal(level.style.size,0);
 const studio = new Image(base + 'studio-300x400.webp');
 update(studio);
 assert.equal(studio.style.get('--frame-blend'), 'multiply');

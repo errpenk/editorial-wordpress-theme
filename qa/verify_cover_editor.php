@@ -14,7 +14,10 @@ function wp_parse_url($url,$part) {return parse_url($url,$part);}
 function wp_get_attachment_metadata($id) {return ['width'=>800,'height'=>600];}
 function get_post_mime_type($id) {return 'image/webp';}
 function get_option($key,$default) {return $GLOBALS['options'][$key] ?? $default;}
-function update_option($key,$value,$autoload) {$GLOBALS['options'][$key]=$value;}
+function update_option($key,$value,$autoload) {
+    if (!empty($GLOBALS['fail_save'])) return false;
+    $GLOBALS['options'][$key]=$value;
+}
 function wp_slash($value) {return addslashes($value);}
 function add_post_meta($id,$key,$value,$unique) {$GLOBALS['fields'][$id][$key] ??= stripslashes($value);}
 function update_post_meta($id,$key,$value,$old) {
@@ -59,3 +62,60 @@ check(luxureat_cover_plan($input) instanceof WP_Error);
 check(luxureat_apply_cover_plan(luxureat_cover_plan($input,true))===1);
 check(get_post_thumbnail_id(1)===2 && $fields[1]['_luxureat_product_data']==='{}' && $options['luxureat_cover_frames']===[]);
 echo "PASS featured image validation, independent galleries, interrupted batches and rollback.\n";
+
+// Two translations use the same image. Count adjustments by photo, not by product.
+$posts[4]=$posts[5]=clone $posts[1];
+$fields[1]['_luxureat_product_data']=$raw;
+$fields[5]=$fields[1];
+$fields[5]['_luxureat_source_id']='en-other';
+$fields[1]['_thumbnail_id']=3;
+$fields[4]=$fields[1];
+$fields[4]['_luxureat_source_id']='zh-demo';
+$untouched=$fields;
+$first=['before'=>3,'angle'=>0]+$row;
+$first['products'][]=['id'=>4,'source'=>'zh-demo','hash'=>hash('sha256',$raw)];
+$second=['after'=>2,'angle'=>-1.25,'products'=>[['id'=>5,'source'=>'en-other','hash'=>hash('sha256',$raw)]]]+$row;
+$second['frame'][8]=0;
+$batch=['version'=>2,'covers'=>[$first,$second]];
+$path='/wp-content/uploads/2020/01/3.webp';
+$other='/wp-content/uploads/2020/01/2.webp';
+$initial=[$path=>array_merge(array_map('floatval',$first['frame']),[246]),$other=>array_map('floatval',$second['frame'])];
+check(luxureat_cover_plan($batch) instanceof WP_Error); // Never create a missing frame.
+$options['luxureat_cover_frames']=$initial;
+foreach ([['before'=>2], ['angle'=>-3.01], ['angle'=>3.01], ['angle'=>'0'], ['angle'=>true], ['angle'=>INF],
+          ['angle'=>null], ['sha256'=>'bad'], ['whitePoint'=>245], ['frame'=>array_merge($first['frame'],[246])],
+          ['frame'=>array_replace($first['frame'],[2=>1])], ['frame'=>array_replace($first['frame'],[8=>-35])],
+          ['products'=>[$first['products'][0],$first['products'][0]]]] as $bad) {
+    check(luxureat_cover_plan(['version'=>2,'covers'=>[$bad+$first]]) instanceof WP_Error);
+}
+foreach ([-3,3] as $limit) {
+    check(luxureat_cover_plan(['version'=>2,'covers'=>[['angle'=>$limit,'whitePoint'=>246]+$first]])['angleCount']===1);
+}
+check(luxureat_cover_plan(['version'=>2,'covers'=>[
+    ['products'=>[$first['products'][0]]]+$first, ['products'=>[$first['products'][1]]]+$first
+]]) instanceof WP_Error);
+foreach (['_thumbnail_id'=>2, '_luxureat_source_id'=>'changed', '_luxureat_product_data'=>'{}'] as $key=>$value) {
+    $fields[4][$key]=$value;
+    check(luxureat_cover_plan($batch) instanceof WP_Error && luxureat_cover_plan($batch,true) instanceof WP_Error);
+    $fields=$untouched;
+}
+$plan=luxureat_cover_plan($batch);
+$expected=$initial;
+$expected[$path][8]=0.0;
+$expected[$other][8]=-1.25;
+check($plan['angleCount']===2 && $plan['posts']===[] && $plan['alts']===[] && $plan['frames']===$expected);
+check($options['luxureat_cover_frames']===$initial && $fields===$untouched);
+$options['luxureat_cover_frames'][$path][8]=1.0;
+check(luxureat_apply_cover_plan($plan) instanceof WP_Error && $options['luxureat_cover_frames'][$path][8]===1.0);
+$options['luxureat_cover_frames']=$initial;
+$fail_save=true;
+check(luxureat_apply_cover_plan($plan) instanceof WP_Error && $options['luxureat_cover_frames']===$initial);
+$fail_save=false;
+check(luxureat_apply_cover_plan($plan)===2 && $options['luxureat_cover_frames']===$expected);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($batch))===0);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($batch,true))===2 && $options['luxureat_cover_frames']===$initial);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($batch,true))===0);
+$options['luxureat_cover_frames'][$other]=$expected[$other];
+check(luxureat_apply_cover_plan(luxureat_cover_plan($batch))===1 && $options['luxureat_cover_frames']===$expected);
+check($fields===$untouched);
+echo "PASS angle-only edits, unchanged white points, translations, replay, conflicts, failed writes and restore.\n";
