@@ -124,10 +124,6 @@
       padding:24px 16px 0 !important; text-align:center !important;
     }
   }
-  .lux-home-exhibition-card { --lux-text-subhead: 500 .875rem/1.125rem var(--lux-sans); }
-  @media(max-width:767px) {
-    .lux-home-exhibition-card { --lux-text-subhead: 500 .75rem/1rem var(--lux-sans); }
-  }
   .lux-home-page {
     & .lux-home-services-grid, & #selected-products > .grid { padding: 0 !important; gap: 2px !important; }
     & .lux-home-service-card > div { padding:24px 16px 16px !important;text-align:center !important;align-items:center !important; }
@@ -139,8 +135,8 @@
     .lux-home-page .lux-hero-support { padding:40px 0 12px !important; text-wrap: balance !important; }
     .lux-film-control { right:0;top:calc(var(--campaign-height) - 42px); }
     .lux-home-exhibitions {
-      & .lux-home-exhibition-card { width: calc(50vw - 1px) !important; }
-      & .lux-home-exhibition-card img { aspect-ratio: 4/5 !important; }
+      & .lux-home-exhibition-card { width: min(64vw, 280px) !important; }
+      & .lux-home-exhibition-card img { aspect-ratio: 3/2 !important; }
       & .lux-home-exhibition-card strong { text-wrap: balance; }
       & .lux-home-exhibition-card > span { padding:12px 12px 0 !important; }
     }
@@ -158,7 +154,8 @@
     touch-action: auto !important;
     padding: 24px 0 32px !important;
     @media (min-width: 840px) and (max-width: 1099px) { --columns: 3; }
-    @media (max-width: 839px) { --columns: 2; }
+    @media (min-width: 600px) and (max-width: 839px) { --columns: 2; }
+    @media (max-width: 599px) { --columns: 1; }
     .lux-home-exhibitions-track {
       width: 100% !important;
       overflow-x: auto;
@@ -187,7 +184,7 @@
       box-shadow: none !important;
       &:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
       > span { padding: 18px 12px 4px !important; text-align: center !important; gap: 5px !important; }
-      strong { font: var(--lux-text-subhead) !important; text-wrap: balance; }
+      strong { text-wrap: balance; }
       time, small { color: #52635f !important; font: 400 13px/1.4 var(--lux-sans) !important; text-wrap: balance; }
       small { margin-top: -3px; }
       &:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .22em; }

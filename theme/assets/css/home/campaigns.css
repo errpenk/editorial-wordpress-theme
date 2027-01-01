@@ -201,7 +201,7 @@
 
 /* Shared outline controls on photography and light backgrounds. */
 @layer lux-studio {
-  .lux-home-page :is(.lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
+  .lux-home-page :is(.lux-home-hero-actions, .lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
     --home-pair-width: 184px;
   }
   .lux-home-page:lang(en) :is(.lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
@@ -213,7 +213,7 @@
     --home-action-bg: transparent;
   }
   html[lang] .lux-home-page :is(
-    .lux-elixir-actions > a,
+    .lux-home-hero-actions > .lux-home-hero-action, .lux-elixir-actions > a,
     .lux-home-selected-products > div:first-of-type > a, .lux-home-project-cta,
     .lux-home-maison-actions > a, .lux-feature-intro > a,
     .lux-home-why-actions > a, .lux-home-partnership-process-inner > a
@@ -246,7 +246,7 @@
     }
   }
   @media (max-width: 767px) {
-    html[lang] .lux-home-page :is(.lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
+    html[lang] .lux-home-page :is(.lux-home-hero-actions, .lux-home-maison-actions, .lux-feature-intro, .lux-home-why-actions) {
       --home-pair-width: min(164px, 50vw - 28px);
       --home-inset: 6px;
       column-gap: 12px !important;

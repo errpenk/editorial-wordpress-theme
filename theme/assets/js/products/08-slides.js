@@ -17,21 +17,10 @@ function luxProductInfo(hero, lang) {
 // gallery image in source order. The collection film stays in slot two.
 function luxProductStack(gallery, main, thumbs, filmThumb, clip, lightbox, lang) {
   const summary = luxProductInfo(gallery.parentElement, lang);
-  // Reserve extra space only when a translated title or format note wraps.
-  // Read the panel, not the gallery whose height we change.
-  const primary = summary.querySelector(".lux-product-purchase > :first-child");
-  const mobile = matchMedia("(max-width: 1023px)");
-  const sizePanel = () => {
-    if (mobile.matches && primary) {
-      const height = primary.getBoundingClientRect().bottom - summary.getBoundingClientRect().top;
-      gallery.style.setProperty("--purchase-height", Math.max(168, Math.round(height) + 13) + "px");
-    } else {
-      summary.style.setProperty("--lux-info-height", summary.offsetHeight + "px");
-    }
-  };
-  const observerInfo = new ResizeObserver(sizePanel);
-  observerInfo.observe(summary);
-  if (primary) observerInfo.observe(primary.parentElement);
+  // Tall panels scroll with the page until their last control is visible.
+  new ResizeObserver(() => {
+    summary.style.setProperty("--lux-info-height", summary.offsetHeight + "px");
+  }).observe(summary);
   const handle = document.createElement("button");
   handle.type = "button";
   handle.className = "lux-product-info-handle";

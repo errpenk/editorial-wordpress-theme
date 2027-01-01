@@ -115,7 +115,7 @@ function luxArrangeFooter() {
   brand.prepend(company);
   const intro = document.createElement("div");
   intro.className = "lux-directory-intro";
-  intro.append(signup, social);
+  intro.append(signup);
   const sections = [contact, nav, brand, legal].map((content, i) => {
     const section = document.createElement("details");
     const heading = document.createElement("summary");
@@ -126,6 +126,8 @@ function luxArrangeFooter() {
     return section;
   });
   const sync = () => {
+    // Keep social links in view when the mobile navigation is folded.
+    (desktop.matches ? contact : intro).append(social);
     for (const section of sections) {
       if (desktop.matches) section.removeAttribute("name");
       else section.setAttribute("name", "lux-footer-sections");
@@ -134,7 +136,7 @@ function luxArrangeFooter() {
     }
   };
   grid.classList.add("lux-directory");
-  // The subscription form and social links remain visible when the columns fold.
+  // Keep the black subscription band outside the constrained link columns.
   grid.before(intro);
   grid.replaceChildren(...sections);
   desktop.addEventListener("change", sync);

@@ -294,8 +294,7 @@ function luxInitCornerActions() {
   // Watch the bottom row without reading layout on every scroll. The
   // original wrappers survive the product gallery and share enhancements.
   const banner = document.querySelector(".lux-cookie-banner");
-  const catalogue = document.querySelector(".lux-products-main [data-caviar-grid]");
-  const product = catalogue || document.querySelector("[data-product-page-reader]");
+  const product = document.querySelector("[data-product-page-reader]");
   let guard;
   const protectActions = () => {
     if (!product || !window.IntersectionObserver) return;
@@ -310,18 +309,11 @@ function luxInitCornerActions() {
       }
       document.body.classList.toggle("lux-corners-busy", active.size > 0);
     }, { rootMargin: `-${margin}px 0px -${Math.max(0, offset - 8)}px 0px` });
-    if (catalogue) {
-      // The grid survives sorting and category changes, but its cards are replaced.
-      document.body.classList.remove("lux-corners-busy");
-      catalogue.querySelectorAll("[data-caviar-item] > div:last-child").forEach(node => guard.observe(node));
-      return;
-    }
     let controls = ".lux-product-purchase, .lux-catalogue-trail";
     if (matchMedia("(max-width: 1023px)").matches) controls += ", .lux-product-formats, .lux-product-after-purchase";
     product.querySelectorAll(controls).forEach(node => guard.observe(node));
   };
   if (product) {
-    if (catalogue) new MutationObserver(protectActions).observe(catalogue, {childList:true});
     if (banner && window.ResizeObserver) new ResizeObserver(protectActions).observe(banner);
     protectActions();
     window.addEventListener("resize", protectActions, { passive: true });
