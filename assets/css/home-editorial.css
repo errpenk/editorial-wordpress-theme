@@ -804,51 +804,32 @@
 /* Keep the media frame independent of the copy below it. */
 @layer lux-studio {
   .lux-home-hero .lux-hero-video-shade { background: linear-gradient(180deg,#0009,transparent 27% 40%,#0008 76%,#000a) !important; }
-  /* The picture source switches at portrait orientation. Keep the still life
-     inside the frame and reserve the lower shadows for the existing links. */
-  .lux-home-hero .lux-hero-photo {
-    display: block;
-    align-content: center;
-    width: 100%;
-    height: 100%;
-    background: #000;
-  }
+  /* Both photo orientations fill the frame. Let the table run to the edges. */
+  .lux-home-hero .lux-hero-photo,
   .lux-hero-photo img {
     display: block;
-    margin-inline: auto;
     width: 100%;
     height: 100%;
-    max-width: calc(2.12 * var(--campaign-height)) !important;
-    max-height: 60vw;
-    object-fit: cover;
-    object-position: center 78%;
-    /* Feather only the outer corners where the frame can exceed the photo. */
-    mask-image: radial-gradient(ellipse 52% 72% at 50% 49%, #000 82%, transparent 98%);
   }
+  .lux-hero-photo img {
+    object-fit: cover;
+    object-position: center 60%;
+  }
+  /* Lower the focal point on wide screens and limit extra zoom near square. */
+  @media (orientation: landscape) {
+    .lux-home-hero .lux-hero-photo { overflow: hidden; }
+    .lux-hero-photo img { min-height: min(110%, 66vw); }
+  }
+  /* Keep the food in natural light. Shade only behind the navigation and copy. */
   .lux-home-hero .lux-hero-photo + .lux-hero-video-shade {
-    background: none !important;
+    background: linear-gradient(to bottom, #0004, transparent 20%,
+      transparent 60%, #0005) !important;
   }
   @media (max-height: 640px), (max-width: 480px) and (max-height: 760px), (min-width: 768px) and (max-width: 960px) {
     body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-hero-photo + .lux-hero-video-shade {
-      background: radial-gradient(ellipse 70% 32% at 50% calc(100% - var(--hero-actions)), #0009, transparent) !important;
+      background: linear-gradient(to bottom, #0004, transparent 18%,
+        transparent calc(80% - var(--hero-actions)), #0009 calc(100% - var(--hero-actions) - 12px), #0005) !important;
     }
-  }
-  @media (max-aspect-ratio: 1/1) {
-    .lux-hero-photo img {
-      max-width: var(--campaign-height) !important;
-      max-height: none;
-      object-position: center 69%;
-      mask-image: radial-gradient(ellipse 53% 69% at 50% 49%, #000 81%, transparent 94%);
-    }
-  }
-  @media (max-aspect-ratio: 3/4) {
-    .lux-hero-photo img { mask-image: none; }
-  }
-  @media (max-height: 960px) {
-    .lux-hero-photo img { position: relative; bottom: 4%; }
-  }
-  @media (max-width: 370px) and (max-height: 610px) and (orientation: portrait) {
-    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-hero-photo img { bottom: 12%; }
   }
   .lux-home-hero-content .lux-hero-support { padding-top: 46px !important; max-width: 720px !important; color: #222 !important; }
   .lux-home-service-card > div { align-items: flex-start !important; text-align: left !important; padding: 22px clamp(20px,2vw,36px) 28px !important; }
