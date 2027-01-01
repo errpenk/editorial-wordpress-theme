@@ -135,46 +135,6 @@ function luxureat_recipe_article($post) {
     return $data;
 }
 
-// Older posts have no explicit selection. Only infer the missing dimension,
-// so that an empty array chosen by the editor always stays empty.
-function luxureat_recipe_region_ids($region) {
-    $areas = array(
-        'piedmont' => '皮埃蒙特|piedmont', 'lombardy' => '伦巴第|lombardy',
-        'liguria' => '利古里亚|liguria', 'veneto' => '威尼斯|威尼托|venetian|veneto|venice',
-        'tuscany' => '托斯卡纳|tuscan', 'umbria' => '翁布里亚|瓦尔内里纳|umbria|valnerina',
-        'lazio' => '拉齐奥|lazio', 'campania' => '坎帕尼亚|那不勒斯|campania|naples',
-        'sicily' => '西西里|sicily|sicilian',
-    );
-    $matches = array();
-    foreach ($areas as $id => $pattern) if (preg_match("~$pattern~iu", $region)) $matches[] = $id;
-    if ($matches) return $matches;
-    $zones = array(
-        'north' => '意大利北部|north(?:ern)? ital', 'central' => '意大利中部|central ital',
-        'south' => '意大利南部|south(?:ern)? ital', 'italy' => '意大利|\bital(?:y|ian)\b',
-    );
-    foreach ($zones as $id => $pattern) if (preg_match("~$pattern~iu", $region)) return array($id);
-    return array();
-}
-
-function luxureat_recipe_ingredient_ids($text) {
-    $groups = array(
-        'olive-oil' => '橄榄油|olive oil|extra-virgin',
-        'truffle' => '松露|truffle',
-        'caviar' => '鱼子酱|caviar',
-        'pasta' => '意面|面粉|披萨|spaghetti|pasta|flour|pizza|ravioli|tagliolini',
-        'rice' => '卡纳罗利米|烩饭|\brice\b|risotto|carnaroli',
-        'egg' => '鸡蛋|蛋黄|蛋白|\beggs?\b',
-        'mushroom' => '蘑菇|香菇|牛肝菌|mushroom|porcini',
-        'seafood' => '虾|扇贝|鱼|shrimp|prawn|scallop|fish|caviar',
-        'dairy' => '牛奶|奶油|奶酪|黄油|马斯卡彭|milk|cream|cheese|butter|mascarpone|mozzarella',
-        'vegetable' => '番茄|茴香|橙子|西葫芦|胡萝卜|西芹|甜椒|茄子|tomato|fennel|orange|courgette|zucchini|carrot|celery|pepper|eggplant|aubergine',
-        'meat' => '鸡(?!蛋)|羊|chicken|lamb',
-    );
-    $matches = array();
-    foreach ($groups as $id => $pattern) if (preg_match("~$pattern~iu", $text)) $matches[] = $id;
-    return $matches;
-}
-
 function luxureat_recipe_data($lang) {
     $rows = array();
     foreach (luxureat_card_posts('recipe', $lang) as $post) {
@@ -191,10 +151,11 @@ function luxureat_recipe_data($lang) {
         $index['recipe']['region'] = $data['recipe']['region'] ?? '';
         $index['recipe']['products'] = $data['recipe']['products'] ?? '';
         $index['recipe']['ingredients'] = array_map(function ($item) { return html_entity_decode(wp_strip_all_tags($item), ENT_QUOTES | ENT_HTML5, 'UTF-8'); }, $slots['ingredients']);
-        $index['recipe']['regionIds'] = $data['recipe']['regionIds'] ?? luxureat_recipe_region_ids($index['recipe']['region']);
-        $index['recipe']['ingredientIds'] = $data['recipe']['ingredientIds'] ?? luxureat_recipe_ingredient_ids(
-            $data['title'] . ' ' . implode(' ', $index['recipe']['ingredients']) . ' ' . $index['recipe']['products']
-        );
+        // Unclassified recipes remain in the full list. Only editors assign filters.
+        foreach (array('regionIds', 'ingredientIds') as $field) {
+            $ids = $data['recipe'][$field] ?? array();
+            $index['recipe'][$field] = is_array($ids) ? array_values(array_filter($ids, 'is_string')) : array();
+        }
         $rows[] = array('source' => $data['source'], 'order' => (int) ($data['order'] ?? 0), 'data' => $index);
     }
     usort($rows, function ($a, $b) { return ($a['order'] <=> $b['order']) ?: strcmp($a['source'], $b['source']); });

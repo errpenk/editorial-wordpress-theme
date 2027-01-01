@@ -18,7 +18,6 @@ require_once __DIR__ . '/media-review.php';
 if (is_admin()) require_once __DIR__ . '/cover-editor.php';
 require_once __DIR__ . '/recipe-runtime.php';
 require_once __DIR__ . '/recipe-editor.php';
-if (is_admin()) require_once __DIR__ . '/recipe-import.php';
 require_once __DIR__ . '/event-runtime.php';
 require_once __DIR__ . '/event-editor.php';
 require_once __DIR__ . '/story-runtime.php';

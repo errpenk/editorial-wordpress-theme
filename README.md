@@ -29,6 +29,13 @@ The check builds the theme, validates the package and runs the PHP and JavaScrip
 
 WordPress owns the menus, product data, articles, logos and media. A fresh installation needs its own content. The [standalone integrations](integrations/) have separate installation and test instructions.
 
+## Editing WordPress fields
+
+- **Navigation** — In Tools → 导航与栏目介绍, move entire entries in `pages` to change their order per language. An empty array keeps the page title. An empty list of pages hides the menu.
+- **Recipes** — Choose regions and ingredients in the post editor. The localized options come from the navigation settings. An unclassified recipe stays in the full list.
+- **Enquiries** — Tools → 网站展示文案 pairs `inquiry-topic-<id>` with `inquiry-subject-<id>`. Set each form option’s value to the stable ID and edit its visible wording in the WordPress page. The `quote-` prefix restricts an ID to the quotation form. The `contact-` prefix supports both forms. Legacy option values must match the corresponding topic field. A blank topic or subject disables that option.
+- **Products** — The product editor controls the card description, packaging and price. Product links use the published WordPress route. A blank card description follows the WordPress excerpt unless the hide option is selected.
+
 ## Release a change
 
 1. Make changes on `source`, the default branch. Pull requests run checks only.

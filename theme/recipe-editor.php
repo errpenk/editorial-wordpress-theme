@@ -18,17 +18,12 @@ function luxureat_recipe_filter_controls($post, $recipe) {
     foreach (luxureat_recipe_filter_fields($post) as $key => [$title, $choices]) {
         if (!$choices) continue;
         $name = 'luxureat_recipe[filters][' . $key . '][]';
-        $selected = $recipe[$key] ?? null;
+        $selected = (array) ($recipe[$key] ?? array());
         echo '<fieldset><legend><strong>' . esc_html($title) . '</strong></legend>';
-        if ($selected === null) {
-            echo '<p class="description">尚未手动分类。未勾选时保留自动识别，选择任一分类后以手动选择为准。</p>';
-            echo '<label><input type="checkbox" name="' . esc_attr($name) . '" value="">关闭自动识别</label>　';
-        } else {
-            echo '<input type="hidden" name="' . esc_attr($name) . '" value=""><p class="description">取消全部勾选并保存即可清空。</p>';
-        }
+        echo '<input type="hidden" name="' . esc_attr($name) . '" value=""><p class="description">可多选。未勾选时仅保留在全部列表中。</p>';
         foreach ($choices as $id => $label) {
             echo '<label><input type="checkbox" name="' . esc_attr($name) . '" value="' . esc_attr($id) . '"' .
-                checked(in_array($id, (array) $selected, true), true, false) . '>' . esc_html($label) . '</label>　';
+                checked(in_array($id, $selected, true), true, false) . '>' . esc_html($label) . '</label>　';
         }
         echo '</fieldset><br>';
     }

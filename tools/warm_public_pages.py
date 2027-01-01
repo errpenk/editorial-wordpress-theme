@@ -44,11 +44,37 @@ def check_display(path, body):
     print(f"Verified WordPress display at {path} (fields={len(copy)}, destinations={len(pages)})", flush=True)
 
 
+def check_listing(path, body):
+    """Validate embedded WordPress cards without issuing another request."""
+    if path.endswith("/product/"):
+        marker = rb"window\.LUXUREAT_PRODUCT_DATA\s*=\s*"
+    elif path.endswith("/recipe/"):
+        marker = rb"window\.LUXUREAT_ARTICLE_DATA\s*=\s*\{\s*articles:\s*"
+    else:
+        return
+    match = re.search(marker, body)
+    if not match:
+        raise ValueError(f"Missing WordPress listing at {path}")
+    data, _ = json.JSONDecoder().raw_decode(body[match.end():].decode("utf-8"))
+    if path.endswith("/product/"):
+        products = data["products"]
+        if not isinstance(products, dict) or any(not item.get("url") for item in products.values()):
+            raise ValueError(f"Missing product permalink at {path}")
+        print(f"Verified product permalinks at {path} (cards={len(products)})", flush=True)
+    else:
+        filters = [item["recipe"] for item in data.values() if item.get("type") == "recipe"]
+        if any(not isinstance(row.get(key), list) for row in filters for key in ("regionIds", "ingredientIds")):
+            raise ValueError(f"Missing recipe filter arrays at {path}")
+        assigned = sum(bool(row["regionIds"] or row["ingredientIds"]) for row in filters)
+        print(f"Verified recipe filters at {path} (cards={len(filters)}, assigned={assigned})", flush=True)
+
+
 def check_page(path, body, headers, runtime, revision):
     if b'<meta name="luxureat-build" content="' + revision + b'"' not in body:
         raise StaleTheme(f"Waiting for the new theme at {path}")
     inspect(path, {}, body, headers)
     check_display(path, body)
+    check_listing(path, body)
     if re.search(r"^set-cookie:", headers, re.I | re.M) or b"</html>" not in body.lower():
         raise ValueError(f"Unexpected anonymous response at {path}")
     if b"assets/js/core.js?ver=" + runtime not in body:
