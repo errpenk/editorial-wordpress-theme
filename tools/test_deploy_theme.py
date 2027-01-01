@@ -18,6 +18,13 @@ class Deployment(unittest.TestCase):
         self.assertEqual(build.return_value.open.call_args[0][0].get_method(), "POST")
         self.assertIsNone(theme.NoRedirect().redirect_request())
 
+    def test_direct_repository(self, build):
+        reply = build.return_value.open.return_value.__enter__.return_value
+        reply.status = 200
+        reply.read.return_value = b'{"success":true,"package_type":"theme","package_slug":"editorial-wordpress-theme"}'
+        theme.deploy(URL)
+        self.assertEqual(build.return_value.open.call_count, 1)
+
     def test_other_targets_rejected(self, build):
         for old, new in (("luxureat.cn", "example.invalid"), ("https:", "http:"),
                          ("secret", "missing"), ("type=theme","type=plugin"), ("wordpress-theme","other")):

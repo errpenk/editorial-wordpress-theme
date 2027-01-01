@@ -1,6 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/repository-update.php';
 require_once __DIR__ . '/responsive-images.php';
 require_once __DIR__ . '/page-styles.php';
 require_once __DIR__ . '/image-cdn.php';

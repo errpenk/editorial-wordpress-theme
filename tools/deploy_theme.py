@@ -6,6 +6,7 @@ import urllib.parse
 import urllib.request
 
 SLUG = "luxureat-wordpress-theme"
+REPOSITORY = "editorial-wordpress-theme"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -26,8 +27,9 @@ def deploy(endpoint):
         payload = json.loads(response.read(65536))
         if response.status != 200 or payload.get("success") is not True:
             raise RuntimeError("Deployment could not be confirmed")
-        if payload.get("package_type", "theme") != "theme" or payload.get("package_slug", SLUG) != SLUG:
+        if payload.get("package_type", "theme") != "theme" or payload.get("package_slug") not in (SLUG, REPOSITORY):
             raise RuntimeError("Unexpected deployment target")
+        print("Installer confirmed direct repository." if payload["package_slug"] == REPOSITORY else "Installer confirmed migration package.")
 
 
 if __name__ == "__main__":
