@@ -18,7 +18,6 @@ require_once __DIR__ . '/media-review.php';
 if (is_admin()) require_once __DIR__ . '/cover-editor.php';
 require_once __DIR__ . '/recipe-runtime.php';
 require_once __DIR__ . '/recipe-editor.php';
-if (is_admin()) require_once __DIR__ . '/recipe-import.php';
 require_once __DIR__ . '/event-runtime.php';
 require_once __DIR__ . '/event-editor.php';
 require_once __DIR__ . '/story-runtime.php';
@@ -60,5 +59,5 @@ add_action('init', function () { add_post_type_support('page', 'excerpt'); });
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="5edb149e3f4290cb15e53829d4b3bf24ac6c9b00">' . "\n";
+    echo '<meta name="luxureat-build" content="2ba6488232e58fbadbfa2a2d5c799284af3284af">' . "\n";
 }, 1);
