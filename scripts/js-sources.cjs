@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-// Classic scripts keep their established global scope and execution order.
+// The ordered parts form one classic script or one ES module, preserving scope.
 // Tests and production use the same source, before Terser compresses it.
 function readScript(name, root = path.join(__dirname, '../theme/assets/js')) {
   const dir = path.join(root, name);

@@ -10,6 +10,13 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 // Check the production modules, not just the unminified development tree.
 // The PHP index selects a drawing, never a fallback photograph.
 async function checkPackage() {
+  // Keep the module URL and import.meta.url relative imports stable. Only
+  // the single, compressed renderer should reach the theme archive.
+  const jar = 'assets/js/product-3d-jar';
+  const {minify} = require('terser');
+  const compiled = await minify(readScript('product-3d-jar'), {module:true, compress:{passes:2}});
+  assert.equal(read(jar + '.js'), compiled.code);
+  assert(!fs.existsSync(path.join(root, jar)));
   const index = read('model-styles.php');
   const selector = /'([a-z0-9-]+)' => '(jar|caviar|pasta)'/g;
   const styles = new Map([...index.matchAll(selector)].map(([,id,kind]) => [id,kind]));

@@ -23,7 +23,7 @@ fs.cpSync(themeSource, themeOutput, {
     !/^(?:chinese$|ChineseTypography-|KingHwa|LuxurEatZhiSong|LXGWNeoZhiSong)/i.test(path.basename(file))),
 });
 const jsDir = path.join(themeOutput,'assets/js');
-for (const name of ['core', 'journal', 'products', 'content-links']) {
+for (const name of ['core', 'journal', 'products', 'content-links', 'product-3d-jar']) {
   const dir = path.join(jsDir, name);
   if (!fs.existsSync(dir)) continue;
   fs.writeFileSync(dir + '.js', readScript(name, jsDir));
