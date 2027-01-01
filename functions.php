@@ -1,6 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/repository-update.php';
 require_once __DIR__ . '/responsive-images.php';
 require_once __DIR__ . '/page-styles.php';
 require_once __DIR__ . '/image-cdn.php';
@@ -59,5 +60,5 @@ add_action('init', function () { add_post_type_support('page', 'excerpt'); });
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="2ba6488232e58fbadbfa2a2d5c799284af3284af">' . "\n";
+    echo '<meta name="luxureat-build" content="eb9b16da9e9e41dd755dae9478436865faf3ff4b">' . "\n";
 }, 1);
