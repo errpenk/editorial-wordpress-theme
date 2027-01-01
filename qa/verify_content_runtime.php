@@ -15,6 +15,7 @@ class WP_REST_Response {
 function add_action($name, $callback, ...$args) { $GLOBALS['hooks'][$name][] = $callback; }
 function get_post($id) { return $GLOBALS['cache_posts'][$id] ?? null; }
 function wp_cache_clear_cache() { $GLOBALS['purges'] = ($GLOBALS['purges'] ?? 0) + 1; }
+function metadata_exists($type, $id, $key) { return array_key_exists($key, $GLOBALS['meta'][$id] ?? []); }
 function get_post_meta($id, $key, $single) {
     if (isset($GLOBALS['meta'][$id][$key])) return $GLOBALS['meta'][$id][$key];
     return $key === '_luxureat_blog_data' ? json_encode(array('slug' => 'test', 'column' => 'Culture', 'cmsHtml' => 'Forbidden body', 'title' => 'Forbidden title')) : '';

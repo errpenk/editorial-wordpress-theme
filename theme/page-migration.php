@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 function luxureat_migration_manifest() {
     static $manifest;
-    if (!isset($manifest)) $manifest = json_decode(file_get_contents(__DIR__ . '/migration-pages.json'), true);
+    if (!isset($manifest)) $manifest = require __DIR__ . '/routes.php';
     return is_array($manifest) ? $manifest : array();
 }
 
@@ -145,6 +145,9 @@ add_filter('template_include', function ($template) {
     }
     $home = in_array($route, array('zh', 'en'), true);
     if ($home) $content = luxureat_home_intro($content);
+    if (preg_match('~^(zh|en)/(contact|cooperation)$~D', $route, $form) && strpos($content, 'inquiry_type') !== false) {
+        $content = luxureat_inquiry_options($content, $form[1], $form[2] === 'cooperation');
+    }
     $content = luxureat_story_card_images($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_home_exhibition_strip($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_category_links($content);

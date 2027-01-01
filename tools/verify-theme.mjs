@@ -30,7 +30,7 @@ const guide = read('assets/js/purchase-guide.js');
 assert(guide.includes('.photo-pan img{') && guide.includes('var(--lux-sans') && guide.includes('@keyframes slide-in') &&
   !guide.includes('__LUXUREAT_GUIDE_CSS__') && !guide.includes('createElement("link")'),
   'The deferred guide must include its shadow styles without waiting for another stylesheet.');
-const functions=read('functions.php');
+const functions = files.filter(file => file.endsWith('.php')).map(file => fs.readFileSync(file, 'utf8')).join('\n');
 assert(!/reading-metadata-upgrade\.php|luxureat_upgrade_reading_metadata/.test(functions),
   'Style updates must not run the legacy news and product metadata migration.');
 assert(functions.includes('luxureat_static_seo_catalog(false)')&&functions.includes("'layouts/'"),'Article routes derive from current native identities.');
@@ -120,7 +120,7 @@ for (const file of files.filter(file=>/\/(?:pages|layouts)\/.*\.php$/.test(file)
 for (const name of ['reader-share', 'product-compare']) {
   assert(read('assets/js/' + name + '.js').includes('data-lux-sheet'), 'Recognize already inlined controls: ' + name);
 }
-assert(!/<\/script/i.test(read('assets/js/entry-prefetch.js')) && !/<\/script/i.test(read('assets/js/welcome.js')));
+assert(!/<\/script/i.test(read('assets/js/welcome.js')));
 console.log('PASS bilingual first-view styles, script helpers and shared controls.');
 
 const inner = read('inner.css');

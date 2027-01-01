@@ -162,29 +162,8 @@
     if (!validate()) { failure("validation"); return; }
 
     const data = new FormData(form);
-    const inquiryLabels = {
-      "产品与采购咨询": "Richieste su prodotti e acquisti",
-      "经销及渠道合作": "Distribuzione e partnership commerciali",
-      "酒店餐饮与专业供应": "Fornitura per hotel, ristorazione e professionisti",
-      "自有品牌与私人定制": "Private label e personalizzazione su misura",
-      "企业礼赠与项目合作": "Regali aziendali e collaborazioni di progetto",
-      "品牌、媒体合作": "Collaborazioni con brand e media",
-      "其他": "Altro",
-      "Product & Purchasing Enquiries": "Richieste su prodotti e acquisti",
-      "Distribution & Channel Partnerships": "Distribuzione e partnership commerciali",
-      "Hospitality, Catering & Professional Supply": "Fornitura per hotel, ristorazione e professionisti",
-      "Private Label & Bespoke Customisation": "Private label e personalizzazione su misura",
-      "Corporate Gifting & Project Partnerships": "Regali aziendali e collaborazioni di progetto",
-      "Brand & Media Partnerships": "Collaborazioni con brand e media",
-      "Other": "Altro",
-    };
-    if (isQuoteForm) Object.assign(inquiryLabels, {
-      "海外品牌进入中国": "Ingresso di un marchio nel mercato cinese",
-      "从中国采购与出口": "Approvvigionamento in Cina per esportazione",
-      "Bringing a brand to China": "Ingresso di un marchio nel mercato cinese",
-      "Sourcing from China for export": "Approvvigionamento in Cina per esportazione",
-    });
-    const subject = `${data.get("name")} + ${inquiryLabels[data.get("inquiry_type")]}`;
+    const option = field("inquiry_type")?.selectedOptions?.[0];
+    const subject = `${data.get("name")} + ${option?.dataset.mailSubject || option?.textContent || data.get("inquiry_type")}`;
     const quoteDetails = isQuoteForm ? [
       `Quantità stimata：${data.get("estimated_quantity")}`,
       `Mercato di consegna：${data.get("delivery_market")}`,

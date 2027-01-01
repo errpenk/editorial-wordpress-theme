@@ -15,7 +15,7 @@ $source = file_get_contents(__DIR__ . '/../theme/page-migration.php');
 preg_match('/function luxureat_page_image_sizes\(\$content\) \{.*?\n\}/s', $source, $match);
 if (!$match) throw new RuntimeException('Image size integration is missing.');
 eval($match[0]);
-$php = file_get_contents(__DIR__ . '/../theme/functions.php');
+$php = file_get_contents(__DIR__ . '/../theme/responsive-images.php');
 preg_match('/function luxureat_native_image_attributes\(\$src, \$attachment_id = 0\) \{.*?\n\}/s', $php, $native);
 eval($native[0]);
 preg_match('/function luxureat_cms_responsive_images\(\$content\) \{.*?\n\}/s', $php, $responsive);
@@ -39,8 +39,13 @@ $ready = array('src'=>'https://example.test/wp-content/uploads/ready.webp', 'wid
 $GLOBALS['attachment_lookups'] = array();
 if (luxureat_cms_responsive_images(json_encode(array($ready))) !== json_encode(array($ready)) || $GLOBALS['attachment_lookups'])
     throw new RuntimeException('Complete WordPress images need no attachment lookup.');
-luxureat_cms_responsive_images(json_encode(array(array_merge($ready, array('alt'=>'')))));
-if ($GLOBALS['attachment_lookups'] !== array($ready['src'])) throw new RuntimeException('Incomplete images still need native metadata.');
+$decorative = array_merge($ready, array('alt'=>''));
+if (luxureat_cms_responsive_images(json_encode([$decorative])) !== json_encode([$decorative]) || $GLOBALS['attachment_lookups']) throw new RuntimeException('An empty alt is an explicit choice.');
+$missing = $ready;
+$missing['src'] = 'https://example.test/wp-content/uploads/large.webp';
+unset($missing['alt']);
+if (json_decode(luxureat_cms_responsive_images(json_encode([$missing])), true)[0]['alt'] !== 'Media alt') throw new RuntimeException('Missing alt must use native metadata.');
+if ($GLOBALS['attachment_lookups'] !== array($missing['src'])) throw new RuntimeException('Incomplete images still need native metadata.');
 $images = array(
     array('src' => 'https://example.test/assets/media/new-arrivals/feature-olive-oil.webp?v=1', 'loading' => 'eager', 'fetchpriority' => 'high', 'srcset' => 'small.webp 720w, full.webp 2000w', 'sizes' => '100vw', 'alt' => 'Original copy'),
     array('src' => 'logo.webp', 'loading' => 'eager', 'srcset' => 'logo.webp 64w', 'sizes' => '64px'),

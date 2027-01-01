@@ -78,8 +78,15 @@ function wp_mail($to,$subject,$body,$headers){
 require __DIR__.'/../theme/inquiry-log.php';
 $src=file_get_contents(__DIR__.'/../theme/functions.php');
 ensure(strpos($src,"'/inquiry-log.php'")!==false,'integrated');
-preg_match('/function luxureat_static_contact_ajax\(\) \{.*?\n\}/s',$src,$match);
-eval($match[0]);
+require __DIR__.'/../theme/display-copy.php';
+require __DIR__.'/../theme/inquiry-topics.php';
+require __DIR__.'/../theme/contact.php';
+$options['luxureat_display_text']['current'] = [
+    ['key'=>'inquiry-topic-contact-test','zh'=>'示例选项','en'=>'Sample option'],
+    ['key'=>'inquiry-subject-contact-test','zh'=>'Sample subject','en'=>'Sample subject'],
+    ['key'=>'inquiry-topic-quote-demo','zh'=>'示例合作','en'=>'Sample quote'],
+    ['key'=>'inquiry-subject-quote-demo','zh'=>'Demo subject','en'=>'Demo subject'],
+];
 function response($func){
     try { $func(); } catch(Reply $r){return $r->getCode();}
     throw new RuntimeException('expected reply');
@@ -95,7 +102,7 @@ function form($lang,$quote,$phone,$extra=array()){
         'phone'=>$phone?'demo-contact':'','nonce'=>'dummy','product_industry'=>'Sample SKU',
         'estimated_quantity'=>'42','delivery_market'=>'Test place','target_date'=>'2027-01-21',
         'message'=>"Example & notes\nLine 2",'utm_source'=>'do-not-store',
-        'inquiry_type'=>$lang==='zh'?'产品与采购咨询':'Product & Purchasing Enquiries'),$extra);
+        'inquiry_type'=>'contact-test'),$extra);
     return response('luxureat_static_contact_ajax');
 }
 function view_log($ref='',$page=1){
@@ -173,11 +180,11 @@ foreach($markers as $key=>$expected)ensure($fields[$key]===$expected,'recover '.
 ensure(strpos(view_log($attributed),'微信链接')!==false && strpos(view_log($attributed),'test-item')!==false,'attribution visible to admin');
 ensure(strpos(end($mail)['body'],'test-item')===false && strpos(end($mail)['body'],'wechat')===false,'attribution not mailed');
 ensure(strpos(row($attributed)->payload,'test-item')===false,'attribution encrypted');
+ensure(luxureat_resolve_inquiry('en',false,'Sample option')['subject']==='Sample subject','previously cached submissions work');
+ensure(luxureat_resolve_inquiry('zh',false,'Sample option')===null,'labels stay language-specific');
 foreach (array(
-    array('zh','海外品牌进入中国','Ingresso di un marchio nel mercato cinese'),
-    array('zh','从中国采购与出口','Approvvigionamento in Cina per esportazione'),
-    array('en','Bringing a brand to China','Ingresso di un marchio nel mercato cinese'),
-    array('en','Sourcing from China for export','Approvvigionamento in Cina per esportazione'),
+    array('zh','示例合作','Demo subject'),
+    array('en','Sample quote','Demo subject'),
 ) as [$lang,$choice,$label]) {
     ensure(form($lang,false,false,array('inquiry_type'=>$choice))===400,'quote category not on contact form');
     ensure(form($lang,true,false,array('inquiry_type'=>$choice))===200,'quote category accepted');

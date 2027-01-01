@@ -62,7 +62,6 @@
     "verify_reader_feedback",
     "verify_text_share",
     "verify_content_prefetch",
-    "verify_entry_prefetch",
     "verify_site_search",
     "verify_home_service_cards",
     "verify_home_reviews",

@@ -242,7 +242,7 @@ function esc_attr($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
 function esc_url($value) { return esc_attr($value); }
 function get_bloginfo($key) { return 'Fixture site'; }
 function wp_json_encode($value, $flags=0) { return json_encode($value, $flags); }
-$functions = file_get_contents(__DIR__.'/../theme/functions.php');
+$functions = file_get_contents(__DIR__.'/../theme/search-metadata.php');
 preg_match('/function luxureat_static_seo_head\(\) \{.*?\n\}/s', $functions, $head);
 check(!empty($head), 'SEO head callback exists.');
 eval($head[0]);

@@ -17,7 +17,7 @@ function set_transient($key,$value,...$args){$GLOBALS['transients'][$key]=$value
 function wp_send_json_success($data){throw new JsonReply(true,$data);}
 function wp_send_json_error($data,$status){throw new JsonReply(false,$data,$status);}
 function check($ok,$message){if(!$ok)throw new RuntimeException($message);}
-$source=file_get_contents(__DIR__.'/../theme/functions.php');
+$source=file_get_contents(__DIR__.'/../theme/newsletter.php');
 foreach(['luxureat_static_bot_challenge','luxureat_static_verify_bot_challenge','luxureat_static_newsletter_challenge_ajax','luxureat_static_newsletter_ajax']as$name){
     preg_match('/function '.preg_quote($name,'/').'\(.*?\n\}/s',$source,$match);check(isset($match[0]),$name.' exists');eval($match[0]);
 }

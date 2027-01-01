@@ -1,7 +1,8 @@
 <?php
 // Exercise the actual built styles and the same WordPress tag filter order.
 $dir = dirname(__DIR__) . '/.deploy/luxureat-static';
-$php = file_get_contents($dir . '/functions.php');
+$php = file_get_contents($dir . '/page-styles.php');
+$php .= file_get_contents($dir . '/plugin-assets.php');
 foreach (array('early_page_assets', 'inline_style', 'static_filter_plugin_style') as $name) {
     if (!preg_match('/function luxureat_' . $name . '\(.*?\n\}/s', $php, $match)) throw new RuntimeException($name);
     eval(str_replace('__DIR__', var_export($dir, true), $match[0]));
@@ -38,7 +39,7 @@ foreach (array('recipe', 'blog', 'brand') as $route) {
     $entry = '<main data-text-entry="item" class="lux-article-page"><div class="lux-reader-copy lux-cms-prose">';
     foreach (array('lux-recipe-video'=>'article.css', 'lux-brand-news-media'=>'article.css',
                    'lux-product-gallery'=>'inner.css', 'lux-event-card'=>'inner.css',
-                   'data-lux-deferred-scripts'=>'inner.css', 'lux-home-hero'=>'integration.css') as $token=>$expected) {
+                   'selected-products'=>'integration.css', 'lux-home-hero'=>'integration.css') as $token=>$expected) {
         ob_start(); luxureat_early_page_assets($route, $entry . '<aside class="' . $token . '"></aside></div></main>'); ob_end_clean();
         check($GLOBALS['luxureat_inner_sheet'] === $expected);
     }

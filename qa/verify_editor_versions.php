@@ -6,6 +6,7 @@ function is_wp_error($v) { return $v instanceof WP_Error; }
 function add_action($hook,$callback,...$args) { $GLOBALS['hooks'][$hook][]=$callback; }
 function add_filter($hook,$callback,...$args) { $GLOBALS['filters'][$hook][]=$callback; }
 function add_meta_box($id,$title,$callback,...$args) { $GLOBALS['boxes'][$id]=$callback; }
+function metadata_exists($type, $id, $key) { return array_key_exists($key, $GLOBALS['meta'][$id] ?? []); }
 function get_post_meta($id,$key,$single=true) { return $GLOBALS['meta'][$id][$key]??''; }
 function update_post_meta($id,$key,$value,$before=null) {
     if (!empty($GLOBALS['race']) && $key===$GLOBALS['race']) { $GLOBALS['meta'][$id][$key]='{"custom":"Concurrent value"}';return false; }
@@ -39,6 +40,21 @@ foreach (['blog','gallery','news'] as $kind) {
     check($meta[1][$key]===$saved&&$meta[1]['_luxureat_news_category']==='Old category'&&$meta[1]['_luxureat_event_id']==='fixture',$kind.' rejects stale main and secondary fields');
     $submit([$field=>'Missing version']);check($meta[1][$key]===$saved,$kind.' rejects pre-deploy forms without versions');
     $current=hash('sha256',$saved.($kind==='news'?'\0'.$meta[1]['_luxureat_news_category']:''));
+    if ($kind === 'gallery') {
+        check(str_contains($html, 'name="luxureat_gallery[eventId]" value="fixture"'), 'Separate gallery fields appear in the form');
+        $current = luxureat_gallery_snapshot(1)['version'];
+        $meta[1]['_luxureat_date'] = '2025-01-02';
+        $submit(['sequence'=>'4','eventId'=>'stale','version'=>$current]);
+        check($meta[1][$key] === $saved && $meta[1]['_luxureat_event_id'] === 'fixture', 'Changing date invalidates the open form');
+        $submit(['sequence'=>'4','version'=>luxureat_gallery_snapshot(1)['version']]);
+        $row = luxureat_gallery_snapshot(1);
+        check($row['data']['sequence'] === 4 && $row['data']['date'] === '2025-01-02' && $row['data']['eventId'] === 'fixture', 'Sorting preserves both independent fields');
+        $submit(['eventId'=>'','date'=>'','version'=>$row['version']]);
+        $row = luxureat_gallery_snapshot(1);
+        check($row['fields'] === ['eventId'=>'','date'=>''] && $row['data']['date'] === '', 'Explicit blanks clear both fields');
+        $saved = $row['raw'];
+        $current = $row['version'];
+    }
     $race=$key;$submit([$field=>'Overwrite race','version'=>$current]);$race='';
     check($meta[1][$key]==='{"custom":"Concurrent value"}',$kind.' protects a write occurring after version validation');
     $meta[1][$key]=$saved;$nonce_valid=false;$submit([$field=>'Invalid nonce','version'=>$current]);$nonce_valid=true;
@@ -47,7 +63,22 @@ foreach (['blog','gallery','news'] as $kind) {
         $race='_luxureat_news_category';$submit(['category'=>'Overwrite category race','version'=>$current]);$race='';
         check($meta[1]['_luxureat_news_category']==='{"custom":"Concurrent value"}','Competing category-only saves compare the previous category');
         $meta[1][$key]=$saved;$meta[1]['_luxureat_news_category']='';
-        $race=$key;$submit(['category'=>'New category','version'=>hash('sha256',$saved.'\0')]);$race='';
+        if ($kind === 'gallery') {
+        check(str_contains($html, 'name="luxureat_gallery[eventId]" value="fixture"'), 'Separate gallery fields appear in the form');
+        $current = luxureat_gallery_snapshot(1)['version'];
+        $meta[1]['_luxureat_date'] = '2025-01-02';
+        $submit(['sequence'=>'4','eventId'=>'stale','version'=>$current]);
+        check($meta[1][$key] === $saved && $meta[1]['_luxureat_event_id'] === 'fixture', 'Changing date invalidates the open form');
+        $submit(['sequence'=>'4','version'=>luxureat_gallery_snapshot(1)['version']]);
+        $row = luxureat_gallery_snapshot(1);
+        check($row['data']['sequence'] === 4 && $row['data']['date'] === '2025-01-02' && $row['data']['eventId'] === 'fixture', 'Sorting preserves both independent fields');
+        $submit(['eventId'=>'','date'=>'','version'=>$row['version']]);
+        $row = luxureat_gallery_snapshot(1);
+        check($row['fields'] === ['eventId'=>'','date'=>''] && $row['data']['date'] === '', 'Explicit blanks clear both fields');
+        $saved = $row['raw'];
+        $current = $row['version'];
+    }
+    $race=$key;$submit(['category'=>'New category','version'=>hash('sha256',$saved.'\0')]);$race='';
         check($meta[1]['_luxureat_news_category']==='','Category-only edits from an empty category still pass the JSON compare-and-save gate');
         $meta[1][$key]=$saved;$meta[1]['_luxureat_news_category']='New category';$submit(['category'=>'Old category','version'=>$current]);
         check($meta[1]['_luxureat_news_category']==='New category','A category-only change invalidates old news forms');

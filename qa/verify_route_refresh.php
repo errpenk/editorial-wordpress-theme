@@ -1,6 +1,6 @@
 <?php
 // Exercise the deployed functions with synthetic routes and isolated WP hooks.
-$source = file_get_contents(__DIR__ . '/../.deploy/luxureat-static/functions.php');
+$source = file_get_contents(__DIR__ . '/../.deploy/luxureat-static/rewrite-rules.php');
 foreach (array('rewrite_rules', 'register_routes', 'refresh_changed_routes') as $name) {
     if (!preg_match('/function luxureat_static_' . $name . '\(\) \{.*?\n\}/s', $source, $match)) {
         throw new RuntimeException('Missing route function ' . $name);

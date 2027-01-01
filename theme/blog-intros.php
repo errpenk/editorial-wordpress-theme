@@ -7,7 +7,7 @@ function luxureat_blog_intros($id) {
     foreach (is_array($rows) ? $rows : array() as $key => $row) {
         if (!preg_match('/^[a-z][a-z0-9-]*$/D', $key) || !is_array($row) || count($row) !== 3) continue;
         $fields = array_map('sanitize_text_field', array_values($row));
-        if (!in_array('', $fields, true)) $out[$key] = $fields;
+        $out[$key] = $fields;
     }
     return $out;
 }
@@ -56,7 +56,8 @@ add_action('save_post_page', function ($id) {
     foreach ((array) wp_unslash($_POST['lux_blog_rows']) as $key => $row) {
         if (!preg_match('/^[a-z][a-z0-9-]*$/D', $key) || !is_array($row) || count($row) !== 3) continue;
         $fields = array_map('sanitize_text_field', array_values($row));
-        if (!in_array('', $fields, true)) $rows[$key] = $fields;
+        // A newly suggested topic has only a prefilled label until an editor writes an introduction.
+        if (isset($rows[$key]) || $fields[1] !== '' || $fields[2] !== '') $rows[$key] = $fields;
     }
     update_post_meta($id, '_luxureat_topic_intros', wp_slash($rows));
 });

@@ -2,7 +2,7 @@
 define('ABSPATH', __DIR__);
 function get_template_directory() { return __DIR__ . '/../theme'; }
 function luxureat_page_image_hint() { $GLOBALS['image_hints']++; }
-$functions = file_get_contents(__DIR__ . '/../theme/functions.php');
+$functions = file_get_contents(__DIR__ . '/../theme/page-styles.php');
 preg_match('/function luxureat_early_page_assets.*?\n\}/s', $functions, $early_assets);
 eval($early_assets[0]);
 function esc_url($v) { return htmlspecialchars($v, ENT_QUOTES); }

@@ -87,7 +87,7 @@ check($GLOBALS['luxureat_cms_posts'] === array() && $GLOBALS['luxureat_seo_catal
 foreach (array('clean_post_cache', 'before_delete_post', 'added_post_meta', 'updated_post_meta', 'deleted_post_meta', 'after_switch_theme', 'updated_option', 'init') as $hook) check(isset($hooks[$hook]));
 function get_posts($args) { return array_values(array_filter($GLOBALS['native_posts'] ?? array(), function ($post) use ($args) { return !isset($GLOBALS['native_meta'][$post->ID]['_luxureat_kind']) || $GLOBALS['native_meta'][$post->ID]['_luxureat_kind'] === $args['meta_value']; })); }
 function get_post_meta($id, $key, $single) { return $GLOBALS['native_meta'][$id][$key] ?? (array('_luxureat_source_id'=>'fixture', '_luxureat_lang'=>'en')[$key] ?? ''); }
-$functions = file_get_contents(__DIR__ . '/../theme/functions.php');
+$functions = file_get_contents(__DIR__ . '/../theme/cms-pages.php');
 foreach (array('luxureat_cms_posts', 'luxureat_cms_post') as $name) {
     preg_match('/function ' . $name . '\([^\n]*\) \{.*?\n\}/s', $functions, $match);
     eval($match[0]);

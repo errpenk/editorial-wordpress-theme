@@ -5,6 +5,7 @@ function add_action($name, $fn) { $GLOBALS['hooks'][$name][] = $fn; }
 function add_filter() {}
 function get_post($id) { return null; }
 function get_post_stati() { return array('publish'=>true, 'draft'=>true, 'private'=>true); }
+function metadata_exists($type, $id, $key) { return isset($GLOBALS['fields'][$id][$key]); }
 function get_post_meta($id, $key, $single) {
     $values = (array) ($GLOBALS['fields'][$id][$key] ?? array());
     return $single ? ($values[0] ?? '') : $values;
@@ -102,12 +103,13 @@ luxureat_gallery_data('zh');
 check($batches === array(array(array(101, 102), false, true)), 'One batch for public gallery covers in the current language');
 
 // Run the real detail render followed by the WordPress enqueue callback.
-$php = file_get_contents(__DIR__ . '/../theme/functions.php');
+$php = file_get_contents(__DIR__ . '/../theme/cms-pages.php');
+$php .= file_get_contents(__DIR__ . '/../theme/page-scripts.php');
 foreach (array('detail_content', 'cms_detail', 'static_assets') as $name) {
     check(preg_match('/function luxureat_' . $name . '\(.*?\n\}/s', $php, $match), 'Missing ' . $name);
     eval($match[0]);
 }
-function get_template_directory() { return __DIR__ . '/../theme'; }
+function get_template_directory() { return __DIR__ . '/../.deploy/luxureat-static'; }
 function get_template_directory_uri() { return '/theme'; }
 function luxureat_static_aliases() { return array(); }
 function luxureat_static_current_path() { return ($GLOBALS['language'] ?? 'zh') === 'en' ? 'en/item' : 'item'; }

@@ -73,7 +73,7 @@ function luxureat_header_logo_candidates($src) {
 }
 function esc_url($s) { return htmlspecialchars($s); }
 function esc_attr($s) { return htmlspecialchars($s); }
-$php = file_get_contents(__DIR__ . '/../theme/functions.php');
+$php = file_get_contents(__DIR__ . '/../theme/responsive-images.php');
 preg_match('/function luxureat_first_view_image_preload\(\$content, \$product = false\) \{.*?\n\}/s', $php, $preload);
 eval($preload[0]);
 $logo_calls = 0;

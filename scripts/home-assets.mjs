@@ -179,7 +179,7 @@ export async function buildHomeAssets(dir) {
   for (const name of ['core', 'journal', 'products', 'product-covers', 'academy', 'gallery', 'reader-share',
                       'product-compare', 'content-links', 'home-interactions', 'search', 'chat', 'welcome', 'product-first-view', 'image-fallback',
                       'engagement', 'import-export', 'brand', 'market-insights', 'certification-ui', 'events',
-                      'new-arrivals', 'buy-soon', 'event-utils', 'entry-prefetch']) {
+                      'new-arrivals', 'buy-soon', 'event-utils']) {
     const file = 'assets/js/' + name + '.js';
     const output = await minify(read(file), {compress:{passes:2}, mangle:{toplevel:false}, format:{comments:'some'}});
     write(file, output.code);
