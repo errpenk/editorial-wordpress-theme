@@ -17,14 +17,14 @@ const marquee = source.slice(source.indexOf('const initExhibitionDeck'), source.
   const motion = {...element(), matches: false};
   const track = {...element(), clientWidth: 1000, setPointerCapture() {},
     classList: {toggle(name, active) { this[name] = active; }}};
-  let resize, intersect, animation, frame, stride = 250.75;
+  let resize, intersect, animation, stride = 250.75;
   const copies = [];
   const cards = Array.from({length: 6}, (_, i) => ({
-    ...element(),
+    ...element(), href: '#event-sample-' + i,
     getBoundingClientRect: () => ({left: i * stride, width: stride - 3}),
     cloneNode(deep) {
       assert(deep);
-      return {...element(), original: i, remove() { copies.splice(copies.indexOf(this), 1); }};
+      return {...element(), href: this.href, remove() { copies.splice(copies.indexOf(this), 1); }};
     },
   }));
   const set = {
@@ -41,17 +41,12 @@ const marquee = source.slice(source.indexOf('const initExhibitionDeck'), source.
       return animation;
     },
   };
-  const [prev, toggle, next] = [element(), element(), element()];
-  const controls = {hidden: true, querySelector: key => ({
-    '[data-exhibition-prev]': prev, '[data-exhibition-toggle]': toggle, '[data-exhibition-next]': next,
-  })[key]};
   const section = {
     ...element(), dataset: {}, matches: selector => selector === 'section.lux-home-exhibitions[data-exhibition-deck]',
-    querySelector: key => key === '.lux-exhibition-controls' ? controls : set,
+    querySelector: key => key.includes('[data-marquee-set]') ? set : null,
   };
   vm.runInNewContext(marquee + '\ninitHomeMarquee(section); initHomeMarquee(section);', {
-    section, document, matchMedia: () => motion, performance: {now: () => 0},
-    requestAnimationFrame(fn) { frame = fn; return 1; }, cancelAnimationFrame() { frame = null; },
+    section, document, matchMedia: () => motion,
     ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} },
     IntersectionObserver: class { constructor(fn) { intersect = visible => fn([{isIntersecting:visible}]); } observe() {} },
   });
@@ -65,22 +60,28 @@ const marquee = source.slice(source.indexOf('const initExhibitionDeck'), source.
       ['translate3d(0,0,0)', 'translate3d(-' + distance + 'px,0,0)']);
     assert.equal(copies.length, Math.ceil(track.clientWidth / stride), 'One viewport of extra cards');
     assert.equal(track.classList['is-looping'], true);
+    cards.forEach((card, i) => {
+      assert.equal(card.href, '#event-sample-' + i);
+      assert.notEqual(card.tabIndex, -1);
+      assert.notEqual(card['aria-hidden'], 'true');
+    });
     copies.forEach((card, i) => {
-      assert.equal(card.original, i);
+      assert.equal(card.href, cards[i].href);
       assert.equal(card['aria-hidden'], 'true');
       assert.equal(card.tabIndex, -1);
     });
   };
   resize();
   verifyLoop();
-  assert.equal(controls.hidden, false);
   assert.equal(animation.playState, 'paused');
   intersect(true);
   assert.equal(animation.playState, 'running');
-  section.pointerenter?.({pointerType:'mouse'});
-  section.focusin({target:next});
-  assert.equal(animation.playState, 'running', 'Hover leaves continuous motion intact');
   animation.currentTime = 1250;
+  section.pointerenter({pointerType:'mouse'});
+  assert.equal(animation.playState, 'paused', 'Pause as soon as the mouse enters the exhibition area');
+  section.pointerleave({pointerType:'mouse'});
+  assert.equal(animation.playState, 'running');
+  assert.equal(animation.currentTime, 1250, 'Mouse exit resumes without snapping to a different poster');
   intersect(false);
   assert.equal(animation.playState, 'paused');
   intersect(true);
@@ -92,48 +93,38 @@ const marquee = source.slice(source.indexOf('const initExhibitionDeck'), source.
   document.hidden = false;
   document.visibilitychange();
   assert.equal(animation.playState, 'running');
-  toggle.click();
-  intersect(false);
-  intersect(true);
-  assert.equal(toggle['aria-pressed'], 'true');
-  assert.equal(animation.playState, 'paused');
-  toggle.keyboard = true;
-  toggle.focus();
-  section.focusin({target:toggle});
-  toggle.click();
-  assert.equal(toggle['aria-pressed'], 'false');
-  assert.equal(animation.playState, 'running', 'Explicit Play keeps focus on its button');
-  next.keyboard = true;
-  next.focus();
-  section.focusout({target:toggle, relatedTarget:next});
-  section.focusin({target:next});
+  cards[1].keyboard = true;
+  cards[1].focus();
+  section.focusin({target:cards[1]});
   assert.equal(animation.playState, 'paused', 'Keyboard focus pauses browsing');
-  document.activeElement = null;
-  section.focusout({target:next, relatedTarget:null});
-  assert.equal(animation.playState, 'running');
-  next.click();
-  assert.equal(animation.playState, 'paused');
-  frame(300);
   assert(Math.abs(animation.currentTime * .045 - stride) < .001);
-  assert.equal(animation.playState, 'running', 'Autoplay resumes after a manual step');
+  const keyTo = (key, index) => {
+    let handled = false;
+    section.keydown({key, target:document.activeElement, preventDefault() { handled = true; }});
+    assert(handled);
+    assert.equal(document.activeElement, cards[index]);
+    assert(Math.abs(animation.currentTime * .045 - index * stride) < .001, 'Reveal the focused link even without :focus-visible');
+    assert.equal(animation.playState, 'paused');
+  };
+  keyTo('ArrowRight', 2);
+  keyTo('Home', 0);
+  keyTo('ArrowLeft', 5);
+  keyTo('ArrowRight', 0);
+  keyTo('End', 5);
+  document.activeElement = null;
+  section.focusout({target:cards[5], relatedTarget:null});
+  assert.equal(animation.playState, 'running');
   motion.matches = true;
   motion.change();
-  assert.equal(toggle.hidden, true);
   assert.equal(animation.playState, 'paused');
-  animation.currentTime = 0;
-  next.click();
-  assert(Math.abs(animation.currentTime * .045 - stride) < .001);
-  prev.click();
-  assert(Math.abs(animation.currentTime * .045) < .001);
-  assert.equal(animation.playState, 'paused', 'Manual navigation respects reduced motion');
-  section.keydown({key:'ArrowRight', target:cards[1], preventDefault() {}});
-  assert.equal(document.activeElement, cards[2]);
-  assert(Math.abs(animation.currentTime * .045 - 2 * stride) < .001, 'Keys reveal the focused card even without :focus-visible');
-  cards[2].keyboard = true;
-  section.focusin({target:cards[2]});
-  assert(Math.abs(animation.currentTime * .045 - 2 * stride) < .001);
+  cards[1].focus();
+  section.focusin({target:cards[1]});
+  keyTo('ArrowRight', 2);
   document.activeElement = null;
   section.focusout({target:cards[2], relatedTarget:null});
+  section.pointerenter({pointerType:'mouse'});
+  section.pointerleave({pointerType:'mouse'});
+  assert.equal(animation.playState, 'paused', 'Mouse exit respects reduced motion');
   motion.matches = false;
   motion.change();
   const old = animation;
@@ -147,23 +138,37 @@ const marquee = source.slice(source.indexOf('const initExhibitionDeck'), source.
   assert.equal(animation.playState, 'running');
   for (const pointerType of ['mouse', 'touch']) {
     const pointer = {pointerType, isPrimary:true, button:0, pointerId:1, clientX:250, clientY:100};
+    section.pointerenter(pointer);
+    assert.equal(animation.playState, pointerType === 'mouse' ? 'paused' : 'running');
     const before = animation.currentTime;
     track.pointerdown(pointer);
     track.pointermove({...pointer, clientX:100, preventDefault() {}});
     if (pointerType === 'touch') track.lostpointercapture({...pointer, target:cards[0]});
     assert.equal(animation.playState, 'paused');
     assert.notEqual(animation.currentTime, before);
+    const draggedTo = animation.currentTime;
     document.pointerup(pointer);
-    assert.equal(animation.playState, 'running');
     let prevented = false;
     track.click({detail:1, preventDefault() { prevented = true; }, stopPropagation() {}});
     assert(prevented, 'Do not open a poster after a drag');
+    if (pointerType === 'mouse') {
+      assert.equal(animation.playState, 'paused', 'Mouse release inside the area keeps the deck still');
+    } else {
+      assert.equal(animation.playState, 'running', 'Touch release resumes immediately');
+    }
+    section.pointerleave(pointer);
+    assert.equal(animation.playState, 'running');
+    assert.equal(animation.currentTime, draggedTo);
+    section.pointerenter(pointer);
+    track.pointerdown(pointer);
+    document.pointerup(pointer);
+    track.click({detail:1, preventDefault() { assert.fail('Ordinary poster activation must still work'); }});
+    section.pointerleave(pointer);
   }
   track.clientWidth = cards.length * stride - 3;
   resize();
   assert.equal(copies.length, 0);
   assert.equal(animation.playState, 'idle');
-  assert.equal(controls.hidden, true, 'No animation or controls when all posters fit');
   assert.equal(track.classList['is-looping'], false);
 }
 

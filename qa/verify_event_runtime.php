@@ -100,7 +100,7 @@ check(substr_count($initial,'fetchpriority="low"')===3 && substr_count($initial,
 check(str_contains($initial,'sizes="auto, (max-width: 600px) 240px, 300px"') && str_contains($initial,'/en/brand/#event-sample-4'));
 check(luxureat_home_exhibition_strip($initial,'en')===$initial && luxureat_home_exhibition_strip('<p>Keep authored content</p>','en')==='<p>Keep authored content</p>');
 check(str_contains($initial, 'data-exhibition-deck>') && substr_count($initial, 'class="lux-exhibition-art"') === 4);
-check(str_contains($initial, 'data-exhibition-toggle aria-pressed="false" aria-label="Pause autoplay"'));
+check(!str_contains($initial, 'lux-exhibition-controls') && !str_contains($initial, '<button'));
 $layout = array(
     'image' => 7, 'title' => 'Fair & Show', 'venue' => 'Hall <North>', 'size' => array(1600, 500), 'color' => '#012abc',
     'frames' => array(array(0, 0, 800, 400, 0, 0, 1000), array(800, 0, 800, 400, 0, 500, 1000, 'top')),

@@ -2,27 +2,21 @@ const market = document.querySelector('.lux-home-page .lux-home-market-system');
 const initExhibitionDeck = (section, set) => {
   const track = set.parentElement;
   const cards = [...set.querySelectorAll('.lux-home-exhibition-card')];
-  const controls = section.querySelector('.lux-exhibition-controls');
-  if (cards.length < 2 || !controls || !set.animate) return;
-  const toggle = controls.querySelector('[data-exhibition-toggle]');
+  if (cards.length < 2 || !set.animate) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const speed = 45 / 1000; // Same pixels per millisecond as the original marquee.
   const count = cards.length;
-  let stride = 0, loop = null, copies = [], step = null;
-  let inView = false, paused = false, reading = false, drag = null, dragged = false;
+  let stride = 0, loop = null;
+  const copies = [];
+  let inView = false, hovering = false, reading = false, drag = null, dragged = false;
 
   // Express progress in cards, retaining the fractional position across breakpoints.
   const position = () => loop ? (loop.currentTime || 0) * speed / stride % count : 0;
   const seek = at => { loop.currentTime = ((at % count + count) % count) * stride / speed; };
   const sync = () => {
-    toggle.hidden = motion.matches;
     if (!loop) return;
-    if (!inView || document.hidden || paused || motion.matches || reading || drag || step !== null) loop.pause();
+    if (!inView || document.hidden || hovering || motion.matches || reading || drag) loop.pause();
     else loop.play();
-  };
-  const stopStep = () => {
-    if (step !== null) cancelAnimationFrame(step);
-    step = null;
   };
   const measure = () => {
     const pitch = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
@@ -30,15 +24,13 @@ const initExhibitionDeck = (section, set) => {
     const visible = Math.max(1, Math.round(track.clientWidth / pitch));
     if (Math.abs(stride - pitch) < .01 && copies.length === visible) return;
     const at = position();
-    stopStep();
     loop?.cancel();
     loop = null;
     stride = pitch;
-    controls.hidden = visible >= count;
-    track.classList.toggle('is-looping', !controls.hidden);
+    const needed = visible < count ? visible : 0;
+    track.classList.toggle('is-looping', needed > 0);
     // One viewport of identical trailing cards makes the end frame match the
     // first. Only the original links participate in keyboard and screen-reader navigation.
-    const needed = controls.hidden ? 0 : visible;
     while (copies.length > needed) copies.pop().remove();
     while (copies.length < needed) {
       const copy = cards[copies.length].cloneNode(true);
@@ -64,47 +56,33 @@ const initExhibitionDeck = (section, set) => {
     sync();
   }).observe(track);
   motion.addEventListener('change', () => {
-    if (motion.matches && loop) { stopStep(); seek(Math.round(position())); }
+    if (motion.matches && loop) seek(Math.round(position()));
     sync();
   });
   document.addEventListener('visibilitychange', () => { drag = null; sync(); });
 
-  // Only an explicit arrow press moves to a card boundary. Autoplay always
-  // runs on the same linear timeline, including after a drag or manual move.
-  const move = direction => {
-    if (!loop) return;
-    stopStep();
-    const from = position();
-    const to = direction > 0 ? Math.floor(from + .05) + 1 : Math.ceil(from - .05) - 1;
-    if (motion.matches) return seek(to);
-    loop.pause();
-    const start = performance.now();
-    const advance = now => {
-      const t = Math.min(1, Math.max(0, now - start) / 300);
-      seek(from + (to - from) * (1 - (1 - t) ** 3));
-      step = t < 1 ? requestAnimationFrame(advance) : null;
-      if (step === null) sync();
-    };
-    step = requestAnimationFrame(advance);
-  };
-  controls.querySelector('[data-exhibition-prev]').addEventListener('click', () => move(-1));
-  controls.querySelector('[data-exhibition-next]').addEventListener('click', () => move(1));
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    reading = false;
-    toggle.setAttribute('aria-pressed', String(paused));
+  // Hold the entire strip between cards too. A touch must never latch a hover pause.
+  section.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovering = true;
+    sync();
+  });
+  section.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovering = false;
     sync();
   });
   section.addEventListener('focusin', event => {
     reading = event.target.matches(':focus-visible');
     const card = cards.indexOf(event.target);
-    if (loop && reading && card >= 0) { stopStep(); seek(card); }
+    if (loop && reading && card >= 0) seek(card);
     sync();
   });
   section.addEventListener('focusout', () => { reading = false; sync(); });
   section.addEventListener('keydown', event => {
     if (!loop || event.altKey || event.ctrlKey || event.metaKey) return;
     const card = cards.indexOf(event.target);
+    if (card < 0) return;
     let next;
     if (event.key === 'ArrowLeft') next = card - 1;
     else if (event.key === 'ArrowRight') next = card + 1;
@@ -112,11 +90,9 @@ const initExhibitionDeck = (section, set) => {
     else if (event.key === 'End') next = count - 1;
     else return;
     event.preventDefault();
-    if (card >= 0) cards[(next + count) % count].focus({preventScroll: true});
+    cards[(next + count) % count].focus({preventScroll: true});
     // WebKit can omit :focus-visible on the programmatically focused link.
     reading = true;
-    if (card < 0 && event.key.startsWith('Arrow')) return move(event.key === 'ArrowLeft' ? -1 : 1);
-    stopStep();
     seek(next);
     sync();
   });
@@ -124,7 +100,6 @@ const initExhibitionDeck = (section, set) => {
   track.addEventListener('dragstart', event => event.preventDefault());
   track.addEventListener('pointerdown', event => {
     if (!loop || !event.isPrimary || event.button !== 0) return;
-    stopStep();
     dragged = false;
     drag = {id: event.pointerId, x: event.clientX, at: position()};
     sync();
@@ -158,7 +133,6 @@ const initExhibitionDeck = (section, set) => {
   track.addEventListener('wheel', event => {
     if (!loop || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
     event.preventDefault();
-    stopStep();
     seek(position() + event.deltaX / stride);
     sync();
   }, {passive: false});

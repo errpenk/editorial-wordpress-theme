@@ -122,18 +122,6 @@ function luxureat_home_exhibition_art($image, $layout) {
     return '<div class="lux-exhibition-art" aria-hidden="true" style="background-color:' . esc_attr($color) . '">' . $parts . '</div>';
 }
 
-function luxureat_home_exhibition_controls($lang) {
-    $labels = $lang === 'zh'
-        ? array('prev' => '上一场展会', 'toggle' => '暂停自动播放', 'next' => '下一场展会')
-        : array('prev' => 'Previous exhibition', 'toggle' => 'Pause autoplay', 'next' => 'Next exhibition');
-    $buttons = '';
-    foreach ($labels as $action => $label) {
-        $state = $action === 'toggle' ? ' aria-pressed="false"' : '';
-        $buttons .= '<button type="button" data-exhibition-' . $action . $state . ' aria-label="' . esc_attr($label) . '"></button>';
-    }
-    return '<div class="lux-exhibition-controls" hidden>' . $buttons . '</div>';
-}
-
 function luxureat_home_exhibition_strip($content, $lang) {
     // Replace only empty, published page slots. The featured exhibition sits
     // below the strip in the initial document, before deferred scripts run.
@@ -193,6 +181,6 @@ function luxureat_home_exhibition_strip($content, $lang) {
                 ? '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($brand . '#event-' . rawurlencode($event['id'])) . '">' . $card . '</a>'
                 : '<div class="lux-home-exhibition-card">' . $card . '</div>';
         }
-        return $slot . '<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>' . $cards . '</div></div>' . luxureat_home_exhibition_controls($lang) . $match[2];
+        return $slot . '<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>' . $cards . '</div></div>' . $match[2];
     }, $content);
 }
