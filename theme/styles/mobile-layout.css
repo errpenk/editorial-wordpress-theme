@@ -28,18 +28,17 @@
   gap: 16px;
   font-size: 16px;
   font-weight: 600;
-}
-.lux-wp-page-brand img {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-  filter: invert(1);
-}
-.lux-wp-page-brand > span,
-.lux-wp-page-brand small {
-  color: var(--lux-ink);
-  font-size: 16px;
-  font-weight: 600;
+  & img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    filter: invert(1);
+  }
+  & > span, & small {
+    color: var(--lux-ink);
+    font-size: 16px;
+    font-weight: 600;
+  }
 }
 .lux-wp-page-home {
   color: var(--lux-tiffany);
@@ -61,17 +60,17 @@
   gap: 8px;
   font: 600 11px/1 var(--lux-page-heading);
   letter-spacing: .12em;
-}
-.lux-language-switch a {
-  color: rgba(255,255,255,.62);
-  text-decoration: none;
-}
-.lux-language-switch a[aria-current="page"] {
-  color: var(--lux-tiffany);
-}
-.lux-language-switch i {
-  color: rgba(255,255,255,.24);
-  font-style: normal;
+  & a {
+    color: rgba(255,255,255,.62);
+    text-decoration: none;
+  }
+  & a[aria-current="page"] {
+    color: var(--lux-tiffany);
+  }
+  & i {
+    color: rgba(255,255,255,.24);
+    font-style: normal;
+  }
 }
 .lux-wp-page-main {
   width: min(1120px, calc(100% - 48px));
@@ -84,13 +83,11 @@
 .lux-wp-page-title p {
   margin: 0 0 12px;
   color: var(--lux-tiffany);
-  font: 600 11px/1.2 var(--lux-page-heading);
   letter-spacing: .2em;
   text-transform: uppercase;
 }
 .lux-wp-page-title h1 {
   margin: 0;
-  font: 400 clamp(36px, 6vw, 68px)/1.05 var(--lux-page-heading);
 }
 .lux-wp-page-content {
   padding: clamp(24px, 5vw, 56px);
@@ -137,9 +134,6 @@
   }
 }
 @media (max-width: 640px) {
-  .lux-page-hero-subtitle {
-    font-size: 16px;
-  }
   .lux-cert-hero-note {
     padding-inline: 20px;
     font-size: 12px;
@@ -151,68 +145,53 @@
   .lux-cert-card-face {
     padding: 24px 14px;
   }
-  .lux-cert-card-front h5 {
-    font-size: 13px;
-  }
-  .lux-cert-card-front p {
-    font-size: 10px;
-  }
   .lux-cert-card-back img {
     max-height: 96px;
   }
   .lux-cert-glossary-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 8px !important;
+    & .lux-cert-card, & .lux-cert-card-inner {
+      min-height: 230px;
+    }
+    & .lux-cert-card-face {
+      padding: 18px 8px;
+    }
+    & .lux-cert-card-back {
+      gap: clamp(4px, 1.3vw, 7px);
+      padding: 8px 5px;
+    }
+    & .lux-cert-card-back img,
+    & .lux-cert-card[data-certification="FDA"] .lux-cert-card-back img,
+    & .lux-cert-card[data-certification="Excellent Taste 2025"] .lux-cert-card-back img {
+      max-width: 68%;
+      max-height: clamp(36px, 11.5vw, 56px);
+      transform: none;
+    }
+    & .lux-cert-card-back strong {
+      font-size: clamp(8px, 2.2vw, 11px);
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+    & .lux-cert-card-back p {
+      display: block;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
   }
-  .lux-cert-glossary-grid .lux-cert-card,
-  .lux-cert-glossary-grid .lux-cert-card-inner {
-    min-height: 230px;
-  }
-  .lux-cert-glossary-grid .lux-cert-card-face {
-    padding: 18px 8px;
-  }
-  .lux-cert-glossary-grid .lux-cert-card-back {
-    gap: clamp(4px, 1.3vw, 7px);
-    padding: 8px 5px;
-  }
-  .lux-cert-glossary-grid .lux-cert-card-back img,
-  .lux-cert-glossary-grid .lux-cert-card[data-certification="FDA"] .lux-cert-card-back img,
-  .lux-cert-glossary-grid .lux-cert-card[data-certification="Excellent Taste 2025"] .lux-cert-card-back img {
-    max-width: 68%;
-    max-height: clamp(36px, 11.5vw, 56px);
-    transform: none;
-  }
-  .lux-cert-glossary-grid .lux-cert-card-back strong {
-    font-size: clamp(8px, 2.2vw, 11px);
-    line-height: 1.15;
-    overflow-wrap: anywhere;
-  }
-  .lux-cert-glossary-grid .lux-cert-card-back p {
-    display: block;
-    font-size: clamp(8px, 2.3vw, 10px) !important;
-    line-height: 1.25 !important;
-    font-weight: 500;
-    hyphens: auto;
-    overflow-wrap: anywhere;
-  }
-  html[lang="en"] .lux-cert-glossary-grid .lux-cert-card-back {
-    gap: clamp(3px, 1vw, 5px);
-    padding: 7px 4px;
-  }
-  html[lang="en"] .lux-cert-glossary-grid .lux-cert-card-back img,
-  html[lang="en"] .lux-cert-glossary-grid .lux-cert-card[data-certification="FDA"] .lux-cert-card-back img,
-  html[lang="en"] .lux-cert-glossary-grid .lux-cert-card[data-certification="Excellent Taste 2025"] .lux-cert-card-back img {
-    max-height: clamp(32px, 10vw, 48px);
-  }
-  html[lang="en"] .lux-cert-glossary-grid .lux-cert-card-back strong {
-    font-size: clamp(7.5px, 2vw, 10px);
-  }
-  .lux-cert-glossary-grid .lux-cert-card-front h5 {
-    font-size: 11px;
-  }
-  .lux-cert-glossary-grid .lux-cert-card-front p {
-    font-size: 9px !important;
-    line-height: 1.45 !important;
+  html[lang="en"] .lux-cert-glossary-grid {
+    & .lux-cert-card-back {
+      gap: clamp(3px, 1vw, 5px);
+      padding: 7px 4px;
+    }
+    & .lux-cert-card-back img,
+    & .lux-cert-card[data-certification="FDA"] .lux-cert-card-back img,
+    & .lux-cert-card[data-certification="Excellent Taste 2025"] .lux-cert-card-back img {
+      max-height: clamp(32px, 10vw, 48px);
+    }
+    & .lux-cert-card-back strong {
+      font-size: clamp(7.5px, 2vw, 10px);
+    }
   }
   .lux-cert-principle {
     display: grid !important;

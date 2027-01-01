@@ -79,27 +79,29 @@
   /* Crop the gentle zoom within an existing frame, never at the page edge. */
   :is(.lux-elixir-intro figure a,.lux-gallery-card-media,.lux-reader-media,.heritage-mosaic figure,.founder-layout figure)
     > img.lux-section-motion { --lux-zoom: 1.035; }
-  .lux-section-motion:not(.is-section-visible) {
-    opacity: var(--lux-start-alpha);
-    translate: 0 var(--lux-lift);
-    scale: var(--lux-zoom);
-    transition: none;
-  }
-  .lux-section-motion.is-section-above:not(.is-section-visible) {
-    translate: 0 calc(-.6 * var(--lux-lift));
-  }
-  .lux-section-motion.is-section-visible:not(.is-section-restored) {
-    transition: opacity var(--lux-arrival) ease-out var(--lux-reveal-delay,0ms),
+  .lux-section-motion {
+    &:not(.is-section-visible) {
+      opacity: var(--lux-start-alpha);
+      translate: 0 var(--lux-lift);
+      scale: var(--lux-zoom);
+      transition: none;
+    }
+    &.is-section-above:not(.is-section-visible) {
+      translate: 0 calc(-.6 * var(--lux-lift));
+    }
+    &.is-section-visible:not(.is-section-restored) {
+      transition: opacity var(--lux-arrival) ease-out var(--lux-reveal-delay,0ms),
                 translate var(--lux-arrival) cubic-bezier(.22,.61,.36,1) var(--lux-reveal-delay,0ms);
-  }
-  .lux-section-motion.is-section-media.is-section-visible:not(.is-section-restored) {
-    transition: opacity .55s ease-out var(--lux-reveal-delay,0ms),
+    }
+    &.is-section-media.is-section-visible:not(.is-section-restored) {
+      transition: opacity .55s ease-out var(--lux-reveal-delay,0ms),
                 scale .8s cubic-bezier(.22,.61,.36,1) var(--lux-reveal-delay,0ms),
                 transform .45s ease, filter .3s ease;
-  }
-  .lux-section-motion.is-section-visible.is-section-leaving {
-    opacity: .58;
-    transition: opacity .22s ease-out;
+    }
+    &.is-section-visible.is-section-leaving {
+      opacity: .58;
+      transition: opacity .22s ease-out;
+    }
   }
   @media (max-width: 767px) {
     .lux-section-motion:not(.is-section-media) {
@@ -116,52 +118,54 @@
 .lux-product-nutrition small {
   display: block;
   margin-top: .4rem;
-  font-size: 12px !important;
-  line-height: 1.55;
   opacity: .72;
 }
 
 /* Product facts keep short identifiers separate from longer technical information. */
-.lux-product-specs { align-items: start; }
-.lux-product-specs strong { overflow-wrap: anywhere; }
-.lux-product-specs > .lux-product-nutrition { grid-column: 1 / -1; }
-.lux-product-specs.is-elixir { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
-.lux-product-specs.is-elixir strong { font: 400 18px/1.65 var(--lux-page-body); }
+.lux-product-specs {
+  align-items: start;
+  & strong { overflow-wrap: anywhere; }
+  & > .lux-product-nutrition { grid-column: 1 / -1; }
+  &.is-elixir { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+  &.is-elixir strong { font: 400 18px/1.65 var(--lux-page-body); }
+}
 .lux-product-summary-table { clear: both; margin-top: 40px; text-align: left; }
 .lux-product-summary-table h2, .lux-product-faq h2 { margin: 0 0 18px; }
-.lux-product-summary-table table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 16px/1.7 var(--lux-page-body); }
-.lux-product-summary-table th, .lux-product-summary-table td { padding: 14px 18px; border: 1px solid var(--lux-line); vertical-align: top; overflow-wrap: anywhere; }
-.lux-product-summary-table thead th { background: var(--lux-panel); color: var(--lux-gold); font-weight: 600; }
-.lux-product-summary-table th:first-child { width: 26%; }
-.lux-product-summary-table tbody th { background: var(--lux-panel); color: var(--lux-ink); font-weight: 600; }
-.lux-product-summary-table tbody td { background: var(--lux-panel); color: var(--lux-ink); }
-.lux-product-summary-table tbody tr:nth-child(even) td { background: var(--lux-raised); }
-.lux-product-summary-table td p { margin: 0 0 8px; font: inherit; }
-.lux-product-summary-table td p:last-child { margin-bottom: 0; }
-.lux-product-summary-table small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.5; }
+.lux-product-summary-table {
+  & table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 16px/1.7 var(--lux-page-body); }
+  & th, & td { padding: 14px 18px; border: 1px solid var(--lux-line); vertical-align: top; overflow-wrap: anywhere; }
+  & thead th { background: var(--lux-panel); color: var(--lux-gold); }
+  & th:first-child { width: 26%; }
+  & tbody :is(th, td) { background: var(--lux-panel); color: var(--lux-ink); }
+  & tbody tr:nth-child(even) td { background: var(--lux-raised); }
+  & td p { margin: 0 0 8px; }
+  & td p:last-child { margin-bottom: 0; }
+  & small { display: block; margin-top: 6px; }
+}
 @media (max-width: 640px) {
   .lux-product-specs.is-elixir { grid-template-columns: 1fr; gap: 22px; }
   .lux-product-specs > .lux-product-nutrition { grid-column: auto; }
-  .lux-product-summary-table th, .lux-product-summary-table td { padding: 11px 10px; }
-  .lux-product-summary-table th:first-child { width: 29%; }
+  .lux-product-summary-table {
+    & th, & td { padding: 11px 10px; }
+    & th:first-child { width: 29%; }
+  }
 }
-
 
 /* Table cells keep the same type at every breakpoint and in both reader layouts. */
-html[lang] body .lux-product-summary-table :is(table, th, td, p, span, li, a, strong, em) {
-  font-family: var(--lux-page-body) !important;
-  font-size: 16px !important;
-  line-height: 1.7 !important;
+html[lang] body .lux-product-summary-table {
+  & :is(table, th, td, p, span, li, a, strong, em) {
+    font-family: var(--lux-page-body) !important;
+    font-size: 16px !important;
+    line-height: 1.7 !important;
+  }
+  & small, & small * { font-size: 12px !important; }
 }
-html[lang] body .lux-product-summary-table small,
-html[lang] body .lux-product-summary-table small * { font-size: 12px !important; }
 .lux-product-summary-table,
 .lux-caviar-description > section.lux-product-summary-table { border-top: 0 !important; padding-top: 0; scroll-margin-top: 110px; }
-.lux-product-summary-table::before,
-.lux-product-summary-table::after,
-.lux-product-summary-table h2::before,
-.lux-product-summary-table h2::after { content: none !important; }
-.lux-product-summary-table h2 { border: 0 !important; }
+.lux-product-summary-table {
+  &::before, &::after, & h2::before, & h2::after { content: none !important; }
+  & h2 { border: 0 !important; }
+}
 .lux-product-downloads { align-items: baseline; }
 .lux-product-downloads:has(> .lux-product-jumps) { width: 100%; }
 .lux-product-downloads > a:only-of-type { grid-column: 1 / -1; justify-self: start; }
@@ -187,20 +191,26 @@ html[lang] body .lux-product-downloads .lux-product-jumps a span { font: inherit
 }
 html[lang] body .lux-product-downloads a { min-width: 0; font-size: 16px !important; line-height: 1.5 !important; }
 /* Keep the availability action together, including its generated arrow. */
-html[lang] body .lux-caviar-empty a {
-  display: inline-block !important; width: max-content; max-width: 100%;
-  white-space: nowrap; color: var(--lux-tiffany) !important; border-color: currentColor;
-  transition: color .2s ease, border-color .2s ease;
+html[lang] body .lux-caviar-empty {
+  & a {
+    display: inline-block !important; width: max-content; max-width: 100%;
+    white-space: nowrap; color: var(--lux-tiffany) !important; border-color: currentColor;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  & a * { color: inherit !important; }
+  & a:is(:hover, :focus-visible) { color: var(--lux-gold) !important; }
 }
-html[lang] body .lux-caviar-empty a * { color: inherit !important; }
-html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: var(--lux-gold) !important; }
 :is(.lux-product-story, .lux-product-summary-block):has(+ .lux-product-summary-block) { padding-bottom: 32px; }
-.lux-product-summary-block { width: min(780px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 clamp(56px, 8vw, 110px); }
-.lux-product-summary-block:has(> .lux-product-summary-table) {
-  width: 100%; box-sizing: border-box; background: var(--lux-panel);
-  padding-inline: max(24px, (100% - 780px) / 2);
+.lux-product-summary-block {
+  width: min(780px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 32px 0 clamp(56px, 8vw, 110px);
+  &:has(> .lux-product-summary-table) {
+    width: 100%; box-sizing: border-box; background: var(--lux-panel);
+    padding-inline: max(24px, (100% - 780px) / 2);
+  }
+  & > .lux-product-summary-table { margin-top: 0; }
 }
-.lux-product-summary-block > .lux-product-summary-table { margin-top: 0; }
 .lux-product-summary-table { scroll-margin-top: 150px; }
 .lux-product-overview { position: relative; }
 @media screen {
@@ -218,13 +228,15 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: var(--lu
   background: transparent; color: var(--lux-tiffany); cursor: pointer; overflow-anchor: none;
 }
 .lux-product-overview.is-collapsed + .lux-product-overview-toggle { margin-top: 0; }
-.lux-product-overview-toggle .lux-lucide {
-  width: 28px; height: 28px; fill: none; stroke: currentColor;
-  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+.lux-product-overview-toggle {
+  & .lux-lucide {
+    width: 28px; height: 28px; fill: none; stroke: currentColor;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  &[aria-expanded="true"] .lux-lucide { transform: rotate(180deg); }
+  &:is(:hover, :focus-visible) { border-color: currentColor; background: rgba(129, 216, 208, .1); }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 }
-.lux-product-overview-toggle[aria-expanded="true"] .lux-lucide { transform: rotate(180deg); }
-.lux-product-overview-toggle:is(:hover, :focus-visible) { border-color: currentColor; background: rgba(129, 216, 208, .1); }
-.lux-product-overview-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {
   .lux-product-overview-toggle .lux-lucide { transition: transform .18s ease; }
 }
@@ -243,25 +255,25 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: var(--lu
 .lux-product-faq {
   width: min(780px, calc(100% - 48px)); margin-inline: auto;
   text-align: left; scroll-margin-top: 150px; background: var(--lux-panel);
-}
-.lux-product-faq details { border-top: 1px solid var(--lux-line); }
-.lux-product-faq details:last-child { border-bottom: 1px solid var(--lux-line); }
-.lux-product-faq summary, .lux-product-faq details p { font: 400 16px/1.7 var(--lux-page-body); }
-.lux-product-faq summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: var(--faq-row-padding) 0; cursor: pointer; list-style: none;
-}
-.lux-product-faq details:not([open]) summary:is(:hover, :focus-visible),
-.lux-product-faq details:not([open]) summary:is(:hover, :focus-visible)::after { color: var(--lux-gold); }
-.lux-product-faq details[open] summary { color: var(--lux-tiffany); }
-.lux-product-faq summary::-webkit-details-marker { display: none; }
-.lux-product-faq summary::after {
-  content: ""; flex: none; width: 14px; height: 14px; color: var(--lux-tiffany);
-  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+  & details { border-top: 1px solid var(--lux-line); }
+  & details:last-child { border-bottom: 1px solid var(--lux-line); }
+  & summary, & details p { font: 400 16px/1.7 var(--lux-page-body); }
+  & summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: var(--faq-row-padding) 0; cursor: pointer; list-style: none;
+  }
+  & details:not([open]) summary:is(:hover, :focus-visible),
+  & details:not([open]) summary:is(:hover, :focus-visible)::after { color: var(--lux-gold); }
+  & details[open] summary { color: var(--lux-tiffany); }
+  & summary::-webkit-details-marker { display: none; }
+  & summary::after {
+    content: ""; flex: none; width: 14px; height: 14px; color: var(--lux-tiffany);
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
               linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  }
+  & details[open] summary::after { background-size: 100% 1px, 0 0; }
+  & details p { margin: 0 0 var(--faq-row-padding); color: var(--lux-muted); }
 }
-.lux-product-faq details[open] summary::after { background-size: 100% 1px, 0 0; }
-.lux-product-faq details p { margin: 0 0 var(--faq-row-padding); color: var(--lux-muted); }
 
 .lux-recipe-reader > .lux-cms-prose { padding-inline: calc(clamp(18px, 4vw, 56px) + 24px); text-align: left; }
 .lux-recipe-reader > .lux-cms-prose > :is(h2,h3,h4,p) { text-align: left !important; }
@@ -363,22 +375,15 @@ html[lang] body #lux-product-title .lux-quantity {
 }
 @media (max-width: 680px) {
   html[lang] body .lux-page-hero-content h1.zh-display-title {
-    font-size: clamp(2rem, 11.6vw, 3rem) !important;
-    line-height: 1.17 !important;
     text-wrap: balance;
     overflow-wrap: anywhere;
     margin-bottom: 1rem !important;
-  }
-  html[lang^="en"] body .lux-page-hero-content h1.zh-display-title {
-    font-size: clamp(1.875rem, 10.2vw, 2.75rem) !important;
   }
   html[lang^="zh"] body .lux-page-hero-content h1.zh-display-title:not(:has(br)) {
     font-size: clamp(1.75rem, 9.35vw, 2.75rem) !important;
   }
   html[lang] body :is(.lux-reader-hero-copy,.lux-brand-news-sheet,.lux-reader-body,.lux-reader-layout)
     :is(#lux-article-title,#lux-reader-title) {
-    font-size: clamp(1.875rem, 9.4vw, 2.5rem) !important;
-    line-height: 1.17 !important;
     text-wrap: balance;
     overflow-wrap: anywhere;
     margin-bottom: .75rem !important;

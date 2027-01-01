@@ -36,37 +36,34 @@
 .lux-cert-card-front {
   background: var(--lux-panel);
   text-align: center;
-}
-.lux-cert-card-front::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: linear-gradient(180deg, rgba(16, 17, 17, .08) 15%, rgba(16, 17, 17, .9) 72%);
-}
-.lux-cert-card-front img {
-  position: absolute;
-  inset: 13% 10% auto;
-  z-index: 0;
-  width: 80%;
-  height: 54%;
-  object-fit: contain;
-  filter: grayscale(1) brightness(.9) contrast(1.2);
-  opacity: .28;
-}
-.lux-cert-card-front h5,
-.lux-cert-card-front p {
-  position: relative;
-  z-index: 1;
-}
-.lux-cert-card-front h5 {
-  margin: 0 0 9px;
-  color: var(--lux-ink);
-  font: 700 16px/1.25 var(--lux-page-heading);
-}
-.lux-cert-card-front p {
-  margin: 0;
-  color: var(--lux-muted);
-  font: 500 12px/1.65 var(--lux-page-heading);
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(180deg, rgba(16, 17, 17, .08) 15%, rgba(16, 17, 17, .9) 72%);
+  }
+  & img {
+    position: absolute;
+    inset: 13% 10% auto;
+    z-index: 0;
+    width: 80%;
+    height: 54%;
+    object-fit: contain;
+    filter: grayscale(1) brightness(.9) contrast(1.2);
+    opacity: .28;
+  }
+  & h5, & p {
+    position: relative;
+    z-index: 1;
+  }
+  & h5 {
+    margin: 0 0 9px;
+    color: var(--lux-ink);
+  }
+  & p {
+    margin: 0;
+    color: var(--lux-muted);
+  }
 }
 .lux-cert-card-back {
   justify-content: center;
@@ -86,30 +83,31 @@
   filter: none;
   opacity: 1;
 }
-.lux-cert-card[data-certification="FDA"] .lux-cert-card-front img {
-  z-index: 1;
-  filter: none;
-  opacity: 1;
-}
-.lux-cert-card[data-certification="OU Kosher"] .lux-cert-card-front img {
-  filter: grayscale(1) invert(1) brightness(1.45) contrast(1.15);
-  opacity: .7;
-}
-.lux-cert-card[data-certification="FDA"] .lux-cert-card-back img {
-  max-width: 82%;
-  max-height: 142px;
-}
-.lux-cert-card[data-certification="Excellent Taste 2025"] .lux-cert-card-front img {
-  transform: scale(1.45);
-}
-.lux-cert-card[data-certification="Excellent Taste 2025"] .lux-cert-card-back img {
-  max-width: 82%;
-  max-height: 150px;
-  transform: scale(1.38);
+.lux-cert-card {
+  &[data-certification="FDA"] .lux-cert-card-front img {
+    z-index: 1;
+    filter: none;
+    opacity: 1;
+  }
+  &[data-certification="OU Kosher"] .lux-cert-card-front img {
+    filter: grayscale(1) invert(1) brightness(1.45) contrast(1.15);
+    opacity: .7;
+  }
+  &[data-certification="FDA"] .lux-cert-card-back img {
+    max-width: 82%;
+    max-height: 142px;
+  }
+  &[data-certification="Excellent Taste 2025"] .lux-cert-card-front img {
+    transform: scale(1.45);
+  }
+  &[data-certification="Excellent Taste 2025"] .lux-cert-card-back img {
+    max-width: 82%;
+    max-height: 150px;
+    transform: scale(1.38);
+  }
 }
 .lux-page-hero-subtitle {
   color: var(--lux-muted);
-  font: 300 18px/1.625 var(--lux-page-heading);
 }
 .lux-hero-kicker {
   display: block;
@@ -178,27 +176,29 @@
   margin: 8px 0 4px;
   border-top: 1px solid rgba(223, 193, 141, 0.68);
 }
-.lux-contact-form .relative {
-  transition: border-color .2s ease;
-}
-.lux-contact-form .relative.is-invalid {
-  border-color: var(--lux-line) !important;
-}
-.lux-contact-form .relative:focus-within {
-  border-color: rgba(157, 245, 236, .72);
-}
-.lux-contact-form label {
-  color: var(--lux-ink);
-  transition: color .18s ease, font-weight .18s ease;
-}
-.lux-contact-form :is(input, select, textarea) { color: var(--lux-ink); }
-.lux-contact-form :is(input, textarea)::placeholder { color: var(--lux-muted); opacity: 1; }
-.lux-contact-form select:has(option[value=""]:checked) { color: var(--lux-muted); }
-.lux-contact-form select option { color: var(--lux-ink); }
-.lux-contact-form select option[value=""] { color: var(--lux-muted); }
-.lux-contact-form .relative:focus-within > label {
-  color: var(--lux-ink) !important;
-  font-weight: 700;
+.lux-contact-form {
+  & .relative {
+    transition: border-color .2s ease;
+  }
+  & .relative.is-invalid {
+    border-color: var(--lux-line) !important;
+  }
+  & .relative:focus-within {
+    border-color: rgba(157, 245, 236, .72);
+  }
+  & label {
+    color: var(--lux-ink);
+    transition: color .18s ease, font-weight .18s ease;
+  }
+  & :is(input, select, textarea) { color: var(--lux-ink); }
+  & :is(input, textarea)::placeholder { color: var(--lux-muted); opacity: 1; }
+  & select:has(option[value=""]:checked) { color: var(--lux-muted); }
+  & select option { color: var(--lux-ink); }
+  & select option[value=""] { color: var(--lux-muted); }
+  & .relative:focus-within > label {
+    color: var(--lux-ink) !important;
+    font-weight: 700;
+  }
 }
 .lux-required-icon {
   width: 13px;
@@ -300,12 +300,11 @@
 .lux-contact-service-thumb {
   outline: 1px solid transparent;
   transition: transform .35s ease, filter .35s ease, outline-color .35s ease;
-}
-.lux-contact-service-thumb:hover,
-.lux-contact-service-thumb:focus-visible {
-  transform: scale(1.04);
-  filter: brightness(1.08);
-  outline-color: rgba(129, 216, 208, 0.55);
+  &:hover, &:focus-visible {
+    transform: scale(1.04);
+    filter: brightness(1.08);
+    outline-color: rgba(129, 216, 208, 0.55);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .lux-light-glass-card,
@@ -371,34 +370,35 @@
 }
 .lux-quote-form .relative:focus-within > label { color: var(--lux-ink) !important; }
 .lux-required-star { color: #a23c1b; }
-.lux-quote-form :is(input, select, textarea) {
-  width: 100%;
-  padding: 4px 0 8px;
-  border: 0;
-  background: transparent;
-  color: var(--lux-ink);
-  font: 400 16px/1.5 var(--lux-page-heading);
-  outline: 0;
-}
-.lux-quote-form :is(input, select, textarea):focus { color: var(--lux-ink); }
-.lux-quote-form :is(input, textarea)::placeholder { color: var(--lux-muted); opacity: 1; }
-.lux-quote-form textarea { resize: vertical; }
-.lux-quote-form button[type="submit"] {
-  width: fit-content;
-  padding: 15px 28px;
-  border: 0;
-  background: var(--lux-aqua);
-  color: var(--lux-ui-black);
-  font: 700 12px/1 var(--lux-page-heading);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
-}
-.lux-quote-form button[type="submit"]:hover,
-.lux-quote-form button[type="submit"]:focus-visible {
-  background: var(--lux-aqua);
-  box-shadow: 0 16px 24px -12px rgba(157,245,236,.58);
-  transform: translateY(-2px);
+.lux-quote-form {
+  & :is(input, select, textarea) {
+    width: 100%;
+    padding: 4px 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--lux-ink);
+    font: 400 16px/1.5 var(--lux-page-heading);
+    outline: 0;
+  }
+  & :is(input, select, textarea):focus { color: var(--lux-ink); }
+  & :is(input, textarea)::placeholder { color: var(--lux-muted); opacity: 1; }
+  & textarea { resize: vertical; }
+  & button[type="submit"] {
+    width: fit-content;
+    padding: 15px 28px;
+    border: 0;
+    background: var(--lux-aqua);
+    color: var(--lux-ui-black);
+    font: 700 12px/1 var(--lux-page-heading);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
+  }
+  & button[type="submit"]:hover, & button[type="submit"]:focus-visible {
+    background: var(--lux-aqua);
+    box-shadow: 0 16px 24px -12px rgba(157,245,236,.58);
+    transform: translateY(-2px);
+  }
 }
 .lux-quote-submit {
   position: relative;
@@ -497,8 +497,7 @@ button.lux-wx-contact { margin: -12px 0 24px; color: var(--lux-tiffany); }
 @media (max-height: 660px) {
   .lux-wx-open .lux-footer-modal-panel { padding: 14px 20px; }
   .lux-wx-open .lux-footer-modal-close { margin-bottom: 4px; }
-  .lux-wx-open .lux-footer-modal-body h2 { margin-bottom: 6px; font-size: 22px !important; }
-  .lux-wx-open .lux-footer-modal-body p { font-size: 15px !important; line-height: 1.35 !important; }
+  .lux-wx-open .lux-footer-modal-body h2 { margin-bottom: 6px; }
   .lux-wx-open .lux-footer-qr { margin-top: 6px; width: min(230px, 100%); }
 }
 .lux-wx-id {
@@ -567,8 +566,6 @@ html[lang^="en"] .lux-contact-choice-note { font-family: var(--lux-en-body); }
   max-width: 620px;
   margin: 0;
   color: rgba(229,226,225,.52);
-  font-size: 12px;
-  line-height: 1.6;
 }
 .lux-quote-submit .lux-contact-feedback {
   position: absolute;

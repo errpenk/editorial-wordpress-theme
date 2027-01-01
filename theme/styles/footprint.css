@@ -101,7 +101,6 @@
 .lux-footprint-heading small,
 .lux-footprint-card summary small {
   color: var(--lux-tiffany);
-  font: 700 11px/1.4 var(--lux-page-heading);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -197,18 +196,20 @@
     linear-gradient(to bottom, var(--lux-paper) 0%, rgba(19,19,19,.2) 16%, rgba(19,19,19,.32) 56%, rgba(19,19,19,.78) 86%, var(--lux-paper) 100%),
     rgba(0,0,0,.2);
 }
-.lux-products-main > .lux-dark-photo-block.lux-photo-fade-bottom::after {
-  z-index: 1;
-  background:
-    linear-gradient(to bottom, rgba(19,19,19,.78) 0%, rgba(19,19,19,.28) 18%, rgba(19,19,19,.5) 58%, var(--lux-paper) 86%, var(--lux-paper) 100%),
-    rgba(0,0,0,.28);
-}
-.lux-products-main > .lux-dark-photo-block > *:not(.lux-dark-photo-bg) {
-  z-index: 2;
-}
-.lux-products-main > .lux-dark-photo-block > .lux-dark-photo-bg,
-.lux-products-main > .lux-dark-photo-block:hover > .lux-dark-photo-bg {
-  transform: none;
+.lux-products-main {
+  & > .lux-dark-photo-block.lux-photo-fade-bottom::after {
+    z-index: 1;
+    background:
+      linear-gradient(to bottom, rgba(19,19,19,.78) 0%, rgba(19,19,19,.28) 18%, rgba(19,19,19,.5) 58%, var(--lux-paper) 86%, var(--lux-paper) 100%),
+      rgba(0,0,0,.28);
+  }
+  & > .lux-dark-photo-block > *:not(.lux-dark-photo-bg) {
+    z-index: 2;
+  }
+  & > .lux-dark-photo-block > .lux-dark-photo-bg,
+  & > .lux-dark-photo-block:hover > .lux-dark-photo-bg {
+    transform: none;
+  }
 }
 .lux-photo-fade-bottom::after {
   background:
@@ -241,32 +242,32 @@ header:has(.lux-hero-fade-both) {
   overflow: hidden;
   isolation: isolate;
   background: var(--lux-panel);
-}
-.lux-card-photo > * {
-  position: relative;
-  z-index: 1;
-}
-.lux-card-photo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: var(--lux-card-bg) center / cover;
-  opacity: .2;
-  filter: grayscale(1) contrast(1.08);
-  transform: scale(1.03);
-  transition: opacity .35s ease, transform .7s ease;
-}
-.lux-card-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: rgba(0,0,0,.58);
-}
-.lux-card-photo:hover::before {
-  opacity: .34;
-  transform: scale(1.07);
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--lux-card-bg) center / cover;
+    opacity: .2;
+    filter: grayscale(1) contrast(1.08);
+    transform: scale(1.03);
+    transition: opacity .35s ease, transform .7s ease;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: rgba(0,0,0,.58);
+  }
+  &:hover::before {
+    opacity: .34;
+    transform: scale(1.07);
+  }
 }
 .lux-card-photo-one { --lux-card-bg: var(--lux-bg-food-safety, none); }
 .lux-card-photo-two { --lux-card-bg: var(--lux-bg-retail-standards, none); }

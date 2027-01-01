@@ -45,12 +45,10 @@
 .lux-recipe-intro :is(h1, h2) {
   margin: 18px 0 26px;
   color: var(--lux-ink);
-  font: 700 clamp(46px, 6vw, 82px)/.98 var(--lux-page-heading);
 }
 .lux-recipe-intro > p {
   margin: 0;
   color: var(--lux-muted);
-  font: 400 17px/1.75 var(--lux-page-heading);
 }
 @media (min-width: 841px) {
   .lux-recipe-reader > .lux-reader-hero {
@@ -104,7 +102,6 @@
 .lux-recipe-nutrition :is(h2, h3) {
   margin: 12px 0 28px;
   color: var(--lux-gold);
-  font: 700 clamp(30px, 4vw, 48px)/1.05 var(--lux-page-heading);
 }
 .lux-recipe-ingredients {
   align-self: start;
@@ -117,7 +114,6 @@
 .lux-recipe-ingredients > p {
   margin: 0 0 28px;
   color: var(--lux-muted);
-  font: 400 15px/1.7 var(--lux-page-heading);
 }
 .lux-recipe-ingredients ul,
 .lux-recipe-method ol {
@@ -154,29 +150,29 @@
   margin: 0 clamp(18px, 4vw, 56px);
   padding: 38px 0 0;
   border-top: 1px solid var(--lux-line);
-}
-.lux-recipe-nutrition header {
-  display: flex;
-  align-items: baseline;
-}
-.lux-recipe-nutrition :is(h2, h3) {
-  margin-top: 0;
-}
-.lux-recipe-nutrition dl {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0;
-  background: var(--lux-line);
-}
-.lux-recipe-nutrition dl div {
-  padding: 24px;
-  background: var(--lux-raised);
-}
-.lux-recipe-nutrition dd {
-  margin: 0;
-  color: var(--lux-ink);
-  font: 700 16px/1.45 var(--lux-page-heading);
+  & header {
+    display: flex;
+    align-items: baseline;
+  }
+  & :is(h2, h3) {
+    margin-top: 0;
+  }
+  & dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    background: var(--lux-line);
+  }
+  & dl div {
+    padding: 24px;
+    background: var(--lux-raised);
+  }
+  & dd {
+    margin: 0;
+    color: var(--lux-ink);
+    font: 700 16px/1.45 var(--lux-page-heading);
+  }
 }
 .lux-recipe-nutrition-note {
   margin: 0 0 1.5rem;
@@ -192,26 +188,32 @@
   gap: 1px;
   margin: 28px clamp(18px, 4vw, 56px) 0;
   background: var(--lux-line);
+  & div {
+    padding: 22px 24px;
+    background: var(--lux-raised);
+  }
+  & dt {
+    color: var(--lux-muted);
+    font: 700 11px/1.3 var(--lux-page-heading);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  & dd {
+    margin: 7px 0 0;
+    color: var(--lux-ink);
+    font: 400 14px/1.6 var(--lux-page-heading);
+  }
 }
-.lux-recipe-details div {
-  padding: 22px 24px;
-  background: var(--lux-raised);
+.lux-recipe-product-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lux-tiffany);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  &:hover, &:focus-visible { color: var(--lux-tiffany); }
+  & .lux-lucide { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 }
-.lux-recipe-details dt {
-  color: var(--lux-muted);
-  font: 700 11px/1.3 var(--lux-page-heading);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.lux-recipe-details dd {
-  margin: 7px 0 0;
-  color: var(--lux-ink);
-  font: 400 14px/1.6 var(--lux-page-heading);
-}
-.lux-recipe-product-link { display: inline-flex; align-items: center; gap: 8px; color: var(--lux-tiffany); text-decoration: underline; text-underline-offset: 4px; }
-.lux-recipe-product-link:hover,
-.lux-recipe-product-link:focus-visible { color: var(--lux-tiffany); }
-.lux-recipe-product-link .lux-lucide { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .lux-reader-article-links { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 44px; }
 .lux-reader-inline-links { margin-bottom: 44px; }
 .lux-recipe-topic-grid {
@@ -222,23 +224,21 @@
 .lux-recipe-topic-card {
   min-width: 0;
   cursor: pointer;
+  & .lux-reader-cover-art {
+    position: relative;
+    min-height: 360px;
+    border: 1px solid rgba(0,106,100,.2);
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  & .lux-reader-cover-art strong { font-size: clamp(36px, 6vw, 72px); }
+  & .lux-reader-cta { position: absolute; right: 24px; bottom: 24px; }
+  & h3 {
+    margin: 22px 0 8px;
+    color: var(--lux-ink);
+  }
+  & p { margin: 0; color: var(--lux-muted); }
+  &:hover .lux-reader-cover-art, &:focus-within .lux-reader-cover-art { transform: translateY(-4px); box-shadow: 0 18px 42px rgba(12,27,26,.16); }
 }
-.lux-recipe-topic-card .lux-reader-cover-art {
-  position: relative;
-  min-height: 360px;
-  border: 1px solid rgba(0,106,100,.2);
-  transition: transform .35s ease, box-shadow .35s ease;
-}
-.lux-recipe-topic-card .lux-reader-cover-art strong { font-size: clamp(36px, 6vw, 72px); }
-.lux-recipe-topic-card .lux-reader-cta { position: absolute; right: 24px; bottom: 24px; }
-.lux-recipe-topic-card h3 {
-  margin: 22px 0 8px;
-  color: var(--lux-ink);
-  font: 600 clamp(26px, 3vw, 42px)/1.1 var(--lux-page-heading);
-}
-.lux-recipe-topic-card p { margin: 0; color: var(--lux-muted); font: 400 15px/1.7 var(--lux-page-heading); }
-.lux-recipe-topic-card:hover .lux-reader-cover-art,
-.lux-recipe-topic-card:focus-within .lux-reader-cover-art { transform: translateY(-4px); box-shadow: 0 18px 42px rgba(12,27,26,.16); }
 .lux-reader-quote {
   width: auto;
   margin: 42px 0;
@@ -260,7 +260,6 @@
   padding-top: 16px;
   border-top: 1px solid var(--lux-line);
   color: var(--lux-muted);
-  font: 400 14px/1.5 var(--lux-page-heading);
   letter-spacing: 0;
 }
 @media (max-width: 980px) {
@@ -274,7 +273,6 @@
 .lux-reader-pull p {
   margin: 0;
   color: var(--lux-muted);
-  font: inherit !important;
 }
 .lux-seasonal-reader .lux-reader-pull > p {
   display: -webkit-box;
@@ -336,8 +334,6 @@
 .lux-reader-related h3 {
   margin: 0 0 20px;
   color: var(--lux-ink);
-  font: 400 30px/1 var(--lux-page-heading);
-  letter-spacing: 0;
 }
 .lux-reader-related-grid {
   display: grid;
@@ -390,7 +386,6 @@
 }
 .lux-reader-related-grid strong {
   color: var(--lux-ink);
-  font: 600 15px/1.35 var(--lux-page-heading);
   letter-spacing: 0;
 }
 .lux-reader-related-cta,
@@ -470,30 +465,26 @@
 .lux-reader-archive h2 {
   margin: 0;
   color: var(--lux-ink);
-  font: 400 clamp(36px, 5vw, 58px)/1.1 var(--lux-page-heading);
-  letter-spacing: 0;
 }
 .lux-reader-archive-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
+  & button {
+    color: var(--lux-muted);
+    font: 700 11px/1.4 var(--lux-page-heading);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    border: 0;
+    background: transparent;
+    padding: 5px 0;
+    transition: color .18s ease;
+  }
+  & button:hover, & button:focus-visible, & button.is-active {
+    color: var(--lux-tiffany);
+  }
+  & button:focus-visible { outline: 1px solid var(--lux-tiffany); outline-offset: 4px; }
 }
-.lux-reader-archive-tabs button {
-  color: var(--lux-muted);
-  font: 700 11px/1.4 var(--lux-page-heading);
-  letter-spacing: 0;
-  text-transform: uppercase;
-  border: 0;
-  background: transparent;
-  padding: 5px 0;
-  transition: color .18s ease;
-}
-.lux-reader-archive-tabs button:hover,
-.lux-reader-archive-tabs button:focus-visible,
-.lux-reader-archive-tabs button.is-active {
-  color: var(--lux-tiffany);
-}
-.lux-reader-archive-tabs button:focus-visible { outline: 1px solid var(--lux-tiffany); outline-offset: 4px; }
 .lux-journal-season-card > :is(span, p),
 .lux-reader-archive-card .lux-reader-archive-copy > :is(span, small) { display: none; }
 .lux-reader-archive-grid {
@@ -509,16 +500,15 @@
   text-align: left;
   color: var(--lux-ink);
   transition: transform .22s ease;
-}
-.lux-reader-archive-card:hover,
-.lux-reader-archive-card:focus-visible {
-  transform: translateY(-3px);
-}
-.lux-reader-archive-card:active {
-  transform: scale(.99);
-}
-.lux-reader-archive-card[hidden] {
-  display: none !important;
+  &:hover, &:focus-visible {
+    transform: translateY(-3px);
+  }
+  &:active {
+    transform: scale(.99);
+  }
+  &[hidden] {
+    display: none !important;
+  }
 }
 .lux-reader-archive-media {
   position: relative;
@@ -536,18 +526,19 @@
   opacity: 0;
   transition: opacity .22s ease;
 }
-.lux-reader-archive-card img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: var(--lux-story-card-position, center) !important;
-  filter: saturate(.9) contrast(1.02);
-  transition: filter .55s ease, transform .7s ease;
-}
-.lux-reader-archive-card:hover img,
-.lux-reader-archive-card:focus-visible img {
-  filter: saturate(1) contrast(1.04);
-  transform: scale(1.04);
+.lux-reader-archive-card {
+  & img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: var(--lux-story-card-position, center) !important;
+    filter: saturate(.9) contrast(1.02);
+    transition: filter .55s ease, transform .7s ease;
+  }
+  &:hover img, &:focus-visible img {
+    filter: saturate(1) contrast(1.04);
+    transform: scale(1.04);
+  }
 }
 .lux-reader-archive-media:hover::after,
 .lux-reader-archive-card:focus-visible .lux-reader-archive-media::after {
@@ -561,19 +552,20 @@
   letter-spacing: 0;
   text-transform: uppercase;
 }
-.lux-reader-archive-card strong {
-  display: block;
-  margin: 7px 0;
-  color: var(--lux-ink) !important;
-  font: 400 22px/1.25 var(--lux-page-heading);
-  font-size: 18px !important;
-  line-height: 1.4 !important;
-  letter-spacing: 0;
-  transition: color .18s ease;
-}
-.lux-reader-archive-card:hover strong,
-.lux-reader-archive-card:focus-visible strong {
-  color: var(--lux-ink);
+.lux-reader-archive-card {
+  & strong {
+    display: block;
+    margin: 7px 0;
+    color: var(--lux-ink) !important;
+    font: 400 22px/1.25 var(--lux-page-heading);
+    font-size: 18px !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0;
+    transition: color .18s ease;
+  }
+  &:hover strong, &:focus-visible strong {
+    color: var(--lux-ink);
+  }
 }
 @media (max-width: 840px) {
   .lux-reader {
@@ -595,13 +587,6 @@
   .lux-reader-meta-grid {
     gap: 8px;
     margin-bottom: 24px;
-  }
-  .lux-reader-hero-copy :is(h1, h2) {
-    font-size: clamp(42px, 15vw, 72px) !important;
-    line-height: .92 !important;
-  }
-  .lux-reader-summary {
-    font-size: 17px !important;
   }
   .lux-reader-cover img {
     min-height: 320px;
@@ -628,9 +613,6 @@
   .lux-reader-archive-tabs {
     gap: 16px;
   }
-  .lux-reader-layout .lux-reader-copy p {
-    font-size: 17px !important;
-  }
   .lux-reader-quote {
     font-size: 28px !important;
   }
@@ -646,10 +628,7 @@
   .lux-recipe-body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .lux-recipe-hero img {
-    min-height: 0;
-    aspect-ratio: 3 / 2;
-  }
+  .lux-recipe-hero img,
   .lux-recipe-hero .lux-reader-cover-art {
     min-height: 0;
     aspect-ratio: 3 / 2;

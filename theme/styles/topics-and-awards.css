@@ -5,10 +5,9 @@
   color: var(--lux-ink);
   overflow: hidden;
   isolation: isolate;
-}
-.lux-home-topic-preview::before,
-.lux-home-topic-preview::after {
-  display: none;
+  &::before, &::after {
+    display: none;
+  }
 }
 .lux-home-topic-preview-inner {
   position: relative;
@@ -16,34 +15,31 @@
   width: min(1280px, 100%);
   margin-inline: auto;
 }
-.lux-home-topic-preview header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, .92fr);
-  align-items: start;
-  gap: 16px clamp(48px, 8vw, 118px);
-  margin-bottom: 42px;
-}
-.lux-home-topic-preview header > span {
-  grid-column: 1 / -1;
-  color: var(--lux-tiffany);
-  font: 700 12px/1.4 var(--lux-page-heading);
-  letter-spacing: .22em;
-}
-.lux-home-topic-preview h2 {
-  margin: 0;
-  color: var(--lux-gold);
-  font-family: var(--lux-page-heading);
-  font-size: clamp(36px, 4vw, 56px);
-  line-height: 1.08;
-  font-weight: 500;
-}
-.lux-home-topic-preview h2 em { color: var(--lux-gold); font-style: normal; }
-.lux-home-topic-preview header p {
-  max-width: 600px;
-  margin: 0;
-  padding-top: 4px;
-  color: var(--lux-muted);
-  font: 400 17px/1.75 var(--lux-zh-body, var(--lux-en-body));
+.lux-home-topic-preview {
+  & header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, .92fr);
+    align-items: start;
+    gap: 16px clamp(48px, 8vw, 118px);
+    margin-bottom: 42px;
+  }
+  & header > span {
+    grid-column: 1 / -1;
+    color: var(--lux-tiffany);
+    font: 700 12px/1.4 var(--lux-page-heading);
+    letter-spacing: .22em;
+  }
+  & h2 {
+    margin: 0;
+    color: var(--lux-gold);
+  }
+  & h2 em { color: var(--lux-gold); font-style: normal; }
+  & header p {
+    max-width: 600px;
+    margin: 0;
+    padding-top: 4px;
+    color: var(--lux-muted);
+  }
 }
 .lux-home-topic-grid {
   position: relative;
@@ -72,87 +68,82 @@
   transition: border-color .25s ease, border-radius .25s ease;
   border-radius: 0;
   overflow: hidden;
-}
-.lux-topic-preview-card::before {
-  display: none;
-}
-.lux-topic-preview-card figure {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  background: var(--lux-panel);
-}
-.lux-topic-preview-card figure img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .35s ease;
-}
-.lux-topic-preview-card > div {
-  position: relative;
-  min-height: 190px;
-  padding: 24px 78px 26px 26px;
-}
-.lux-topic-preview-card > div > span {
-  display: block;
-  margin-bottom: 16px;
-  color: var(--lux-tiffany);
-  font: 700 11px/1.4 var(--lux-page-heading);
-  letter-spacing: .18em;
-}
-.lux-topic-preview-card > div > h3 {
-  margin: 0 0 10px;
-  color: var(--lux-ink);
-  font: 500 clamp(26px, 2.7vw, 38px)/1.1 var(--lux-page-heading);
-}
-.lux-topic-preview-card > div > p {
-  max-width: 620px;
-  margin: 0;
-  color: var(--lux-muted);
-  font: 400 15px/1.65 var(--lux-zh-body, var(--lux-en-body));
-}
-.lux-topic-preview-card > div > b {
-  position: absolute;
-  right: 24px;
-  bottom: 24px;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid var(--lux-tiffany);
-  color: var(--lux-ui-black);
-  background: var(--lux-aqua);
-  font-size: 0;
-  border-radius: 50%;
-  transition: transform .25s ease, color .25s ease, border-color .25s ease, background .25s ease;
-}
-.lux-topic-preview-card > div > b i {
-  margin: 0;
-  width: 18px;
-  height: 18px;
-}
-.lux-topic-preview-card > div > b svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.lux-topic-preview-card:hover,
-.lux-topic-preview-card:focus-visible {
-  transform: none;
-  border-color: var(--lux-champagne);
-  border-radius: 22px;
-  box-shadow: none;
-}
-.lux-topic-preview-card:hover figure img,
-.lux-topic-preview-card:focus-visible figure img {
-  transform: scale(1.025);
-}
-.lux-topic-preview-card:hover > div > b,
-.lux-topic-preview-card:focus-visible > div > b {
-  transform: scale(1.09);
-  border-color: var(--lux-champagne);
-  color: var(--lux-ui-black);
-  background: var(--lux-champagne);
+  &::before {
+    display: none;
+  }
+  & figure {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    background: var(--lux-panel);
+  }
+  & figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+  }
+  & > div {
+    position: relative;
+    min-height: 190px;
+    padding: 24px 78px 26px 26px;
+  }
+  & > div > span {
+    display: block;
+    margin-bottom: 16px;
+    color: var(--lux-tiffany);
+    font: 700 11px/1.4 var(--lux-page-heading);
+    letter-spacing: .18em;
+  }
+  & > div > h3 {
+    margin: 0 0 10px;
+    color: var(--lux-ink);
+  }
+  & > div > p {
+    max-width: 620px;
+    margin: 0;
+    color: var(--lux-muted);
+  }
+  & > div > b {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid var(--lux-tiffany);
+    color: var(--lux-ui-black);
+    background: var(--lux-aqua);
+    font-size: 0;
+    border-radius: 50%;
+    transition: transform .25s ease, color .25s ease, border-color .25s ease, background .25s ease;
+  }
+  & > div > b i {
+    margin: 0;
+    width: 18px;
+    height: 18px;
+  }
+  & > div > b svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  &:hover, &:focus-visible {
+    transform: none;
+    border-color: var(--lux-champagne);
+    border-radius: 22px;
+    box-shadow: none;
+  }
+  &:hover figure img, &:focus-visible figure img {
+    transform: scale(1.025);
+  }
+  &:hover > div > b, &:focus-visible > div > b {
+    transform: scale(1.09);
+    border-color: var(--lux-champagne);
+    color: var(--lux-ui-black);
+    background: var(--lux-champagne);
+  }
 }
 section[data-recipe-panel][hidden] { display: none !important; }
 #italian-flavor-recipes,
@@ -167,9 +158,11 @@ section[data-recipe-panel] {
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 48px 20px;
 }
-.lux-olive-recipe-stories { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.lux-olive-recipe-stories article { display: flex; flex-direction: column; }
-.lux-olive-recipe-stories figure { order: -1; width: 100%; }
+.lux-olive-recipe-stories {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  & article { display: flex; flex-direction: column; }
+  & figure { order: -1; width: 100%; }
+}
 .lux-recipe-theme, .lux-olive-recipe-editorial {
   padding: 64px 20px;
   color: #111;
@@ -185,37 +178,41 @@ section[data-recipe-panel] {
 .lux-olive-recipe-stories article, .lux-recipe-theme-grid article {
   cursor: pointer; min-width: 0; color: #111; background: white;
 }
-.lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) figure {
-  position: relative; margin: 0; overflow: hidden; aspect-ratio: 4/3; background: #ebebed;
+.lux-recipe-anchor {
+  & :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) figure {
+    position: relative; margin: 0; overflow: hidden; aspect-ratio: 4/3; background: #ebebed;
+  }
+  & :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) img {
+    display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .36s;
+  }
+  & :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) article:is(:hover,:focus-within) img { transform: scale(1.025); }
+  & :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) article > div { padding-top: 16px; }
 }
-.lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) img {
-  display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .36s;
-}
-.lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) article:is(:hover,:focus-within) img { transform: scale(1.025); }
-.lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) article > div { padding-top: 16px; }
 @layer lux-studio {
   #italian-flavor-recipes p { color: #444 !important; }
   #italian-flavor-recipes p a { color: #00645e !important; }
-  .lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) article > div > span {
-    display: block !important; color: var(--lux-gold) !important; text-align: left !important;
-    font: 400 12px/16px var(--lux-sans) !important; letter-spacing: .2px !important;
+  .lux-recipe-anchor {
+    & :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) article > div > span {
+      display: block !important; color: var(--lux-gold) !important; text-align: left !important;
+      font: 400 12px/16px var(--lux-sans) !important; letter-spacing: .2px !important;
+    }
+    & :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) h3 {
+      margin: 6px 0 8px; font: 500 var(--lux-sub-size,20px)/1.25 var(--lux-sans) !important;
+      text-align: left !important; letter-spacing: 0 !important;
+    }
+    & :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) p {
+      margin: 0; color: #444 !important; font: 400 14px/20px var(--lux-sans) !important; text-align: left !important;
+    }
+    & :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) .lux-reader-cta {
+      position: static !important; display: inline-flex !important; justify-content: flex-start;
+      margin-top: 12px !important;
+      font: 500 14px/18px var(--lux-sans) !important; text-transform: none; letter-spacing: 0 !important;
+      color: #111 !important; background: transparent !important; border: 0 !important; padding: 10px 0 !important;
+      text-decoration: none !important; transform: none !important;
+      opacity: 1 !important; pointer-events: auto !important;
+    }
+    & article:is(:hover,:focus-within) .lux-reader-cta { color: var(--lux-tiffany) !important; }
   }
-  .lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) h3 {
-    margin: 6px 0 8px; font: 500 var(--lux-sub-size,20px)/1.25 var(--lux-sans) !important;
-    text-align: left !important; letter-spacing: 0 !important;
-  }
-  .lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) p {
-    margin: 0; color: #444 !important; font: 400 14px/20px var(--lux-sans) !important; text-align: left !important;
-  }
-  .lux-recipe-anchor :is(.lux-olive-recipe-stories,.lux-recipe-theme-grid) .lux-reader-cta {
-    position: static !important; display: inline-flex !important; justify-content: flex-start;
-    margin-top: 12px !important;
-    font: 500 14px/18px var(--lux-sans) !important; text-transform: none; letter-spacing: 0 !important;
-    color: #111 !important; background: transparent !important; border: 0 !important; padding: 10px 0 !important;
-    text-decoration: none !important; transform: none !important;
-    opacity: 1 !important; pointer-events: auto !important;
-  }
-  .lux-recipe-anchor article:is(:hover,:focus-within) .lux-reader-cta { color: var(--lux-tiffany) !important; }
 }
 @media (max-width:767px) {
   .lux-olive-recipe-stories, .lux-recipe-theme-grid { grid-template-columns: 1fr; gap: 32px; }
@@ -237,25 +234,24 @@ section[data-recipe-panel] {
   gap: clamp(20px, 4vw, 64px);
   max-width: 920px;
   margin: 0 auto clamp(48px, 6vw, 78px);
-}
-.lux-cert-brand-row > * {
-  display: grid;
-  min-width: 0;
-  height: 88px;
-  place-items: center;
-}
-.lux-cert-brand-row img {
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: 76px;
-  object-fit: contain;
-  transition: opacity .25s ease, transform .25s ease;
-}
-.lux-cert-brand-row a:hover img,
-.lux-cert-brand-row a:focus-visible img {
-  opacity: .72;
-  transform: translateY(-3px);
+  & > * {
+    display: grid;
+    min-width: 0;
+    height: 88px;
+    place-items: center;
+  }
+  & img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 76px;
+    object-fit: contain;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  & a:hover img, & a:focus-visible img {
+    opacity: .72;
+    transform: translateY(-3px);
+  }
 }
 .lux-cert-awards > header {
   max-width: 940px;
@@ -270,16 +266,10 @@ section[data-recipe-panel] {
 .lux-cert-awards h2 {
   margin: 0 0 18px;
   color: var(--lux-ink);
-  font: 400 48px/56px var(--lux-page-heading);
-}
-html[lang^="zh"] .lux-cert-awards h2 {
-  font-family: var(--lux-zh-headline) !important;
-  font-weight: 700 !important;
 }
 .lux-cert-awards header p {
   margin: 0;
   color: var(--lux-muted);
-  font: 400 16px/1.75 var(--lux-page-heading);
 }
 .lux-cert-partner-intro {
   display: grid;
@@ -293,16 +283,15 @@ html[lang^="zh"] .lux-cert-awards h2 {
   display: grid;
   aspect-ratio: 1;
   place-items: center;
-}
-.lux-cert-partner-logo img {
-  width: 100%;
-  height: auto;
-  transition: opacity .25s ease, transform .25s ease;
-}
-.lux-cert-partner-logo:hover img,
-.lux-cert-partner-logo:focus-visible img {
-  opacity: .72;
-  transform: translateY(-3px);
+  & img {
+    width: 100%;
+    height: auto;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  &:hover img, &:focus-visible img {
+    opacity: .72;
+    transform: translateY(-3px);
+  }
 }
 .lux-cert-awards header p a {
   color: var(--lux-tiffany);
@@ -333,55 +322,53 @@ html[lang^="zh"] .lux-cert-awards h2 {
   overflow: hidden;
   contain: layout paint;
   background: var(--lux-panel);
+  & figure {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 330px;
+    max-height: 390px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    margin: 0 -12px;
+    border: 10px solid #292929;
+    background: #fff;
+    box-shadow: 0 20px 42px rgba(0, 0, 0, .22);
+    transition: flex-grow .45s cubic-bezier(.2,.75,.25,1), transform .45s cubic-bezier(.2,.75,.25,1), box-shadow .25s ease;
+    cursor: zoom-in;
+  }
+  & figure:first-child {
+    transform: translateY(34px);
+  }
+  & figure:nth-child(2) {
+    z-index: 2;
+    flex-grow: 1.22;
+    transform: translateY(-18px);
+  }
+  & figure:last-child {
+    z-index: 1;
+    transform: translateY(34px);
+  }
+  & figure:hover, & figure:focus-within {
+    z-index: 5;
+    flex-grow: 2.35;
+    transform: translateY(-16px) scale(1.025);
+    box-shadow: 0 30px 58px rgba(0, 0, 0, .32);
+  }
+  & > figure > a, & button {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    padding: clamp(18px, 2.5vw, 38px);
+    place-items: center;
+    background:
+      linear-gradient(#d9d9d9, #d9d9d9) center 18% / 52% 2px no-repeat,
+      repeating-linear-gradient(to bottom, transparent 0 15px, #ececec 15px 17px) center 66% / 70% 30% no-repeat,
+      #fff;
+    cursor: zoom-in;
+  }
+  & > figure > a { padding: 0; }
 }
-.lux-cert-award-stack figure {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 330px;
-  max-height: 390px;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  margin: 0 -12px;
-  border: 10px solid #292929;
-  background: #fff;
-  box-shadow: 0 20px 42px rgba(0, 0, 0, .22);
-  transition: flex-grow .45s cubic-bezier(.2,.75,.25,1), transform .45s cubic-bezier(.2,.75,.25,1), box-shadow .25s ease;
-  cursor: zoom-in;
-}
-.lux-cert-award-stack figure:first-child {
-  transform: translateY(34px);
-}
-.lux-cert-award-stack figure:nth-child(2) {
-  z-index: 2;
-  flex-grow: 1.22;
-  transform: translateY(-18px);
-}
-.lux-cert-award-stack figure:last-child {
-  z-index: 1;
-  transform: translateY(34px);
-}
-.lux-cert-award-stack figure:hover,
-.lux-cert-award-stack figure:focus-within {
-  z-index: 5;
-  flex-grow: 2.35;
-  transform: translateY(-16px) scale(1.025);
-  box-shadow: 0 30px 58px rgba(0, 0, 0, .32);
-}
-.lux-cert-award-stack > figure > a,
-.lux-cert-award-stack button {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  padding: clamp(18px, 2.5vw, 38px);
-  place-items: center;
-  background:
-    linear-gradient(#d9d9d9, #d9d9d9) center 18% / 52% 2px no-repeat,
-    repeating-linear-gradient(to bottom, transparent 0 15px, #ececec 15px 17px) center 66% / 70% 30% no-repeat,
-    #fff;
-  cursor: zoom-in;
-}
-.lux-cert-award-stack > figure > a { padding: 0; }
 .lux-cert-award-dialog {
   width: min(880px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
@@ -391,26 +378,26 @@ html[lang^="zh"] .lux-cert-awards h2 {
   overflow: hidden;
   background: var(--lux-panel);
   color: var(--lux-ink);
-}
-.lux-cert-award-dialog::backdrop { background: rgba(0, 0, 0, .82); }
-.lux-cert-award-dialog img {
-  width: 100%;
-  max-height: calc(100dvh - 120px);
-  object-fit: contain;
-  background: #fff;
-}
-.lux-cert-award-dialog button {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff;
-  color: #111;
-  font-size: 28px;
+  &::backdrop { background: rgba(0, 0, 0, .82); }
+  & img {
+    width: 100%;
+    max-height: calc(100dvh - 120px);
+    object-fit: contain;
+    background: #fff;
+  }
+  & button {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    font-size: 28px;
+  }
 }
 .lux-cert-award-stack img {
   width: 100%;
@@ -452,27 +439,25 @@ html[lang^="zh"] .lux-cert-awards h2 {
     min-height: 205px;
     max-height: 205px;
     padding: 18px 5px;
+    & figure {
+      width: auto;
+      height: auto;
+      max-height: 170px;
+      margin: 0 -3px;
+      border-width: 4px;
+    }
+    & figure:first-child, & figure:last-child { transform: translateY(14px); }
+    & figure:nth-child(2) {
+      z-index: 3;
+      flex-grow: 1.45;
+      transform: translateY(-8px);
+    }
+    & figure:hover, & figure:focus-within {
+      flex-grow: 2.8;
+      transform: translateY(-6px) scale(1.02);
+    }
+    & button { padding: 8px; }
   }
-  .lux-cert-award-stack figure {
-    width: auto;
-    height: auto;
-    max-height: 170px;
-    margin: 0 -3px;
-    border-width: 4px;
-  }
-  .lux-cert-award-stack figure:first-child,
-  .lux-cert-award-stack figure:last-child { transform: translateY(14px); }
-  .lux-cert-award-stack figure:nth-child(2) {
-    z-index: 3;
-    flex-grow: 1.45;
-    transform: translateY(-8px);
-  }
-  .lux-cert-award-stack figure:hover,
-  .lux-cert-award-stack figure:focus-within {
-    flex-grow: 2.8;
-    transform: translateY(-6px) scale(1.02);
-  }
-  .lux-cert-award-stack button { padding: 8px; }
   .lux-cert-brand-row {
     gap: 8px;
     margin-bottom: 42px;
@@ -493,8 +478,4 @@ html[lang^="zh"] .lux-cert-awards h2 {
     margin: 0 auto 20px;
   }
   .lux-cert-partner-intro > div { order: 3; text-align: left; }
-  .lux-cert-awards h2 {
-    font-size: 40px;
-    line-height: 48px;
-  }
 }

@@ -169,21 +169,23 @@
 .lux-header {
   background: #fff;
 }
-.lux-cert-network-story blockquote {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  color: #f5f3ee;
-}
-.lux-cert-network-story blockquote::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: rgba(2, 8, 8, .78);
-}
-.lux-cert-network-story blockquote footer span {
-  color: var(--lux-tiffany);
+.lux-cert-network-story {
+  & blockquote {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #f5f3ee;
+  }
+  & blockquote::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: rgba(2, 8, 8, .78);
+  }
+  & blockquote footer span {
+    color: var(--lux-tiffany);
+  }
 }
 .lux-about-lightbox,
 .lux-partnership-lightbox {
@@ -351,20 +353,19 @@ input[type="search"]::-webkit-search-decoration {
   opacity: 0;
   pointer-events: none;
   transition: opacity .18s ease, background-color .18s ease;
-}
-.lux-search-clear.is-visible {
-  opacity: .82;
-  pointer-events: auto;
-}
-.lux-search-clear:hover,
-.lux-search-clear:focus-visible {
-  background: #fff;
-  opacity: 1;
-  outline: 1px solid currentColor;
-}
-.lux-search-clear .lux-lucide {
-  width: 18px;
-  height: 18px;
+  &.is-visible {
+    opacity: .82;
+    pointer-events: auto;
+  }
+  &:hover, &:focus-visible {
+    background: #fff;
+    opacity: 1;
+    outline: 1px solid currentColor;
+  }
+  & .lux-lucide {
+    width: 18px;
+    height: 18px;
+  }
 }
 .lux-products-main {
   gap: clamp(14px, 2vw, 24px) !important;
@@ -380,53 +381,52 @@ input[type="search"]::-webkit-search-decoration {
   top: 150px;
   padding: 26px 22px;
   border: 1px solid var(--lux-line);
+  & header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--lux-line);
+    text-transform: uppercase;
+  }
+  & header strong, & h3 {
+    font: 700 12px/1.3 var(--lux-page-heading);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  & header button {
+    padding: 0;
+    border: 0;
+    color: var(--lux-tiffany);
+    font: 500 11px/1.3 var(--lux-page-heading);
+  }
+  & section { padding-top: 24px; }
+  & h3 { margin: 0 0 18px; color: var(--lux-ink); }
 }
-.lux-product-filter-panel header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--lux-line);
-  text-transform: uppercase;
-}
-.lux-product-filter-panel header strong,
-.lux-product-filter-panel h3 {
-  font: 700 12px/1.3 var(--lux-page-heading);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.lux-product-filter-panel header button {
-  padding: 0;
-  border: 0;
-  color: var(--lux-tiffany);
-  font: 500 11px/1.3 var(--lux-page-heading);
-}
-.lux-product-filter-panel section { padding-top: 24px; }
-.lux-product-filter-panel h3 { margin: 0 0 18px; color: var(--lux-ink); }
 .lux-product-filter-list {
   display: grid;
   gap: 14px;
-}
-.lux-product-filter-list :is(button,a[data-product-category]) {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  color: var(--lux-muted);
-  font: 500 12px/1.45 var(--lux-page-heading);
-  text-align: left;
-}
-.lux-product-filter-list :is(button,a[data-product-category]) > span {
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--lux-line);
-  background: var(--lux-raised);
-}
-.lux-product-filter-list :is(button[aria-pressed="true"],a[aria-current="page"]) {
-  color: var(--lux-tiffany);
+  & :is(button,a[data-product-category]) {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    color: var(--lux-muted);
+    font: 500 12px/1.45 var(--lux-page-heading);
+    text-align: left;
+  }
+  & :is(button,a[data-product-category]) > span {
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--lux-line);
+    background: var(--lux-raised);
+  }
+  & :is(button[aria-pressed="true"],a[aria-current="page"]) {
+    color: var(--lux-tiffany);
+  }
 }
 .lux-product-browser .lux-product-catalog {
   margin-top: 0;
@@ -446,23 +446,23 @@ input[type="search"]::-webkit-search-decoration {
   --lux-type-button: 15px; --lux-type-body: 15px;
   display: flex; width: 100%; justify-content: center; align-items: center;
   -webkit-font-smoothing: antialiased;
+  & > * {
+    display: flex; align-items: center; justify-content: center; flex: 0 1 48px;
+    min-width: 0; height: 44px; padding: 0;
+    font: 400 15px/1 var(--lux-sans); font-variant-numeric: tabular-nums;
+    letter-spacing: 0; text-align: center;
+  }
+  & [data-jump] {
+    appearance: none; text-align-last: center; width: 48px; border-radius: 0;
+  }
+  & :is(.prev,.next) { font-size: 0; }
+  & :is([data-page="prev"],[data-page="next"],.prev,.next)::before {
+    content: ""; width: 12px; height: 12px;
+    border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+    transform: translateX(-3px) rotate(-45deg);
+  }
+  & :is([data-page="prev"],.prev)::before { transform: translateX(3px) rotate(135deg); }
 }
-.lux-pagination-pages > * {
-  display: flex; align-items: center; justify-content: center; flex: 0 1 48px;
-  min-width: 0; height: 44px; padding: 0;
-  font: 400 15px/1 var(--lux-sans); font-variant-numeric: tabular-nums;
-  letter-spacing: 0; text-align: center;
-}
-.lux-pagination-pages [data-jump] {
-  appearance: none; text-align-last: center; width: 48px; border-radius: 0;
-}
-.lux-pagination-pages :is(.prev,.next) { font-size: 0; }
-.lux-pagination-pages :is([data-page="prev"],[data-page="next"],.prev,.next)::before {
-  content: ""; width: 12px; height: 12px;
-  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
-  transform: translateX(-3px) rotate(-45deg);
-}
-.lux-pagination-pages :is([data-page="prev"],.prev)::before { transform: translateX(3px) rotate(135deg); }
 :is([data-recipe-page], [data-recipe-library]) > .lux-pagination { padding: 32px 0 0; }
 .lux-news-grid [hidden] { display: none !important; }
 .lux-about-section-divider {

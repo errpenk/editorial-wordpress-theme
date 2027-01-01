@@ -62,44 +62,43 @@ html[lang] body .lux-welcome-copy > span {
 html[lang] body .lux-welcome-copy h2 {
   margin: 14px 0 18px;
   color: inherit;
-  font: 400 clamp(32px, 5vw, 48px)/1.17 var(--lux-page-heading), serif !important;
-  letter-spacing: 0;
 }
-html[lang^="zh"] body .lux-welcome-copy h2 { font-weight: 700 !important; letter-spacing: .08em; }
 .lux-welcome { --welcome-body: var(--lux-en-body); }
 :lang(zh).lux-welcome { --welcome-body: var(--lux-zh-body); }
 html[lang] body .lux-welcome-copy > p {
   margin: 0;
   color: var(--lux-muted);
-  font: 400 18px/1.75 var(--welcome-body), serif !important;
   text-wrap: balance;
 }
 .lux-welcome-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 380px; margin: var(--lux-action-gap) auto 0; }
-html[lang] body .lux-welcome-actions a { padding-inline: 8px; font: 600 14px/20px var(--welcome-body), serif !important; }
-.lux-welcome-form { max-width: 380px; margin: 14px auto 0; }
-.lux-welcome-form > div { display: flex; }
-.lux-welcome-form input[type="email"] {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  padding: 0 14px;
-  background: var(--lux-raised);
-  border: 1px solid var(--lux-line);
-  border-right: 0;
-  color: var(--lux-ink);
-  font: 400 16px/1.5 var(--welcome-body), serif;
+html[lang] body .lux-welcome-actions a { padding-inline: 8px; }
+.lux-welcome-form {
+  max-width: 380px;
+  margin: 14px auto 0;
+  & > div { display: flex; }
+  & input[type="email"] {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    background: var(--lux-raised);
+    border: 1px solid var(--lux-line);
+    border-right: 0;
+    color: var(--lux-ink);
+    font: 400 16px/1.5 var(--welcome-body), serif;
+  }
+  & input:focus { outline: 2px solid var(--lux-tiffany); outline-offset: -2px; }
+  & button {
+    padding: 0 20px;
+    background: var(--lux-aqua);
+    border: 0;
+    color: var(--lux-ui-black);
+    font: 600 14px/1.4 var(--welcome-body), serif;
+    cursor: pointer;
+  }
+  & button:is(:hover, :focus-visible) { background: var(--lux-ui-gold); }
+  & button:disabled { opacity: .6; cursor: wait; }
 }
-.lux-welcome-form input:focus { outline: 2px solid var(--lux-tiffany); outline-offset: -2px; }
-.lux-welcome-form button {
-  padding: 0 20px;
-  background: var(--lux-aqua);
-  border: 0;
-  color: var(--lux-ui-black);
-  font: 600 14px/1.4 var(--welcome-body), serif;
-  cursor: pointer;
-}
-.lux-welcome-form button:is(:hover, :focus-visible) { background: var(--lux-ui-gold); }
-.lux-welcome-form button:disabled { opacity: .6; cursor: wait; }
 html[lang] body .lux-welcome-form [data-newsletter-feedback] {
   margin: 6px 0 0;
   color: var(--lux-gold);
@@ -108,50 +107,56 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback] {
 }
 .lux-welcome-form [data-newsletter-feedback]:empty { display: none; }
 html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color: var(--lux-tiffany); }
-.lux-welcome-social { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
-.lux-welcome-social > * {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
+.lux-welcome-social {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  & > * {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  & img { width: 26px; height: 26px; object-fit: contain; }
+  & img[src*="/douyin.svg"] { filter: brightness(0); }
+  & > :is(:hover, :focus-visible) { background: var(--lux-raised); }
 }
-.lux-welcome-social img { width: 26px; height: 26px; object-fit: contain; }
-.lux-welcome-social img[src*="/douyin.svg"] { filter: brightness(0); }
-.lux-welcome-social > :is(:hover, :focus-visible) { background: var(--lux-raised); }
-.lux-welcome > button {
-  position: absolute;
-  z-index: 1;
-  top: 6px;
-  right: 6px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  color: var(--lux-ink);
+.lux-welcome {
+  & > button {
+    position: absolute;
+    z-index: 1;
+    top: 6px;
+    right: 6px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: var(--lux-ink);
+  }
+  & > button::before, & > button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 24px;
+    height: 2px;
+    margin: auto;
+    background: currentColor;
+    box-shadow: 0 0 5px #0008;
+    transform: rotate(45deg);
+  }
+  & > button::after { transform: rotate(-45deg); }
+  & > button:hover { color: var(--lux-ui-tiffany); }
+  & > button:focus-visible { outline: 2px solid var(--lux-ui-tiffany); outline-offset: -5px; }
 }
-.lux-welcome > button::before, .lux-welcome > button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 24px;
-  height: 2px;
-  margin: auto;
-  background: currentColor;
-  box-shadow: 0 0 5px #0008;
-  transform: rotate(45deg);
-}
-.lux-welcome > button::after { transform: rotate(-45deg); }
-.lux-welcome > button:hover { color: var(--lux-ui-tiffany); }
-.lux-welcome > button:focus-visible { outline: 2px solid var(--lux-ui-tiffany); outline-offset: -5px; }
 @media (max-width: 900px), (max-height: 520px) {
   .lux-welcome-copy { padding: 26px 5%; }
-  html[lang] body .lux-welcome-copy > p { font-size: 16px !important; line-height: 1.5 !important; }
   .lux-welcome-actions { gap: 10px; }
 }
 @media (min-width: 561px) and (max-width: 960px) and (max-height: 520px) and (orientation: landscape) {
@@ -169,7 +174,7 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
   dialog.lux-welcome { --welcome-limit: var(--lux-mobile-dialog-height); --welcome-photo: min(18svh, 120px); }
   .lux-welcome-card { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
   .lux-welcome-card > img { grid-row: 1; object-position: center 57%; }
-  html[lang] body .lux-welcome-copy h2 { margin: 12px 0 16px; font-size: 32px !important; }
+  html[lang] body .lux-welcome-copy h2 { margin: 12px 0 16px; }
   html[lang] body .lux-welcome-copy > span { gap: 10px; }
   .lux-welcome-copy > span::before, .lux-welcome-copy > span::after { width: 22px; }
   .lux-welcome-copy { padding: 20px 5% 12px; }
@@ -190,8 +195,7 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
 
 @media (max-height: 480px) {
   .lux-welcome-copy { padding-block: 10px 6px; }
-  html[lang] body .lux-welcome-copy h2 { font-size: 29px !important; margin: 6px 0 8px; }
-  html[lang] body .lux-welcome-copy > p { font-size: 15px !important; line-height: 1.35 !important; }
+  html[lang] body .lux-welcome-copy h2 { margin: 6px 0 8px; }
   .lux-welcome-form, .lux-welcome-social { margin-top: 8px; }
 }
 
@@ -340,7 +344,6 @@ body img[src*="-news-mark"] {
 .lux-academy-intro { align-items: center; gap: 20px 4vw; }
 html[lang] body.lux-academy-page .lux-academy-shell .lux-academy-intro h2,
 html[lang] body.lux-news-page :is(.lux-recent-events-head, .lux-exhibition-map) h2 {
-  font: 500 clamp(28px, 3.2vw, 48px)/1.2 var(--lux-sans) !important;
   color: var(--lux-ink);
   text-wrap: balance;
 }

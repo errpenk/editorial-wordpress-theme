@@ -5,12 +5,12 @@
 .lux-academy-hero-description {
   max-width: 720px;
   margin-inline: auto;
-}
-.lux-academy-hero-description p {
-  margin: 0;
-}
-.lux-academy-hero-description p + p {
-  margin-top: 10px;
+  & p {
+    margin: 0;
+  }
+  & p + p {
+    margin-top: 10px;
+  }
 }
 .lux-latest-event-carousel,
 .lux-latest-event-viewport,
@@ -68,14 +68,6 @@
 #certification-system h4 {
   color: var(--lux-gold);
 }
-.lux-cert-network-story blockquote p,
-.lux-cert-results blockquote p,
-.lux-contact-results-main figcaption p,
-.lux-contact-results-grid blockquote p {
-  font-size: clamp(18px, 1.75vw, 24px) !important;
-  line-height: 1.45 !important;
-  font-style: italic !important;
-}
 .lux-cert-network-story footer,
 .lux-cert-results blockquote footer {
   font-size: 12px !important;
@@ -85,30 +77,32 @@
 .lux-cert-results blockquote footer span {
   font-size: 13px !important;
 }
-.lux-cert-network-story figure .lux-cert-quote-nav {
-  position: absolute;
-  z-index: 2;
-  right: 22px;
-  bottom: 22px;
-  margin: 0;
-  padding: 6px;
-  border-radius: 999px;
-  background: rgba(10, 14, 14, .56);
-  backdrop-filter: blur(12px);
-}
-.lux-cert-network-story figure .lux-cert-quote-nav button {
-  width: 46px;
-  height: 46px;
-  border-color: rgba(255,255,255,.6);
-  background: rgba(255,255,255,.12);
-}
-.lux-cert-network-story figure .lux-cert-quote-nav button:hover,
-.lux-cert-network-story figure .lux-cert-quote-nav button:focus-visible {
-  background: var(--lux-aqua);
-  color: var(--lux-ui-black) !important;
-}
-.lux-cert-network-story figure .lux-cert-quote-nav span {
-  color: #fff;
+.lux-cert-network-story {
+  & figure .lux-cert-quote-nav {
+    position: absolute;
+    z-index: 2;
+    right: 22px;
+    bottom: 22px;
+    margin: 0;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(10, 14, 14, .56);
+    backdrop-filter: blur(12px);
+  }
+  & figure .lux-cert-quote-nav button {
+    width: 46px;
+    height: 46px;
+    border-color: rgba(255,255,255,.6);
+    background: rgba(255,255,255,.12);
+  }
+  & figure .lux-cert-quote-nav button:hover,
+  & figure .lux-cert-quote-nav button:focus-visible {
+    background: var(--lux-aqua);
+    color: var(--lux-ui-black) !important;
+  }
+  & figure .lux-cert-quote-nav span {
+    color: #fff;
+  }
 }
 @media (max-width: 640px) {
   .lux-cert-network-story figure .lux-cert-quote-nav {
@@ -122,18 +116,6 @@
 }
 .lux-academy-intro h2 {
   color: var(--lux-gold);
-}
-html[lang^="en"] {
-  --lux-page-heading: "Nyght Serif";
-  --lux-en-display: "Nyght Serif";
-  --lux-en-heading: "Nyght Serif";
-  --lux-en-body: "Spectral";
-}
-html.lux-home-root[lang^="en"] {
-  --lux-page-heading: "Nyght Serif";
-  --lux-en-display: "Nyght Serif";
-  --lux-en-heading: "Nyght Serif";
-  --lux-en-body: "Spectral";
 }
 html[lang^="en"] body *:not(.material-symbols-outlined),
 html[lang^="en"] body *:not(.material-symbols-outlined)::before,
@@ -291,12 +273,6 @@ html[lang] .material-symbols-outlined {
   background: transparent !important;
   border-color: currentColor !important;
 }
-html[lang^="en"] :is(#lux-reader-title, .lux-about-story .lux-reader-hero-copy h2) {
-  font-family: var(--lux-en-display) !important;
-  font-size: clamp(42px, 5vw, 72px) !important;
-  font-weight: 400 !important;
-  line-height: 1.04 !important;
-}
 html[lang^="en"] :is(
   .lux-home-maison-head > div > span:first-child,
   .lux-selected-products-kicker,
@@ -356,26 +332,9 @@ html[lang^="zh"] .lux-event-card-copy strong {
   font-family: var(--lux-zh-headline) !important;
   font-weight: 700 !important;
 }
-html[lang^="zh"] body p.lux-footprint-video-title {
-  font-family: var(--lux-zh-headline) !important;
-}
-html[lang^="en"] body p.lux-footprint-video-title {
-  font-family: var(--lux-en-heading) !important;
-  font-weight: 400 !important;
-}
 html[lang^="zh"] :is(p, li, blockquote, figcaption, dt, dd) {
   font-size: 18px !important;
   line-height: 1.75 !important;
-}
-html[lang^="zh"] :is(#lux-reader-title, .lux-about-story .lux-reader-hero-copy h2) {
-  font-family: var(--lux-zh-headline) !important;
-  font-size: clamp(42px, 5vw, 72px) !important;
-  font-weight: 700 !important;
-  line-height: 1.12 !important;
-}
-html[lang] body p.lux-footprint-video-title {
-  font-size: clamp(30px, 5vw, 72px) !important;
-  line-height: 1.08 !important;
 }
 .lux-footprint-video-copy {
   transform: translateY(-6%);
@@ -427,19 +386,18 @@ html[lang^="en"] .lux-about-story .lux-reader-quote {
   margin: 0 auto !important;
   text-align: center !important;
   transform: none !important;
-}
-.lux-page-hero-content > .lux-hero-kicker {
-  margin: 0 !important;
-  font-weight: 700 !important;
-}
-.lux-page-hero-content > h1,
-.lux-page-hero-content > .lux-hero-support {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-}
-.lux-page-hero-content > .lux-hero-support {
-  margin-inline: auto !important;
-  text-align: center !important;
+  & > .lux-hero-kicker {
+    margin: 0 !important;
+    font-weight: 700 !important;
+  }
+  & > h1, & > .lux-hero-support {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  & > .lux-hero-support {
+    margin-inline: auto !important;
+    text-align: center !important;
+  }
 }
 .lux-page-hero-scroll {
   position: absolute;
@@ -454,11 +412,6 @@ html[lang^="en"] .lux-about-story .lux-reader-quote {
   bottom: 28px;
   z-index: 20;
 }
-html[lang] .lux-reader-aside,
-html[lang] .lux-reader-pull p {
-  font-size: 14px !important;
-  line-height: 1.5 !important;
-}
 [data-lux-caviar-controls] {
   z-index: 100 !important;
   overflow: visible !important;
@@ -470,62 +423,47 @@ html[lang] .lux-reader-pull p {
 @media (min-width: 768px) and (max-width: 1100px) {
   [data-lux-caviar-controls] { overflow: visible !important; }
 }
-html[lang] body #luxureat-china .lux-about-program-lead h2 {
-  font-size: clamp(34px, 4vw, 58px) !important;
-  line-height: 1.06 !important;
-}
-html[lang^="zh"] body #luxureat-china .lux-about-program-lead h2 {
-  font-family: var(--lux-zh-headline) !important;
-}
-html[lang^="en"] body #luxureat-china .lux-about-program-lead h2 {
-  font-family: "Nyght Serif" !important;
-  font-weight: 400 !important;
-}
 html[lang] .lux-recent-events-head > span {
   font-size: 18px !important;
 }
 html[lang^="en"] .lux-recent-events-head > span { line-height: 1.65 !important; }
 html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; }
 @media (max-width: 767px) {
-  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] {
-    grid-template-columns: 112px minmax(0, 1fr);
-    min-height: 0;
-    gap: 0 !important;
-  }
-  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:first-child {
-    min-height: 150px;
-    height: 100%;
-    aspect-ratio: 1;
-  }
-  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:last-child {
-    padding: 12px;
-  }
-  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] h2 {
-    font-size: 18px !important;
-    line-height: 1.15 !important;
-  }
-  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] small.lux-product-registration-line {
-    display: none !important;
-  }
-  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:last-child > div:first-child {
-    flex-direction: column;
-  }
-  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:last-child > .mt-4 {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:last-child > .mt-4 button {
-    min-height: 38px;
-    padding: 7px 8px !important;
+  .lux-product-catalog {
+    &[data-caviar-grid].is-list [data-caviar-item] {
+      grid-template-columns: 112px minmax(0, 1fr);
+      min-height: 0;
+      gap: 0 !important;
+    }
+    &[data-caviar-grid].is-list [data-caviar-item] > div:first-child {
+      min-height: 150px;
+      height: 100%;
+      aspect-ratio: 1;
+    }
+    &[data-caviar-grid].is-list [data-caviar-item] > div:last-child {
+      padding: 12px;
+    }
+    &[data-caviar-grid].is-list [data-caviar-item] small.lux-product-registration-line {
+      display: none !important;
+    }
+    &[data-caviar-grid].is-list [data-caviar-item] > div:last-child > div:first-child {
+      flex-direction: column;
+    }
+    &[data-caviar-grid].is-list [data-caviar-item] > div:last-child > .mt-4 {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    &[data-caviar-grid].is-list [data-caviar-item] > div:last-child > .mt-4 button {
+      min-height: 38px;
+      padding: 7px 8px !important;
+    }
   }
 }
 .lux-standard-hero .lux-hero-support {
   position: relative;
   padding-bottom: 32px;
   color: #fff !important;
-  font-size: 14px !important;
-  line-height: 1.72 !important;
   text-align: center;
 }
 .lux-standard-hero .lux-hero-support::after {
@@ -565,32 +503,31 @@ html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; 
   }
 }
 .lux-journal-season .lux-reader-media[data-reader-open] { cursor: pointer; }
-.lux-product-catalog:not(.is-list),
-.lux-product-catalog.is-list {
-  gap: 18px !important;
-  border: 0 !important;
-}
-.lux-product-catalog [data-caviar-item],
-.lux-product-catalog [data-caviar-item] > div:first-child {
-  border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
-}
-.lux-product-catalog .is-catalog-only > div:last-child > div:last-child {
-  width: 100%;
+.lux-product-catalog {
+  &:not(.is-list), &.is-list {
+    gap: 18px !important;
+    border: 0 !important;
+  }
+  & [data-caviar-item], & [data-caviar-item] > div:first-child {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+  }
+  & .is-catalog-only > div:last-child > div:last-child {
+    width: 100%;
+  }
 }
 .lux-product-registration-line {
   color: var(--lux-tiffany) !important;
-}
-.lux-product-registration-line strong,
-.lux-product-registration-line b {
-  color: var(--lux-gold);
-}
-.lux-product-registration-line b {
-  margin-inline: .65em;
-}
-.lux-product-registration-line span {
-  color: var(--lux-tiffany);
+  & strong, & b {
+    color: var(--lux-gold);
+  }
+  & b {
+    margin-inline: .65em;
+  }
+  & span {
+    color: var(--lux-tiffany);
+  }
 }
 .lux-product-card-description { min-height: 0; }
 .lux-product-detail .lux-product-summary > span {
@@ -603,16 +540,14 @@ html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; 
 }
 .lux-product-summary {
   min-width: 0;
-}
-.lux-product-summary :is(h1, h2),
-.lux-product-summary p,
-.lux-product-summary > .lux-product-price {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-.lux-product-summary > .lux-product-price {
-  color: var(--lux-gold) !important;
+  & :is(h1, h2), & p, & > .lux-product-price {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  & > .lux-product-price {
+    color: var(--lux-gold) !important;
+  }
 }
 html[lang] body .lux-product-price.is-inquiry {
   color: var(--lux-gold) !important;
@@ -639,9 +574,6 @@ html[lang] body .leaflet-control-attribution * {
 html[lang] body .lux-hero-kicker {
   font-size: 14px !important;
 }
-html[lang] body .lux-hero-support {
-  font-size: 18px !important;
-}
 @media (min-width: 768px) {
   .lux-product-hero {
     grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
@@ -651,16 +583,15 @@ html[lang] body .lux-hero-support {
   .lux-cert-network-story {
     height: 560px;
     min-height: 0;
-  }
-  .lux-cert-network-story > blockquote,
-  .lux-cert-network-story > figure {
-    height: 100%;
-    min-height: 0;
-  }
-  .lux-cert-network-story figure [data-cert-quote-image] {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    & > blockquote, & > figure {
+      height: 100%;
+      min-height: 0;
+    }
+    & figure [data-cert-quote-image] {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
   }
 }
 @media (min-width: 1000px) {
@@ -669,7 +600,6 @@ html[lang] body .lux-hero-support {
     column-gap: 88px;
   }
   html[lang^="zh"] body.lux-academy-page .lux-academy-intro h2 {
-    font-size: clamp(52px, 4.6vw, 64px) !important;
     white-space: nowrap;
   }
 }
