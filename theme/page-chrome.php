@@ -1,5 +1,6 @@
 <?php
 defined('ABSPATH') || exit;
+require_once __DIR__ . '/templates/document.php';
 
 function luxureat_site_header($lang) {
     $zh = $lang === 'zh';

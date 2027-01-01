@@ -1,3 +1,5 @@
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,10 +19,9 @@ const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 assert(!files.some(file=>/\/assets\/(?:data|documents)\//.test(file)), 'No bundled content catalogs or business documents.');
 assert(files.filter(file=>/\/assets\/media\//.test(file)).every(file=>file.endsWith('.svg')), 'Only fixed UI vectors may remain under theme media.');
 assert(!files.some(file=>/(?:seed|presentation-manifest|content-preparation|editorial-data|catalog-manifest)/.test(file)), 'Migration payloads have retired from the production package.');
-for(const file of files.filter(file=>/\/pages\/.*\.php$/.test(file))){
- const text=fs.readFileSync(file,'utf8');const body=text.match(/<!-- lux:header:end -->([\s\S]*?)<!-- lux:footer:start -->/);
- assert(body&&body[1].trim()==='',`Managed page has no source body: ${file}`);
-}
+// Check the assembled HTML and asset calls, including native content slots.
+const templates = fileURLToPath(new URL('../qa/verify_templates.php', import.meta.url));
+execFileSync('php', [templates, root], {stdio: 'inherit'});
 assert.equal(files.filter(file=>/\/pages\/.*\.php$/.test(file)).length,30);
 assert.equal(files.filter(file=>/\/layouts\/.*\.php$/.test(file)).length,10);
 assert(!files.some(file => /[/]assets[/]fonts[/](?:chinese[/]|KingHwa|LuxurEatZhiSong)/i.test(file)), 'Chinese text uses system fonts.');
@@ -65,12 +66,6 @@ assert(consent.includes('lux-welcome-pending') && consent.includes('--lux-cookie
   full.includes('--campaign-reserve:calc(var(--lux-cookie-height, 0px)') &&
   full.includes(':not(:has(>.lux-welcome[open]))'),
   'Only visible consent banners may reserve space in the first viewport.');
-for (const lang of ['en', 'zh']) {
-  const page = read('pages/' + lang + '/index.php');
-  const start = page.indexOf('home-consent.js');
-  assert(start > page.indexOf('<body ') && start < page.indexOf('<!-- lux:header:end -->'),
-    'Mount the banner before WordPress inserts the homepage hero.');
-}
 for (const selector of ['.lux-welcome-card', '.lux-home-hero', '.lux-menu', '.lux-cookie-banner', '.lux-home-inline-newsletter', '.lux-home-exhibitions']) {
   assert(full.includes(selector), 'Missing initial style ' + selector);
 }
@@ -109,29 +104,8 @@ for (const selector of ['.lux-welcome-card', '.lux-academy-page', '.lux-academy-
 }
 assert(!blogReader.includes('.lux-home-hero{') && !blogReader.includes('.lux-product-catalog:not(.is-list){'));
 assert(blogBase.length > 0 && Buffer.byteLength(blogBase + blogReader) < 250000, 'Bound the blog CSS payload');
-for (const lang of ['en', 'zh']) {
-  const page = read('pages/' + lang + '/blog.php');
-  assert(page.indexOf('data-lux-blog-links') > page.indexOf('<!-- lux:footer:start -->') && page.includes('/blog-hero-links.js'));
-  assert(page.includes('luxureat_prepare_blog_styles()') && page.includes("luxureat_blog_styles('base')"));
-  assert(!read('layouts/' + lang + '/blog.php').includes('luxureat_prepare_blog_styles()'));
-}
 console.log('PASS blog listing styles and reader isolation.');
 
-// The two listing bundles and the two specialized English font sets keep
-// their individual delivery paths. Verify all other pages and native readers.
-for (const file of files.filter(file=>/\/(?:pages|layouts)\/.*\.php$/.test(file))) {
-  const page = fs.readFileSync(file, 'utf8');
-  if (file.includes('/en/')) {
-    if (!/\/pages\/en\/(?:index|china-market-insights)\.php$/.test(file)) {
-      assert(page.includes('luxureat_english_font_head()'), file);
-    }
-    assert(page.includes('luxureat_early_page_assets(') && !page.includes('MaterialSymbolsOutlined-subset.ttf?v='), file);
-  }
-  if (/\/pages\/(?:zh|en)\/(?:index|blog)\.php$/.test(file)) continue;
-  for (const name of ['tailwind-site', 'newsletter']) {
-    assert(page.includes("luxureat_inline_style('" + name + "')") && !page.includes('/' + name + '.css?'), file);
-  }
-}
 for (const name of ['reader-share', 'product-compare']) {
   assert(read('assets/js/' + name + '.js').includes('data-lux-sheet'), 'Recognize already inlined controls: ' + name);
 }

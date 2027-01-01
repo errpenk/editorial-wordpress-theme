@@ -71,13 +71,6 @@ foreach (array('zh','en') as $lang) {
     check(substr_count($styles, '--lux-bg-contact-global-network:url("https://example.test/wp-content/uploads/mobile.webp")') === 2, 'Small service controls use the smaller attachment on both layouts');
     unset($GLOBALS['luxureat_font_view']);
     check(!str_contains(luxureat_page_background_css($post, $route), 'fetchpriority="low"'), 'No card hints after removing the service overview');
-    $template = file_get_contents(dirname(__DIR__) . '/theme/pages/' . $route . '.php');
-    check(str_contains($template, 'luxureat_page_background_head()') && strpos($template, 'luxureat_page_background_head()') < strpos($template, '<!-- lux:fonts:start -->'), 'Service hero hints precede fonts');
-}
-foreach (array('zh', 'en') as $lang) {
-    $template = file_get_contents(dirname(__DIR__) . '/theme/pages/' . $lang . '/china-market-insights.php');
-    $hint = strpos($template, 'luxureat_page_background_head()');
-    check($hint !== false && $hint < strpos($template, '<!-- lux:fonts:start -->'), 'Market hero hints precede fonts');
 }
 $sourceCss = file_get_contents(dirname(__DIR__) . '/theme/assets/css/market-services.css');
 $builtCss = file_get_contents(dirname(__DIR__) . '/.deploy/luxureat-static/assets/css/market-services.css');

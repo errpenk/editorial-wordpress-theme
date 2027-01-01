@@ -29,14 +29,4 @@ check(strip_tags(luxureat_footer_policies('en')) === 'Edited', 'A title edit pro
 $blocks = array();
 check(luxureat_footer_policies('zh') === '<div class="lux-footer-legal"></div>', 'No stale controls, keep the directory anchor');
 
-foreach (array('pages', 'layouts') as $folder) {
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__) . '/theme/' . $folder));
-    foreach ($files as $file) {
-        if ($file->getExtension() !== 'php') continue;
-        $template = file_get_contents($file->getPathname());
-        $lang = str_contains($file->getPathname(), '/en/') ? 'en' : 'zh';
-        check(substr_count($template, "luxureat_site_footer('$lang'") === 1, 'Expected one localized footer in ' . $file);
-        check(!str_contains($template, 'data-footer-modal='), 'Only shared content provides policy buttons in ' . $file);
-    }
-}
-echo "PASS localized footer labels, dialog keys, hidden and empty policies, escaped content and template coverage.\n";
+echo "PASS localized footer labels, dialog keys, hidden and empty policies, and escaped content.\n";

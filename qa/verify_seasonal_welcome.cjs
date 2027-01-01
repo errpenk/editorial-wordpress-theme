@@ -203,17 +203,3 @@ ended.slot.matches=true;
 ended.slot.dispatchEvent(new Event('change'));
 assert.equal(ended.image.srcset,'/test.jpg 800w');
 console.log('PASS modal mobile media, rotation, fallback and listener cleanup.');
-
-for (const lang of ['en', 'zh']) for (const route of ['index', 'product', 'blog']) {
-  const page = fs.readFileSync(`theme/pages/${lang}/${route}.php`, 'utf8');
-  const start = page.indexOf('luxureat_shared_head();');
-  if (route !== 'index') {
-    const hint = page.indexOf('luxureat_page_image_hint();');
-    assert(hint > 0 && hint < start, 'List hero precedes shared assets');
-    if (route === 'blog') {
-      const prep = page.indexOf('luxureat_prepare_blog_styles();');
-      assert(prep > 0 && prep < hint, 'Keep the blog hero at its existing priority');
-    }
-  }
-  assert(start > 0 && start < page.indexOf('<!-- lux:fonts:start -->'), 'Keep shared metadata ahead of stylesheets on ' + lang + '/' + route);
-}

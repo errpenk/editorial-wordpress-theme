@@ -129,12 +129,7 @@ foreach (array(
     array($picture, $portrait, $hero + array('crossorigin'=>'anonymous')),
 ) as $input) if (luxureat_first_view_image_preload(json_encode($input)) !== '') throw new RuntimeException('Skip unsupported picture structures and deferred or cross-origin loads.');
 if (luxureat_first_view_image_preload(json_encode($gallery), true) !== '') throw new RuntimeException('Keep product picture selection native.');
-foreach (array('zh', 'en') as $lang) {
-    $template = file_get_contents(__DIR__ . '/../theme/pages/' . $lang . '/index.php');
-    $position = strpos($template, 'luxureat_page_image_hint();');
-    if ($position === false || $position >= strpos($template, 'luxureat_shared_head();')) throw new RuntimeException('Discover the home photo before shared scripts.');
-}
-echo "PASS responsive home portrait and landscape hints before shared scripts in both languages.\n";
+echo "PASS responsive home portrait and landscape hints.\n";
 
 $thumb = array('loading'=>'lazy', 'src'=>'https://example.test/thumb.webp');
 $main = $hero + array('data-product-main-image'=>'');

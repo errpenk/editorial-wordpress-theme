@@ -317,10 +317,4 @@ foreach (array('product', 'recipe', 'news', 'blog') as $kind) {
     check($hints === '' && str_contains($view, 'role="status"'));
 }
 check($GLOBALS['renders'] === 3 && $GLOBALS['responsive_calls'] === 1);
-foreach (glob(__DIR__ . '/../theme/layouts/*/*.php') as $layout) {
-    $shell = file_get_contents($layout);
-    check(substr_count($shell, 'luxureat_prepare_detail(') === 1 && substr_count($shell, 'echo $lux_detail;') === 1);
-    check(strpos($shell, 'luxureat_prepare_detail(') < strpos($shell, '<!-- lux:fonts:start -->'));
-    check(!str_contains($shell, 'luxureat_cms_detail('));
-}
 echo "PASS fresh details rendered once, unavailable entries issue no hints, covers precede fonts.\n";

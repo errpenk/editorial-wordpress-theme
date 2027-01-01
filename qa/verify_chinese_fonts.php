@@ -10,20 +10,17 @@ function get_template_directory_uri() { return 'https://example.test/theme'; }
 require __DIR__ . '/../theme/chinese-fonts.php';
 $templates = array_merge(glob(__DIR__ . '/../theme/pages/zh/*.php'), glob(__DIR__ . '/../theme/pages/zh/blog/*.php'), glob(__DIR__ . '/../theme/layouts/zh/*.php'));
 foreach ($templates as $template) {
-    $source = file_get_contents($template);
-    if (!preg_match("~luxureat_chinese_font_head\\('([a-z-]+)'(, true, [\$]lux_detail)?\\);~", $source, $matches)) {
-        throw new RuntimeException('Missing Chinese page asset initialization in ' . $template);
-    }
+    $route = basename($template, '.php');
+    $route = ['tartare' => 'blog', 'news' => 'brand'][$route] ?? $route;
     $detail = str_contains($template, '/layouts/');
-    if ($detail !== isset($matches[2])) throw new RuntimeException('Reader asset selection requires the current detail.');
     $GLOBALS['image_hints'] = 0;
     ob_start();
-    luxureat_chinese_font_head($matches[1], $detail, '<h1>示例</h1><p>正文</p>');
+    luxureat_chinese_font_head($route, $detail, '<h1>示例</h1><p>正文</p>');
     $html = ob_get_clean();
     if ($GLOBALS['image_hints'] !== 1 || !str_contains($html, 'integration.css?ver=' . filemtime(get_template_directory() . '/integration.css'))) {
         throw new RuntimeException('Preserve the early image hint and stylesheet discovery on ' . $template);
     }
-    if (str_contains($html, '<script') || preg_match('~@font-face|as="font"|/fonts/|\.woff|data:font~i', $html . $source)) {
+    if (str_contains($html, '<script') || preg_match('~@font-face|as="font"|/fonts/|\.woff|data:font~i', $html)) {
         throw new RuntimeException('Chinese template depends on web fonts: ' . $template);
     }
 }
