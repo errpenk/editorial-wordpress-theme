@@ -447,6 +447,7 @@ function luxureat_product_media_roles($data) {
         foreach (array('src', 'poster', 'mobileSrc', 'thumbSrc') as $key) if (!empty($item[$key]) && is_string($item[$key])) $roles[$group . '/' . $index . '/' . $key] = array('url' => $item[$key], 'type' => $key === 'src' && ($item['type'] ?? '') === 'video' ? 'video' : 'image');
     }
     foreach (array('videoUrls', 'showcaseVideoUrls') as $group) foreach ($data[$group] ?? array() as $index => $url) if (is_string($url) && $url !== '') $roles[$group . '/' . $index] = array('url' => $url, 'type' => 'video');
+    if (!empty($data['storageLogo']) && is_string($data['storageLogo'])) $roles['storageLogo'] = array('url' => $data['storageLogo'], 'type' => 'image');
     foreach (array('brochure', 'cataloguePdf', 'specificationPdf') as $key) if (!empty($data[$key]) && is_string($data[$key])) $roles[$key] = array('url' => $data[$key], 'type' => 'application/pdf');
     return $roles;
 }
@@ -504,6 +505,11 @@ function luxureat_product_resolve_media($post, $data, &$image_ids = array()) {
     foreach ($data['mediaAttachmentIds'] ?? array() as $path => $id) {
         if (!isset($roles[$path]) || ($path === 'gallery/0' && $linked_cover)) continue;
         $url = luxureat_product_attachment_url($id, $roles[$path]['type']);
+        // A removed decorative mark must not take the entire product offline.
+        if ($path === 'storageLogo' && is_wp_error($url)) {
+            unset($data[$path], $data['mediaAttachmentIds'][$path]);
+            continue;
+        }
         if (is_wp_error($url)) return $url;
         $value = &$data;
         foreach (explode('/', $path) as $key) $value = &$value[$key];

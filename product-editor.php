@@ -50,7 +50,7 @@ function luxureat_product_editor_row($group, $index, $row, $fields, $prefix = 'l
         }
         echo ($media ? '' : '</label>') . '</p>';
     }
-    if (in_array($prefix, array('luxureat_event', 'luxureat_story', 'luxureat_page_background'), true) || in_array($group, array('brochure', 'cataloguePdf', 'specificationPdf', 'video'), true)) { echo '</div>'; return; }
+    if (in_array($prefix, array('luxureat_event', 'luxureat_story', 'luxureat_page_background'), true) || in_array($group, array('brochure', 'cataloguePdf', 'specificationPdf', 'video', 'storageLogo'), true)) { echo '</div>'; return; }
     echo '<p><button type="button" class="button" data-product-move="up">上移</button> <button type="button" class="button" data-product-move="down">下移</button> <button type="button" class="button-link-delete" data-product-remove>移除这一项</button></p></div>';
 }
 
@@ -89,6 +89,7 @@ add_action('add_meta_boxes_post', function ($post) {
             luxureat_product_editor_row($group, '__INDEX__', array('type' => 'image', 'ratio' => '1'), $fields);
             echo '</template></details>';
         }
+        luxureat_product_editor_row('storageLogo', 0, array('_mime' => 'image', 'src' => $ids['storageLogo'] ?? ''), array('src' => '说明轮播图左侧标志（可选，适用深色背景）'));
         echo '<details><summary><strong>PDF 下载</strong></summary>';
         foreach (array('brochure' => '品牌手册', 'cataloguePdf' => '产品目录', 'specificationPdf' => '包装规格表') as $key => $label) luxureat_product_editor_row($key, 0, array('src' => $ids[$key] ?? ''), array('src' => $label));
         echo '</details></div>';
@@ -192,12 +193,12 @@ function luxureat_product_editor_data($post, $input) {
             if (isset($data[$legacy])) $data[$legacy] = array_values(array_filter($ids, function ($path) use ($group) { return strpos($path, $group . '/') === 0; }, ARRAY_FILTER_USE_KEY));
         }
     }
-    foreach (array('brochure', 'cataloguePdf', 'specificationPdf') as $key) {
+    foreach (array('brochure', 'cataloguePdf', 'specificationPdf', 'storageLogo') as $key) {
         if (!isset($input[$key])) continue;
         $value = $input[$key][0]['src'] ?? null;
-        if (!is_string($value) || ($value !== '' && (!ctype_digit($value) || (int) $value < 1))) return new WP_Error('luxureat_product_fields', 'Invalid PDF ID.');
+        if (!is_string($value) || ($value !== '' && (!ctype_digit($value) || (int) $value < 1))) return new WP_Error('luxureat_product_fields', 'Invalid attachment ID.');
         if ($value === '') { unset($data[$key], $ids[$key]); continue; }
-        $url = luxureat_product_attachment_url((int) $value, 'application/pdf');
+        $url = luxureat_product_attachment_url((int) $value, $key === 'storageLogo' ? 'image' : 'application/pdf');
         if (is_wp_error($url)) return $url;
         $data[$key] = $url; $ids[$key] = (int) $value;
     }
