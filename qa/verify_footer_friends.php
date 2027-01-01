@@ -27,5 +27,5 @@ $GLOBALS['fail'] = true;
 $depth = ob_get_level();
 if (luxureat_footer_friends() !== '' || ob_get_level() !== $depth) throw new RuntimeException('Do not break footer on plugin failure.');
 foreach (glob(__DIR__ . '/../theme/pages/*/*.php') as $page) {
-    if (substr_count(file_get_contents($page), 'luxureat_footer_friends()') !== (str_ends_with($page, '/zh/index.php') ? 1 : 0)) throw new RuntimeException('Chinese homepage only.');
+    if (substr_count(file_get_contents($page), "luxureat_site_footer('zh', true)") !== (str_ends_with($page, '/zh/index.php') ? 1 : 0)) throw new RuntimeException('Chinese homepage only.');
 }

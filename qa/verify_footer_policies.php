@@ -35,7 +35,7 @@ foreach (array('pages', 'layouts') as $folder) {
         if ($file->getExtension() !== 'php') continue;
         $template = file_get_contents($file->getPathname());
         $lang = str_contains($file->getPathname(), '/en/') ? 'en' : 'zh';
-        check(substr_count($template, "luxureat_footer_policies('$lang')") === 1, 'Expected one localized footer in ' . $file);
+        check(substr_count($template, "luxureat_site_footer('$lang'") === 1, 'Expected one localized footer in ' . $file);
         check(!str_contains($template, 'data-footer-modal='), 'Only shared content provides policy buttons in ' . $file);
     }
 }
