@@ -1,5 +1,5 @@
-// The attachment owns the transparent pixels. WordPress supplies only the
-// layout bounds and angle for public covers. Never substitute image sources.
+// WordPress supplies the layout bounds, angle and optional studio white
+// point. Never substitute image sources or trim the product silhouette.
 (() => {
   const frames = window.LUXUREAT_COVER_FRAMES;
   if (!frames || !Object.keys(frames).length || !CSS.supports("width: 1cqw")) return;
@@ -29,7 +29,8 @@
     if (start < 0) return;
     path = path.slice(start);
     const frame = frames[path] ?? frames[path.replace(/-\d+x\d+(?=\.[a-z]+$)/i, "")];
-    if (!Array.isArray(frame) || frame.length !== 9 || !frame.every(Number.isFinite)) return;
+    if (!Array.isArray(frame) || ![9,10].includes(frame.length) || !frame.every(Number.isFinite)) return;
+    if (frame.length === 10 && (!Number.isInteger(frame[9]) || frame[9] < 240 || frame[9] > 255)) return;
     const [w,h,l,t,r,b,mw,mh,angle] = frame;
     if (w <= 0 || h <= 0 || l < 0 || t < 0 || r > 100 || b > 100 || l >= r || t >= b ||
         mw <= 0 || mh <= 0 || Math.abs(angle) > 360) return;
@@ -55,7 +56,7 @@
       if (!old && !image.classList.contains("lux-subject")) return;
       applied.delete(image);
       image.classList.remove("lux-subject");
-      for (const key of ["width", "aspect", "center", "turn"]) style.removeProperty("--frame-" + key);
+      for (const key of ["width", "aspect", "center", "turn", "blend", "filter"]) style.removeProperty("--frame-" + key);
       if (box === old?.box || box?.matches(".lux-still")) release(box);
       return;
     }
@@ -66,13 +67,20 @@
       image.before(box);
       box.append(image);
     }
-    const [w,h,l,t,r,b,mw,mh,angle] = frame;
+    const [w,h,l,t,r,b,mw,mh,angle,white] = frame;
     const width = (mw * 100 / (r-l)).toFixed(3);
     const height = angle ? 96 : (mh * (w/h) * 100 / (b-t)).toFixed(3);
     style.setProperty("--frame-width","min("+width+"cqw,"+height+"cqh)");
     style.setProperty("--frame-aspect", w + "/" + h);
     style.setProperty("--frame-center", -(l+r)/2+"% "+-(t+b)/2+"%");
     style.setProperty("--frame-turn", angle + "deg");
+    if (white) {
+      style.setProperty("--frame-blend", "multiply");
+      style.setProperty("--frame-filter", "brightness(" + (255 / white) + ")");
+    } else {
+      style.removeProperty("--frame-blend");
+      style.removeProperty("--frame-filter");
+    }
     box.classList.add("lux-still");
     image.classList.add("lux-subject");
     applied.set(image, {box, frame});
@@ -94,7 +102,8 @@
         aspect-ratio:var(--frame-aspect) !important;
         max-width:none !important; max-height:none !important;
         min-width:0 !important; min-height:0 !important;
-        object-fit:fill !important; mix-blend-mode:normal !important;
+        object-fit:fill !important; mix-blend-mode:var(--frame-blend,normal) !important;
+        filter:var(--frame-filter,none);
         background:transparent !important; box-shadow:none !important;
         transform:none !important; translate:var(--frame-center) !important;
         rotate:var(--frame-turn,0deg) !important;

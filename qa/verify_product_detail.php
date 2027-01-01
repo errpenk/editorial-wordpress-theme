@@ -214,14 +214,26 @@ foreach (array('zh', 'en') as $lang) {
     check($query['product'] === 'Current & "quoted" product · SKU: TEST<&001 · Large 125 g');
     check($query['sku'] === 'TEST<&001' && $query['format'] === 'Large 125 g');
 }
-$GLOBALS['product']['category'] = 'packaging';
+$original_product = $GLOBALS['product'];
+$GLOBALS['product'] = array_merge($original_product, array(
+    'category'=>'packaging', 'showcaseMedia'=>array(), 'storyMedia'=>array(),
+    'showcaseVideoUrls'=>array_fill(0, 5, '/demo.mp4'), 'showcaseVideoRatios'=>array(.56,.56,.56,.56,1.78),
+    'videoUrls'=>array('/one.mp4','/two.mp4'), 'videoNotes'=>'Current video caption',
+    'storageImages'=>array_fill(0, 4, array('src'=>'/sample.webp','mobileSrc'=>'/small.webp','alt'=>'Set & accessories'))
+));
 foreach (array('zh', 'en') as $lang) {
     ob_start(); luxureat_render_product_detail($lang . '-current', $lang); $pack_html = ob_get_clean();
     $doc = new DOMDocument(); @$doc->loadHTML('<?xml encoding="UTF-8">' . $pack_html);
     $xpath = new DOMXPath($doc);
     check($xpath->query('//a[@href="#lux-product-information"]')->length === 1);
     check($xpath->query('//*[@data-product-formats]//a[@href="#lux-product-information"]')->length === 1);
+    check($xpath->query('//*[contains(@class,"lux-product-showcase-videos")]/video')->length === 5);
+    check($xpath->query('//section[contains(@class,"lux-product-story")]/div[@class="lux-product-videos"]/video')->length === 2);
+    $images = '//div[@class="lux-product-video-notes"]/following-sibling::*[1][contains(@class,"is-packaging")]';
+    check($xpath->query($images . '/picture')->length === 4);
+    check($xpath->query($images . '//button[@data-storage-index and @aria-label="Set & accessories"]')->length === 4);
 }
+$GLOBALS['product'] = $original_product;
 $GLOBALS['product']['category'] = 'caviar';
 $GLOBALS['product']['catalogueLabel'] = $GLOBALS['product']['brochureLabel'] = $GLOBALS['product']['quoteUrl'] = '';
 unset($GLOBALS['product']['brochureGuide']);

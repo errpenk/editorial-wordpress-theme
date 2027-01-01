@@ -293,6 +293,18 @@ $GLOBALS['frames'] = array('/new-cover.webp' => array(1000,1000,25,25,75,75,70,7
 check(luxureat_product_image_sizes('https://example.test/other.webp') === '(max-width: 1023px) 100vw, 50vw');
 check(luxureat_product_image_sizes('https://example.test/new-cover-768x768.webp?v=2', 'grid') === '(max-width: 767px) 70vw, (max-width: 1023px) 46.667vw, 35vw');
 check(luxureat_product_image_sizes($GLOBALS['covers'][30], 'single') === '(max-width: 767px) 105vw, 52.5vw');
+$GLOBALS['frames']['/new-cover.webp'][] = 246;
+check(luxureat_product_image_sizes($GLOBALS['covers'][30], 'single') === '(max-width: 767px) 105vw, 52.5vw');
+$raw_product = $GLOBALS['meta'][30]['_luxureat_product_data'];
+$strip = json_decode($raw_product, true) + array(
+    'showcaseVideoUrls' => array('one.mp4', 'two.mp4', 'three.mp4'),
+    'showcaseVideoRatios' => array(0.5625, 0.5625, 1.777778)
+);
+$GLOBALS['meta'][30]['_luxureat_product_data'] = json_encode($strip);
+check(luxureat_validated_product_data($product)['showcaseLayout'] === 'portrait');
+$GLOBALS['meta'][30]['_luxureat_product_data'] = json_encode($strip + array('showcaseLayout'=>'landscape'));
+check(luxureat_validated_product_data($product)['showcaseLayout'] === 'landscape');
+$GLOBALS['meta'][30]['_luxureat_product_data'] = $raw_product;
 check(!str_contains(luxureat_card_srcset(30), '1024w'));
 $index = luxureat_product_data('en')['products'];
 check($index->{'en-test'}['quoteUrl'] === 'https://example.test/en/cooperation/');

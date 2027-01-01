@@ -46,6 +46,14 @@ $fields[1]['_thumbnail_id']=2;
 check(luxureat_apply_cover_plan($plan)===1 && get_post_thumbnail_id(1)===3);
 check($fields[3]['_wp_attachment_image_alt']===$fields[2]['_wp_attachment_image_alt']);
 check(luxureat_cover_plan($input)['posts']===[] && $fields[1]['_luxureat_product_data']===$raw);
+$studio = ['version'=>1,'covers'=>[['whitePoint'=>246]+$row]];
+foreach ([239, 256, '250', 245.5] as $invalid) {
+    check(luxureat_cover_plan(['version'=>1,'covers'=>[['whitePoint'=>$invalid]+$row]]) instanceof WP_Error);
+}
+check(luxureat_apply_cover_plan(luxureat_cover_plan($studio))===0);
+check($options['luxureat_cover_frames']['/wp-content/uploads/2020/01/3.webp'][9] === 246);
+check(luxureat_cover_plan($input)['frames']===$options['luxureat_cover_frames']);
+check(luxureat_cover_plan(['version'=>1,'covers'=>[['whitePoint'=>250]+$row]]) instanceof WP_Error);
 $fields[1]['_luxureat_product_data']='{}';
 check(luxureat_cover_plan($input) instanceof WP_Error);
 check(luxureat_apply_cover_plan(luxureat_cover_plan($input,true))===1);

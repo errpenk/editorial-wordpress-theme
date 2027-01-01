@@ -1598,36 +1598,55 @@ function luxProductRecommendations(products, id, product, lang, labels, standalo
 }
 
 function luxBindRecentNav(detail) {
+  // Native snapping uses the card edges. A viewport-sized scroll misses the
+  // gaps and can snap backwards on the next gesture, especially in WebKit.
+  const pageStarts = grid => {
+    const starts = [0];
+    const width = grid.clientWidth;
+    const max = grid.scrollWidth - width;
+    if (!width || max <= 1) return starts;
+    const origin = grid.firstElementChild.offsetLeft;
+    for (const card of grid.children) {
+      const left = card.offsetLeft - origin;
+      if (left + card.offsetWidth > starts.at(-1) + width + 1) {
+        starts.push(Math.min(left, max));
+        if (left >= max) break;
+      }
+    }
+    return starts;
+  };
   const syncRecentNav = () => {
     const grid = detail.querySelector(".lux-product-recent-grid");
-    const buttons = detail.querySelectorAll("[data-product-recent-scroll]");
-    if (!grid || !buttons.length) return;
-    const max = grid.scrollWidth - grid.clientWidth;
-    const activePage = Math.round(grid.scrollLeft / (grid.clientWidth + 1));
+    if (!grid) return;
+    const starts = pageStarts(grid);
+    const left = grid.scrollLeft;
+    // A one-card swipe can land halfway between mobile groups. Ignore the
+    // rounding of half-pixel edges when deciding which indicator to keep.
+    const activePage = starts.reduce((best, x, n) => Math.abs(x - left) + 1 < Math.abs(starts[best] - left) ? n : best, 0);
     detail.querySelectorAll("[data-recent-page]").forEach((dot, n) => {
-      dot.setAttribute("aria-current", String(n === activePage));
+      const current = String(n === activePage);
+      if (dot.getAttribute("aria-current") !== current) dot.setAttribute("aria-current", current);
     });
-    buttons.forEach((button) => {
-      const disabled = max <= 1 || (Number(button.dataset.productRecentScroll) < 0 ? grid.scrollLeft <= 1 : grid.scrollLeft >= max - 1);
-      button.disabled = disabled;
-      button.setAttribute("aria-disabled", String(disabled));
+    detail.querySelectorAll("[data-product-recent-scroll]").forEach(button => {
+      const disabled = starts.length === 1 || (Number(button.dataset.productRecentScroll) < 0 ? left <= 1 : left >= starts.at(-1) - 1);
+      if (button.disabled !== disabled) {
+        button.disabled = disabled;
+        button.setAttribute("aria-disabled", String(disabled));
+      }
     });
   };
 
-  detail.addEventListener("click", (event) => {
-    const dot = event.target.closest("[data-recent-page]");
-    if (dot) {
-      const grid = detail.querySelector(".lux-product-recent-grid");
-      grid.scrollTo({ left: Number(dot.dataset.recentPage) * (grid.clientWidth + 1), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      return;
-    }
-    const recentScroll = event.target.closest("[data-product-recent-scroll]");
-    if (recentScroll) {
-      if (recentScroll.disabled) return;
-      const grid = detail.querySelector(".lux-product-recent-grid");
-      grid?.scrollBy({ left: Number(recentScroll.dataset.productRecentScroll) * grid.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      return;
-    }
+  detail.addEventListener("click", event => {
+    const control = event.target.closest("[data-recent-page], [data-product-recent-scroll]");
+    if (!control || control.disabled) return;
+    const grid = detail.querySelector(".lux-product-recent-grid");
+    if (!grid) return;
+    const starts = pageStarts(grid);
+    const {recentPage, productRecentScroll} = control.dataset;
+    const left = recentPage !== undefined ? starts[Number(recentPage)]
+      : Number(productRecentScroll) < 0 ? starts.reverse().find(x => x < grid.scrollLeft - 1)
+      : starts.find(x => x > grid.scrollLeft + 1);
+    if (left !== undefined) grid.scrollTo({left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
   });
   return syncRecentNav;
 }
@@ -1872,6 +1891,8 @@ function initLuxProductDetails() {
       return `<div class="${row}" aria-label="${localized("产品影像", "Product media")}">${mediaHtml}</div>`;
     };
     const mediaRow = renderMediaRow(product.showcaseMedia);
+    const storageClass = caviar ? " is-caviar" : product.category === "packaging" ? " is-packaging" : "";
+    const storageLabel = (image, index) => luxEscapeProductHtml(image.alt || `${product.title} · ${localized("产品图片", "Product image")} ${index + 1}`);
     const facts = product.bodySlots?.facts ?? product.details ?? [];
     const specLabel = luxProductCopy("product-specifications");
     const specs = facts.length ? `<section class="lux-product-specs">
@@ -1969,7 +1990,7 @@ function initLuxProductDetails() {
           ${caviar ? "" : storyAndLinks}
           ${videos.length ? `<div class="lux-product-videos" aria-label="${luxEscapeProductHtml(localized("产品视频", "Product videos"))}">${videos.map((videoId, index) => `<video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(product.videoPosters?.[videoId] || "")}" aria-label="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("视频", "video"))} ${index + 1}"><source data-src="${luxEscapeProductHtml(videoId)}" type="${videoType(videoId)}"></video>`).join("")}</div>` : ""}
           ${product.videoNotes ? `<div class="lux-product-video-notes">${product.videoNotes.split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}</div>` : ""}
-          ${product.storageImages?.length ? `<div class="lux-product-storage-gallery${product.category === "caviar" ? " is-caviar" : ""}${product.storageImages.some((image) => image.type === "video") ? " has-videos" : ""}" style="--lux-storage-count: ${product.storageImages.length}">${product.storageImages.map((image, index) => image.type === "video" ? `<div data-storage-image="${index}" class="${index === 0 ? "is-active" : ""}"><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(image.poster)}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><source data-src="${luxEscapeProductHtml(image.src)}" type="${videoType(image.src)}"></video></div>` : `<picture data-storage-image="${index}" class="${index === 0 ? 'is-active' : ''}"><source media="(max-width: 720px)" srcset="${luxEscapeProductHtml(image.mobileSrc)}"><img width="1200" height="675" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.src)}" alt="${luxEscapeProductHtml(image.alt ?? `${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"></picture>`).join("")}<div class="lux-product-storage-thumbs">${product.storageImages.map((image, index) => `<button type="button" data-storage-index="${index}" aria-pressed="${index === 0}" aria-label="${luxEscapeProductHtml(`${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"><img width="120" height="120" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.poster || image.thumbSrc || image.mobileSrc)}" alt="${luxEscapeProductHtml(image.alt ?? product.imageAlt ?? product.title)}"></button>`).join("")}</div></div>` : ""}
+          ${product.storageImages?.length ? `<div class="lux-product-storage-gallery${storageClass}${product.storageImages.some((image) => image.type === "video") ? " has-videos" : ""}" style="--lux-storage-count: ${product.storageImages.length}">${product.storageImages.map((image, index) => image.type === "video" ? `<div data-storage-image="${index}" class="${index === 0 ? "is-active" : ""}"><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(image.poster)}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><source data-src="${luxEscapeProductHtml(image.src)}" type="${videoType(image.src)}"></video></div>` : `<picture data-storage-image="${index}" class="${index === 0 ? 'is-active' : ''}"><source media="(max-width: 720px)" srcset="${luxEscapeProductHtml(image.mobileSrc)}"><img width="1200" height="675" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.src)}" alt="${storageLabel(image, index)}"></picture>`).join("")}<div class="lux-product-storage-thumbs">${product.storageImages.map((image, index) => `<button type="button" data-storage-index="${index}" aria-pressed="${index === 0}" aria-label="${storageLabel(image, index)}"><img width="120" height="120" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.poster || image.thumbSrc || image.mobileSrc)}" alt=""></button>`).join("")}</div></div>` : ""}
           ${product.storageNotes ? `<div class="lux-product-storage-notes">${product.storageNotes.split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}</div>` : ""}
           ${caviar ? storyAndLinks : ""}
         </section>

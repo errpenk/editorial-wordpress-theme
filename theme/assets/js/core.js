@@ -1269,7 +1269,7 @@ const initLuxScrollReveal = (root = document) => {
     ".lux-home-partnership-manufacturing-gallery", ".lux-home-field-controls",
     ".lux-products-main > .lux-page-intro", ".lux-catalogue-cover", ".lux-product-browser",
     ".lux-catalogue-nav", "[data-caviar-grid]", "[data-lux-caviar-controls]",
-    ".lux-product-info", ".lux-product-panel .lux-product-hero", ".lux-product-wechat",
+    ".lux-product-info", ".lux-product-panel .lux-product-hero", ".lux-product-wechat", ".lux-product-recent-grid",
     ".lux-section-flip", ".lux-advantage-flip", ".lux-collab-mosaic-lead",
     ".lux-page-top-hero", ".lux-gallery-hero-copy", ".lux-home-project-banner > video",
     ".lux-newsletter", ".lux-nav", ".lux-search-dialog", "#purchase-tab",
@@ -1311,7 +1311,7 @@ const initLuxScrollReveal = (root = document) => {
   const textSelector = [
     "h1", "h2", "h3", "h4", "h5", "h6", "p", "blockquote", "li", "dt", "dd", "figcaption", "address", "pre",
     ".lux-reader-aside > span", ".lux-event-reader-lead > span", ".lux-event-reader-copy > aside",
-    ".lux-product-summary > span", ".lux-product-price", ".lux-product-registration-line", ".lux-product-recent-card > strong",
+    ".lux-product-summary > span", ".lux-product-price", ".lux-product-registration-line",
     ".lux-brand-news-source", ".lux-cert-partnership-notes article > strong", "[data-caviar-item] h2 + span",
     "[data-reader-related] > strong", "[data-reader-related] > span:not(.lux-reader-related-media)",
     ".lux-new-copy > span", ".lux-new-about-copy > span", ".lux-ms-card-label", ".lux-catalogue-pages",

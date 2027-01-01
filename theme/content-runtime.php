@@ -692,6 +692,15 @@ function luxureat_validated_product_data($post) {
         if (!is_numeric($ratio) || (float) $ratio <= 0 || !is_finite((float) $ratio)) return array();
         $data['showcaseVideoRatios'][$index] = (float) $ratio;
     }
+    // The media editor stores individual ratios, but new strips may have
+    // no legacy layout field. Use the same layout in both product readers.
+    if (!isset($data['showcaseLayout']) && !empty($data['showcaseVideoUrls']) && is_array($data['showcaseVideoUrls'])) {
+        $ratios = $data['showcaseVideoRatios'] ?? array();
+        if (is_array($ratios) && count($ratios) === count($data['showcaseVideoUrls']) &&
+            count(array_filter($ratios, static fn($ratio) => $ratio < 1)) > count($ratios) / 2) {
+            $data['showcaseLayout'] = 'portrait';
+        }
+    }
     if (isset($data['formats'])) {
         if (!$data['formats']) unset($data['formats']);
         else {
@@ -723,6 +732,7 @@ function luxureat_product_image_sizes($src, $layout = 'detail') {
     $frames = get_option('luxureat_cover_frames', array());
     $frame = $frames[$path] ?? $frames[preg_replace('/-\d+x\d+(?=\.[a-z]+$)/i', '', $path)] ?? null;
     $x = $y = 1;
+    if (is_array($frame) && isset($frame[9]) && is_int($frame[9]) && $frame[9] >= 240 && $frame[9] <= 255) unset($frame[9]);
     if (is_array($frame) && array_keys($frame) === range(0, 8) && count(array_filter($frame, 'is_numeric')) === 9) {
         list($w, $h, $l, $t, $r, $b, $mw, $mh, $angle) = $frame;
         if ($w > 0 && $h > 0 && $l >= 0 && $t >= 0 && $r <= 100 && $b <= 100 &&

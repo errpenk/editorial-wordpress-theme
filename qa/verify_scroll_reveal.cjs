@@ -120,6 +120,8 @@ for (const [container, tag] of [
   ['.lux-product-browser','h2'],
   ['.lux-catalogue-cover','img'],
   ['.lux-product-info','p'],
+  ['.lux-product-recent-grid','img'],
+  ['.lux-product-recent-grid','.lux-product-price'],
   ['.lux-home-field-controls','p'],
   ['.lux-home-exhibitions','img'],
   ['.lux-product-specs', 'dl > div'],

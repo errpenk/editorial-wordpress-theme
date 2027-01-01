@@ -8,6 +8,8 @@ const base = '/wp-content/uploads/2031/02/';
 const frames = {
   [base + 'fixture.webp']: [600,800,10,20,70,80,72,64,0],
   [base + 'wide.png']: [900,300,0,0,100,100,88,72,-36],
+  [base + 'studio.webp']: [600,800,10,20,70,80,72,64,0,246],
+  [base + 'bad-point.webp']: [600,800,10,20,70,80,72,64,0,256],
   [base + 'invalid.webp']: [600,800,50,10,50,90,72,64,0]
 };
 
@@ -69,6 +71,14 @@ assert.equal(first.style.get('--frame-aspect'),'600/800');
 assert.equal(first.src,base + 'fixture-300x400.webp?v=2#x');
 assert(first.parentElement.classList.contains('lux-still'));
 const update = target => observe([{type:'attributes', target}]);
+const studio = new Image(base + 'studio-300x400.webp');
+update(studio);
+assert.equal(studio.style.get('--frame-blend'), 'multiply');
+assert.equal(studio.style.get('--frame-filter'), 'brightness(' + (255 / 246) + ')');
+assert.equal(studio.style.get('--frame-width'), first.style.get('--frame-width'));
+studio.src = first.src;
+update(studio);
+assert(!studio.style.has('--frame-blend') && !studio.style.has('--frame-filter'));
 const cdn = 'https://cdn.example.test/fetch/' + encodeURIComponent('https://example.test/' + base.slice(1) + 'wide-450x150.png?v=7');
 first.complete = true;
 first.currentSrc = cdn;
@@ -100,7 +110,7 @@ update(pick);
 assert.equal(pick.parentElement,link);
 assert.equal(pick.style.size,0);
 
-for (const path of [base + 'invalid.webp',base + '%ZZ',base.replace('02/', '01/') + 'fixture.webp']) {
+for (const path of [base + 'invalid.webp',base + 'bad-point.webp',base + '%ZZ',base.replace('02/', '01/') + 'fixture.webp']) {
   const unknown = new Image(path);
   load({target:unknown});
   assert.equal(unknown.style.size,0);

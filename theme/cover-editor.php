@@ -39,8 +39,18 @@ function luxureat_cover_plan($batch, $reverse = false) {
             max($frame[4], $frame[5], $frame[6], $frame[7]) > 100 || min($frame[6], $frame[7]) <= 0 ||
             abs($frame[8]) > 360) return new WP_Error('cover_file', '文件或构图校验失败：' . $to);
         $frame = array_map('floatval', $frame);
-        if (isset($plan['frames'][$path]) && $plan['frames'][$path] !== $frame) {
+        // A white studio backdrop can be blended into the card without
+        // cutting an outline into the photograph. Leave cutouts untouched.
+        $existing = $plan['frames'][$path] ?? null;
+        if ($existing !== null && (!is_array($existing) || array_slice($existing, 0, 9) !== $frame)) {
             return new WP_Error('cover_frame', '已有其他构图设置：' . $to);
+        }
+        $white = $item['whitePoint'] ?? $existing[9] ?? null;
+        if ($white !== null) {
+            if (!is_int($white) || $white < 240 || $white > 255 || (isset($existing[9]) && $existing[9] !== $white)) {
+                return new WP_Error('cover_backdrop', '请核对封面白底亮度设置：' . $to);
+            }
+            $frame[] = $white;
         }
         if ($reverse) unset($plan['frames'][$path]);
         else $plan['frames'][$path] = $frame;

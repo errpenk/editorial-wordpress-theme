@@ -279,6 +279,56 @@ for (const notes of [['A 20 g.','B 40 g.'],['A 120 g.','A 40 g.'],['A 20 g.','A 
   assert.deepEqual(compactNotes(notes), ['Choice',notes[1],...notes]);
 }
 
+// Scroll to real card edges, including the last partial group. WebKit can
+// otherwise reverse direction when the next click starts between snap points.
+{
+  const nav = source.slice(source.indexOf('function luxBindRecentNav'), source.indexOf('function luxPageRecommendations'));
+  const control = dataset => ({dataset, setAttribute(key, value) { this[key] = value; }, getAttribute(key) { return this[key]; }});
+  const arrows = ['-1','1'].map(productRecentScroll => control({productRecentScroll}));
+  const dots = Array.from({length:5}, (_,i) => control({recentPage:String(i)}));
+  const targets = [];
+  let click, reduced = false;
+  const grid = {
+    scrollLeft:0,
+    get firstElementChild() { return this.children[0]; },
+    scrollTo({left, behavior}) { targets.push(left); this.scrollLeft = left; assert.equal(behavior, reduced ? 'instant' : 'smooth'); }
+  };
+  const detail = {
+    querySelector: () => grid,
+    querySelectorAll: selector => selector === '[data-recent-page]' ? dots : arrows,
+    addEventListener(type, fn) { assert.equal(type, 'click'); click = item => fn({target:{closest: () => item}}); }
+  };
+  const sync = vm.runInNewContext(nav + 'luxBindRecentNav(detail);', {detail, matchMedia: () => ({matches:reduced})});
+  function layout(count, width, columns) {
+    grid.clientWidth = width;
+    const stride = (width + 1) / columns;
+    grid.children = Array.from({length:count}, (_,i) => ({offsetLeft:17 + Math.round(i * stride), offsetWidth:Math.round(stride - 1)}));
+    grid.scrollWidth = Math.max(width, Math.round(count * stride - 1));
+    grid.scrollLeft = 0;
+    sync();
+  }
+  layout(10, 1324, 3);
+  assert(arrows[0].disabled && !arrows[1].disabled);
+  for (const dir of [1,1,1,1,0,0,0,0]) { click(arrows[dir]); sync(); }
+  assert.deepEqual(targets.splice(0), [1325,2650,3092,2650,1325,0]);
+  reduced = true;
+  layout(9, 390, 2);
+  click(dots[4]); sync();
+  assert.equal(dots[4]['aria-current'], 'true');
+  assert(arrows[1].disabled);
+  click(dots[1]); sync();
+  assert.deepEqual(targets, [1369,391]);
+  assert.equal(dots[1]['aria-current'], 'true');
+  for (const width of [720,721]) {
+    layout(10, width, 2);
+    grid.scrollLeft = Math.round(1.5 * (width + 1));
+    sync();
+    assert.equal(dots[1]['aria-current'], 'true', 'Half-pixel rounding must not move the page indicator');
+  }
+  layout(2, 390, 2);
+  assert(arrows.every(button => button.disabled));
+}
+
 // Both readers share selection rules. Fix the random draws for deterministic comparisons.
 (async () => {
   for (const lang of ['zh', 'en']) {
