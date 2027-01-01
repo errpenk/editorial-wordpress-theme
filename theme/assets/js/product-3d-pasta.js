@@ -1,4 +1,4 @@
-const {program,mesh,texture,camera,noise,randomSource}=await import('./product-3d-gl.js'+new URL(import.meta.url).search);
+const {program,mesh,camera,noise,randomSource}=await import('./product-3d-gl.js'+new URL(import.meta.url).search);
 
 const vertex=`#version 300 es
 precision highp float;
@@ -449,12 +449,11 @@ function geometry(options,asset) {
   return height;
 }
 
-export function makePasta({gl,options,cover,host}) {
+export function makePasta({gl,options,print:image,host}) {
   const {bag,nest}=options;
   const sheet=options.width>.18;
   const shader=program(gl,vertex,fragment(bag));
   const item=mesh(gl,bag?[3,2,1,2]:[3,2,1]);
-  const image=texture(gl,cover);
   const height=geometry(options,item);
   gl.uniform1f(shader.u('halfHeight'),height);
   gl.enable(gl.DEPTH_TEST);

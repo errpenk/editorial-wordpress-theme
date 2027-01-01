@@ -72,25 +72,30 @@
   line-height: 1;
   font-variation-settings: 'FILL' 0, 'wght' 250, 'GRAD' 0, 'opsz' 24;
 }
-/* Native search drawer. Only the list scrolls when a keyboard covers the page. */
+/* Search panel. Only the list scrolls when a keyboard covers the page. */
 html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-dialog {
   position: fixed; inset: var(--lux-search-top, 0px) auto auto 0;
-  width: min(624px, 100%); max-width: 100%; height: var(--lux-search-height, 100dvh); max-height: none;
+  width: 100%; max-width: 100%; height: var(--lux-search-height, 100dvh); max-height: none;
   margin: 0; padding: 0; overflow: hidden; border: 0; color-scheme: light;
-  --search-edge: 32px;
+  --search-edge: 20px;
   background: white; color: #111; font: 400 16px/1.6 var(--lux-sans);
+}
+@media (min-width:1024px) {
+  .lux-search-dialog:has(.lux-search-suggestions:not([hidden])) {
+    height: min(406px, var(--lux-search-height, 100dvh));
+  }
 }
 .lux-search-dialog::backdrop { background: #0007; }
 .lux-search-dialog [hidden] { display: none; }
 @media (prefers-reduced-motion:no-preference) {
   .lux-search-dialog[open] { animation: lux-search-in .46s cubic-bezier(.22,.61,.36,1); }
   .lux-search-dialog[open]::backdrop { animation: lux-search-dim .36s; }
-  @keyframes lux-search-in { from { transform: translateX(-100%); } }
+  @keyframes lux-search-in { from { transform: translateY(-100%); } }
   @keyframes lux-search-dim { from { opacity: 0; } }
   @supports (transition-behavior: allow-discrete) and (overlay: auto) {
     .lux-search-dialog:not([open]) {
-      transform: translateX(-100%); pointer-events: none;
+      transform: translateY(-100%); pointer-events: none;
       transition: transform .35s ease, display .35s allow-discrete, overlay .35s allow-discrete;
     }
     .lux-search-dialog:not([open])::backdrop {
@@ -99,12 +104,13 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
     }
   }
 }
-.lux-search-panel { height: 100%; display: grid; grid-template: auto auto minmax(0,1fr) / minmax(0,1fr); }
+.lux-search-panel { height: 100%; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) auto; }
 .lux-search-panel header, .lux-search-field {
   display: flex; align-items: center; justify-content: space-between;
   margin: 0 var(--search-edge); gap: 14px;
 }
-.lux-search-panel header { height: 72px; }
+.lux-search-panel header { grid-area: 1 / 2; height: 74px; margin-left: 0; border-bottom: 1px solid #222; }
+.lux-search-panel header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @layer lux-studio {
   .lux-search-panel .lux-search-field input { font: 400 16px/1.6 var(--lux-sans) !important; }
   .lux-search-panel header h2 { margin: 0 !important; color: #111 !important; font: 500 18px/23px var(--lux-sans) !important; }
@@ -118,8 +124,8 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px;
 }
 .lux-search-dialog svg { width: 22px; height: 22px; flex: none; }
-.lux-search-dialog .lux-search-reset svg { stroke-width: 2; width: 19px; height: 19px; }
-.lux-search-field { height: 59px; margin-top: 20px; border-bottom: 1px solid #aaa; }
+.lux-search-dialog .lux-search-reset svg { stroke-width: 2; width: 22px; height: 22px; border: 1px solid; border-radius: 50%; color: #616161; }
+.lux-search-field { grid-area: 1 / 1; height: 74px; margin-right: 0; padding-right: 20px; border-bottom: 1px solid #222; }
 .lux-search-field:focus-within { border-color: #111; }
 .lux-search-field input {
   flex: 1; width: 100%; min-width: 0; height: 100%; appearance: none;
@@ -129,7 +135,7 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-field input::-webkit-search-cancel-button { display: none; }
 .lux-search-field input::placeholder { color: #737373; opacity: 1; }
 .lux-search-body {
-  padding: 32px var(--search-edge) 48px; overflow-y: auto; overscroll-behavior: contain;
+  grid-column: 1 / -1; padding: 16px var(--search-edge) 48px; overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; scroll-padding-block: 8px;
 }
 .lux-search-suggestions { display: grid; gap: 32px; padding-top: 8px; }
@@ -158,15 +164,15 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
   width: fit-content; text-align-last: right; cursor: pointer;
 }
 .lux-search-help { margin-top: 32px; font-size: 14px; }
-.lux-search-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 2px; }
+.lux-search-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px 12px; }
 .lux-search-results:not(:empty) { margin-top: var(--lux-action-gap); }
 .lux-search-result {
   display: flex; flex-direction: column; gap: 12px; align-self: start;
   color: #111; text-decoration: none; overflow-wrap: anywhere;
 }
-.lux-search-result figure { width: 100%; aspect-ratio: 1; margin: 0; overflow: hidden; background: #eee; }
+.lux-search-result figure { width: 100%; aspect-ratio: 4/5; margin: 0; overflow: hidden; background: #eee; }
 .lux-search-result img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-.lux-search-result strong { font: 400 14px/1.6 var(--lux-sans); color: #111; padding: 0 12px 6px 0; }
+.lux-search-result strong { font: 500 14px/18px var(--lux-sans); color: #111; padding-inline: 16px; }
 .lux-search-result.has-image :is(.lux-search-result-meta,.lux-search-result-excerpt) {
   position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px;
 }
@@ -179,16 +185,33 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
   .lux-search-suggestions :is(button,a):hover, .lux-search-result:hover strong { color: var(--lux-tiffany); }
 }
 .lux-search-dialog .lux-pagination { padding: 24px 0; color: #111; }
-@media (max-width:540px), (pointer:coarse) and (max-width:1024px) {
-  .lux-search-dialog { width: 100%; --search-edge: 20px; }
-  .lux-search-panel header { height: 48px; }
-  .lux-search-field { margin-top: 0; height: 46px; gap: 8px; }
+@media (min-width:1024px) {
+  .lux-search-suggestions { grid-template-columns: repeat(2,minmax(0,350px)); column-gap: 20px; }
+  .lux-search-popular { grid-template-columns: 1fr; }
+  .lux-search-suggestions :is(button,a) { min-height: 34px; }
+  .lux-search-body:has(.lux-search-results:not(:empty)) {
+    display: grid; grid-template-columns: clamp(200px,22.8vw,328px) minmax(0,1fr);
+    gap: 0 20px; align-content: start; padding-top: 0;
+  }
+  .lux-search-results:not(:empty) {
+    grid-column: 2; grid-row: 1 / 3; margin-top: 46px;
+    grid-template-columns: repeat(3,minmax(0,1fr)); gap: 48px 20px;
+  }
+  .lux-search-result.has-image { gap:16px; }
+  .lux-search-body:has(.lux-search-results:not(:empty)) .lux-search-summary {
+    display: contents;
+    & .lux-search-status { grid-column: 2; grid-row: 1; text-align: center; padding-top: 14px; }
+    & .lux-search-types { position: sticky; top: 24px; grid-area: 1 / 1; width: 100%; max-width: none; text-align-last: left; border-bottom: 1px solid #ddd; }
+  }
+  .lux-search-pages { grid-column: 2; }
+}
+@media (max-width:1023px) {
+  .lux-search-dialog { --search-edge: 12px; }
+  .lux-search-panel header { height: 64px; border: 0; }
+  .lux-search-field { height: 40px; margin-top: 12px; gap: 8px; padding: 0 10px; background: #f5f5f5; border: 0; }
   .lux-search-body { padding-block: var(--lux-action-gap) max(32px, env(safe-area-inset-bottom)); }
   .lux-search-suggestions { padding-top: 10px; gap: 26px; }
-  .lux-search-results { grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr)); gap: 8px 18px; }
-  .lux-search-result.has-image { flex-direction: row; align-items: center; min-height: 58px; }
-  .lux-search-result.has-image figure { flex: 0 0 54px; width: 54px; height: 54px; }
-  .lux-search-result.has-image strong { padding: 0 .5em 0 0; line-height: 1.4; min-width: 0; text-wrap: pretty; }
+  .lux-search-result.has-image strong { padding-inline: 12px; font-size: 12px; line-height: 16px; }
 }
 @media (max-width:360px) {
   .lux-search-field input::placeholder { font-size: 14px; }

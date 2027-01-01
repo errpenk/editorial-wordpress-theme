@@ -58,9 +58,20 @@ const stage = {
 };
 const page = {dataset:{productSource:'en-example'}, querySelector:()=>null};
 const gallery = {dataset:{},closest:()=>page,addEventListener(){}};
+let contexts=0,released=0,style;
 const document = {
+  head:{append(link) { style=link; link.onload(); }},
   currentScript:{src:'https://example.test/js/products.js?ver=test'},
   createElement(tag) {
+    if (tag==='canvas') return {
+      getContext(kind) {
+        assert.equal(kind,'webgl2');
+        contexts++;
+        return {isContextLost:()=>false,getExtension:()=>({loseContext(){released++;}})};
+      },
+      addEventListener(){}
+    };
+    if (tag==='link') return {};
     assert.ok(['div','button'].includes(tag), 'Unexpected gallery element ' + tag);
     return {
       children:[], style:{}, append(...nodes){this.children.push(...nodes);},
@@ -71,7 +82,7 @@ const document = {
   }
 };
 const run = vm.runInNewContext(mount + '\nluxProductModelButton', {
-  document,window:{addEventListener(){}},URL,AbortController
+  document,window:{addEventListener(){}},URL,AbortController,queueMicrotask
 });
 for (const kind of ['', 'invalid','caviar','jar']) {
   gallery.dataset.luxModel = kind;
@@ -86,16 +97,21 @@ assert.equal(first,expand);
 assert.equal(trigger.className,'lux-3d-trigger');
 assert.equal(trigger['aria-pressed'],'false');
 assert.equal(model.expand(),false);
+assert.equal(contexts,0);
+assert.equal(style,undefined);
 
 // Cancel before imports settle. No extra window or late fallback may open.
 async function checkCancel() {
   const opening = trigger.click();
+  assert.equal(contexts,1);
+  assert.equal(style.href,'https://example.test/css/product-3d.css?ver=test');
   assert.equal(trigger['aria-pressed'],'true');
   assert.equal(slide.inert,true);
   assert.equal(frames.children[1].className,'lux-3d-viewer');
   assert.equal(frames.children[1].style.gridRow,'1 / span 1');
   await trigger.click();
   await opening;
+  assert.equal(released,1);
   assert.equal(slide.inert,false);
   assert.equal(frames.children.length,1);
   assert.equal(rails[0].children.length,2);
@@ -117,4 +133,34 @@ photo.currentSrc = 'https://example.test/small.webp';
 assert.equal(select(photo),'https://example.test/m.webp');
 photo.srcset = '/small.webp 480w';
 assert.equal(select(photo),photo.src);
-Promise.all([checkPackage(),checkCancel()]).catch(error=>{console.error(error);process.exitCode=1;});
+// Reuse only a matching, fully loaded same-origin image.
+async function checkArtwork() {
+  const block = viewer.slice(viewer.indexOf('async function artwork'),viewer.indexOf('function alignLid'));
+  class Image { async decode() {} }
+  const load = vm.runInNewContext(block + '\nartwork', {URL,Image,location:{origin:'https://example.test'},document:{baseURI:'https://example.test/'}});
+  const signal=new AbortController().signal;
+  const cover={currentSrc:'https://example.test/cover.webp',naturalWidth:1200,complete:true};
+  assert.equal(await load(cover.currentSrc,signal,cover),cover);
+  const larger = await load('https://example.test/large.webp',signal,cover);
+  assert.equal(larger.src,'https://example.test/large.webp');
+  const remote = {...cover,currentSrc:'https://images.example.test/cover.webp'};
+  assert.equal((await load(remote.currentSrc,signal,remote)).crossOrigin,'anonymous');
+}
+
+// The rolling 5x5 filter must preserve the original wrap, seed and rounding.
+function checkGrain() {
+  const tin=readScript('product-3d-tin'), gl=readScript('product-3d-gl');
+  const random=gl.slice(gl.indexOf('function randomSource'),gl.indexOf('export const camera'));
+  const grain=tin.slice(tin.indexOf('const grainSize'),tin.indexOf('function grainTexture'));
+  const [size,rand,pixels]=vm.runInNewContext(random + grain + '\n[grainSize,randomSource(2371),makeGrain()]');
+  assert.equal(size,512);
+  const raw=Uint8Array.from({length:size*size},()=>rand()*256), expected=new Uint8ClampedArray(raw.length);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++) {
+    let sum=0;
+    for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++)sum+=raw[((j+size)%size)*size+(i+size)%size];
+    expected[y*size+x]=127.5+.91*(raw[y*size+x]-sum/25);
+  }
+  assert.ok(Buffer.from(expected).equals(Buffer.from(pixels)));
+}
+checkGrain();
+Promise.all([checkPackage(),checkCancel(),checkArtwork()]).catch(error=>{console.error(error);process.exitCode=1;});

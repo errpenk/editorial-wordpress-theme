@@ -1,6 +1,20 @@
 // The two gallery controls share one sticky column. Do not fetch a renderer
 // or allocate a canvas until the visitor switches the current slide to 3D.
 const luxProductsScript = document.currentScript?.src;
+let luxModelStyles;
+function luxLoadModelStyles() {
+  return luxModelStyles ||= new Promise((resolve, reject) => {
+    const link = document.createElement("link");
+    const url = new URL("../css/product-3d.css", luxProductsScript);
+    url.search = new URL(luxProductsScript).search;
+    link.rel = "stylesheet";
+    link.href = url.href;
+    link.onload = resolve;
+    link.onerror = () => { link.remove(); luxModelStyles = null; reject(new Error("Viewer styles")); };
+    document.head.append(link);
+  });
+}
+
 function luxProductModelButton(stage, gallery, lang, lightbox, index) {
   const kind = gallery.dataset.luxModel;
   if (!luxProductsScript || !["caviar", "jar", "pasta"].includes(kind)) return;
@@ -74,14 +88,28 @@ function luxProductModelButton(stage, gallery, lang, lightbox, index) {
       setTimeout(() => status.remove(), 3000);
     };
     try {
+      // Check support once per session, before requesting the chosen scene.
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl2", {alpha:true, antialias:true, powerPreference:"low-power"});
+      if (!gl) return fallback();
+      canvas.addEventListener("webglcontextlost", fallback, {signal});
+      signal.addEventListener("abort", () => {
+        // Let the viewer release its buffers first. This also covers cancellation during imports.
+        queueMicrotask(() => { if (!gl.isContextLost()) gl.getExtension("WEBGL_lose_context")?.loseContext(); });
+      }, {once:true});
       const asset = name => {
         const url = new URL(luxProductsScript);
         url.pathname = url.pathname.replace(/[^/]+$/, name + ".js");
         return import(url.href);
       };
-      const [{openModel}, {profile}] = await Promise.all([asset("product-3d"), asset("product-model-" + kind)]);
+      // Fetch only this product's renderer. Its import of the GL helper shares
+      // the same versioned URL, so all five requests can start together.
+      const [{openModel}, {profile}, module, {texture}] = await Promise.all([
+        asset("product-3d"), asset("product-model-" + kind), asset("product-3d-" + (kind === "caviar" ? "tin" : kind)),
+        asset("product-3d-gl"), luxLoadModelStyles()
+      ]);
       if (signal.aborted) return;
-      current.expand = await openModel({viewer, tools, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect});
+      current.expand = await openModel({viewer, tools, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect, gl, module, texture});
       if (!signal.aborted && button.matches(":focus-visible")) viewer.querySelector("canvas")?.focus({preventScroll:true});
     } catch { fallback(); }
   });

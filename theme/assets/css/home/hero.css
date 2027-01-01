@@ -21,18 +21,18 @@
 @layer lux-campaign {
   .lux-home-hero {
     --campaign-height: max(440px, 90svh);
-    --hero-lift: clamp(80px, 10.5svh, 100px);
+    --lux-text-title: 500 2rem/1.17 var(--lux-sans);
     /* Share the extra space with the consent banner when it is visible. */
-    --hero-actions: calc(80px + max(var(--hero-lift), var(--campaign-reserve, 0px)));
+    --hero-actions: calc(80px + var(--campaign-reserve, 0px));
     display: block !important;
     min-height: 0 !important;
     padding: 0 !important;
     background: var(--lux-paper);
     overflow: hidden !important;
   }
-  body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: 82px; }
+  body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: calc(var(--lux-cookie-height, 100px) + 24px); }
   @media (max-width: 960px) {
-    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: min(42svh, 198px); }
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: max(min(42svh, 198px), var(--lux-cookie-height, 0px) + 24px); }
   }
   .lux-home-hero > .absolute {
     inset: 0 0 auto !important;
@@ -66,7 +66,7 @@
     min-height: calc(var(--campaign-height) - var(--hero-actions));
     margin: 0 !important;
     padding: 0 !important;
-    font: 500 36px/1.2 var(--lux-sans) !important;
+    font: var(--lux-text-title) !important;
     letter-spacing: .018em !important;
     color: #fff !important;
     text-shadow: 0 1px 5px #0004;
@@ -88,8 +88,14 @@
     height: var(--hero-actions);
     align-items: flex-start !important;
     justify-content: center;
-    padding-top: 22px;
-    gap: 16px !important;
+    /* 24px between title and link text, with 44px touch targets. */
+    padding-top: 10px;
+    gap: 40px !important;
+    flex-flow: row nowrap !important;
+    --lux-text-action: 500 .875rem/1rem var(--lux-sans);
+    --lux-action-link: #fff;
+    --lux-action-link-hover: #fff;
+    --lux-action-edge: #fff;
   }
   .lux-home-hero-content > .lux-page-intro { grid-area: 4 / 1; }
   .lux-home-hero-content .lux-hero-support {
@@ -181,8 +187,8 @@
     .lux-home-hero .lux-hero-video { object-position: 85% center !important; }
   }
   @media (max-width: 767px) {
-    .lux-home-hero { --campaign-height: clamp(390px, min(76svh, 148vw), 620px); --hero-lift: clamp(32px, 6svh, 56px); }
-    .lux-home-hero-content h1 { font-size: clamp(19px, 5.8vw, 24px) !important; line-height: 1.35 !important; text-wrap: balance; }
+    .lux-home-hero { --campaign-height: 95svh; --lux-text-title: 500 1.25rem/1.5rem var(--lux-sans); }
+    .lux-home-hero-content h1 { text-wrap: balance; }
     .lux-home-hero-content h1 .lux-hero-brand-name { font-size: 11px !important; }
     .lux-home-hero-content .lux-hero-support { padding: 36px 2px 0 !important; font-size: 14px !important; }
     .lux-home-hero-actions .lux-home-hero-action { font-size: 14px !important; }
@@ -191,7 +197,7 @@
   @media (max-height: 480px) {
     .lux-home-hero {
       --campaign-height: 100svh;
-      --hero-actions: calc(66px + max(var(--hero-lift), var(--campaign-reserve, 0px)));
+      --hero-actions: calc(66px + var(--campaign-reserve, 0px));
     }
     body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: min(46svh, 198px); }
     .lux-home-hero-content h1 { font-size: clamp(21px, 6vw, 28px) !important; }
@@ -200,7 +206,7 @@
   .lux-home-hero:has(.lux-hero-photo) {
     /* Only raise the caption by the part of the banner inside the photo. */
     --overlap: max(0px, var(--campaign-reserve, 0px) + var(--campaign-height) - 100svh);
-    --hero-actions: max(min(var(--campaign-height) * .18, 168px), 72px + var(--overlap));
+    --hero-actions: calc(80px + var(--overlap));
   }
   @media (max-width: 480px) {
     /* Use the actual banner height. The chat control's provisional 46svh
@@ -222,7 +228,7 @@
       & .lux-home-hero-actions { padding-top: 10px; }
       @media (max-width: 480px) {
         & .lux-home-hero-actions {
-          --home-pair-width: min(164px, 50vw - 48px);
+          gap: 16px !important;
           padding-left: 56px;
           flex-wrap: nowrap !important;
         }
@@ -233,6 +239,29 @@
         & .lux-home-hero-actions { padding-top: 4px; }
       }
     }
+  }
+}
+
+/* The underline follows the label and leaves the full tap area usable. */
+@layer lux-studio {
+  .lux-home-hero-actions .lux-home-hero-action {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    flex: 0 1 auto !important;
+    min-height: 44px;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #fff !important;
+    text-decoration: underline !important;
+    text-decoration-thickness: 1px !important;
+    text-underline-offset: 6px;
+    text-shadow: 0 1px 3px #0009;
+    text-transform: none;
+    text-wrap: balance;
+    &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   }
 }
 
@@ -255,7 +284,7 @@
       --lux-text-title: var(--lux-text-subhead);
     }
     & .lux-home-hero-actions {
-      --home-pair-width: min(164px, 23vw - 5px);
+      gap: 16px !important;
       padding-top: 10px;
       flex-wrap: nowrap !important;
       /* Keep the introduction below the banner until the visitor scrolls. */
@@ -313,7 +342,7 @@
     background: linear-gradient(to bottom, #0004, transparent 20%,
       transparent 60%, #0005) !important;
   }
-  @media (max-height: 640px), (max-width: 480px) and (max-height: 760px), (min-width: 768px) and (max-width: 960px) {
+  @media (max-height: 640px), (max-width: 960px) {
     body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-hero-photo + .lux-hero-video-shade {
       background: linear-gradient(to bottom, #0004, transparent 18%,
         transparent calc(80% - var(--hero-actions)), #0009 calc(100% - var(--hero-actions) - 12px), #0005) !important;

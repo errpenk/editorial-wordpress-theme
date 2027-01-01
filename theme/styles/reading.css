@@ -29,7 +29,7 @@
     --lux-line: #ddd;
     --lux-muted: #555;
     --editorial-gap: 20px;
-    --editorial-title: 600 18px/1.4 var(--lux-sans);
+    --editorial-title: 700 1.125rem/1.25 var(--lux-sans);
     color-scheme: light;
     color: #111 !important;
     background: white !important;
@@ -116,7 +116,10 @@
       color: #111 !important;
       align-content: start;
     }
-    & :is(.lux-academy-card-copy h2,.lux-event-card-copy strong,.lux-recipe-theme-card h3,.lux-olive-recipe-stories h3) { font: var(--editorial-title) !important; }
+    & :is(.lux-academy-card-copy h2,.lux-event-card-copy > strong,.lux-recipe-theme-card h3,.lux-olive-recipe-stories h3,.lux-recipe-library-copy strong) {
+      --lux-text-subhead: var(--editorial-title);
+      font: var(--editorial-title) !important;
+    }
     & :is(.lux-event-card-copy small,.lux-recipe-theme-card div > span,.lux-olive-recipe-stories article div > span) { font: 400 12px/16px var(--lux-sans) !important; color: #555 !important; }
     & :is(.lux-academy-card-copy,.lux-event-card-copy,.lux-olive-recipe-stories article > div,.lux-recipe-theme-card > div) {
       padding: 4px 10px 12px !important;
@@ -255,7 +258,7 @@
     }
     @media (max-width: 767px) {
       --editorial-gap: 10px;
-      --editorial-title: 600 18px/1.45 var(--lux-sans);
+      --editorial-title: 700 1.4375rem/1.15 var(--lux-sans);
       & .lux-academy-topics {
         flex-wrap: nowrap !important;
         overflow-x: auto !important;
@@ -322,5 +325,11 @@
       & .lux-academy-card-copy h2 { text-align: left !important; }
       & .lux-recent-events-head h2 { font-size: 20px !important; }
     }
+  }
+}
+
+@layer lux-spacing {
+  @media (max-width:767px) {
+    .lux-academy-list .lux-academy-card-copy { padding-inline: 10px !important; }
   }
 }

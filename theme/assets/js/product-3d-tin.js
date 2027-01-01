@@ -1,4 +1,4 @@
-const {program,mesh,texture,noise,randomSource}=await import('./product-3d-gl.js'+new URL(import.meta.url).search);
+const {program,mesh,noise,randomSource}=await import('./product-3d-gl.js'+new URL(import.meta.url).search);
 
 const vertex=`#version 300 es
 precision highp float;
@@ -329,14 +329,21 @@ function makeGrain(){
   const random=randomSource(2371);
   const raw=new Uint8Array(size*size), data=new Uint8ClampedArray(raw.length);
   for(let i=0;i<raw.length;i++)raw[i]=random()*256;
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  // A rolling column sum followed by a rolling row sum gives the same
+  // wrapped 5x5 box. Keep these sums integral until the final division.
+  const columns=new Uint16Array(size);
+  for(let y=-2;y<=2;y++)for(let x=0;x<size;x++)columns[x]+=raw[(y&mask)*size+x];
+  for(let y=0;y<size;y++){
     let sum=0;
-    for(let j=y-2;j<=y+2;j++){
-      const row=(j&mask)*size;
-      for(let i=x-2;i<=x+2;i++)sum+=raw[row+(i&mask)];
+    for(let i=-2;i<=2;i++)sum+=columns[i&mask];
+    const row=y*size;
+    for(let x=0;x<size;x++){
+      const i=row+x;
+      data[i]=127.5+.91*(raw[i]-sum/25);
+      sum+=columns[(x+3)&mask]-columns[(x-2)&mask];
     }
-    const index=y*size+x;
-    data[index]=127.5+.91*(raw[index]-sum/25);
+    const next=((y+3)&mask)*size, prev=((y-2)&mask)*size;
+    for(let x=0;x<size;x++)columns[x]+=raw[next+x]-raw[prev+x];
   }
   return new Uint8Array(data.buffer);
 }
@@ -376,10 +383,9 @@ function shell(target,profile,h) {
   target.data(vertices,indices);
 }
 
-export function makeTin({gl,host,options,cover,formats,selected}) {
+export function makeTin({gl,host,options,print,formats,selected}) {
   const shader=program(gl,vertex,fragment), u=shader.u;
-  const print=texture(gl,cover);
-  const blue=!!options.blue, branded=!!cover;
+  const blue=!!options.blue, branded=!!options.cover;
   const grain=grainTexture(gl);
   gl.uniform1i(u('microfinish'),1);
   const pitch=branded ? (blue || options.satinRim ? .95 : .685) : .46;

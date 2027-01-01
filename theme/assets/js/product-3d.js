@@ -1,25 +1,11 @@
 // The viewer owns a single context. Geometry and artwork are specific to the
 // selected product, and load only after the visitor requests a 3D view.
-function modelUrl(relative) {
-  const url = new URL(relative, import.meta.url);
-  url.search = new URL(import.meta.url).search;
-  return url.href;
-}
-
-let styles;
-function loadStyles() {
-  return styles ||= new Promise((resolve, reject) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = modelUrl('../css/product-3d.css');
-    link.onload = resolve;
-    link.onerror = () => { link.remove(); styles = null; reject(new Error('Viewer styles')); };
-    document.head.append(link);
-  });
-}
-
-async function artwork(path, signal) {
+async function artwork(path, signal, photo) {
   if (!path) return null;
+  // A rendered, same-origin cover is already decoded. Do not fetch a second
+  // copy or replace a higher-resolution candidate chosen by coverSource.
+  if (photo?.complete && photo.naturalWidth && photo.currentSrc === path &&
+      new URL(path).origin === location.origin) return photo;
   const image = new Image();
   // Match same-origin gallery requests so the browser can reuse their images.
   if (new URL(path, document.baseURI).origin !== location.origin) image.crossOrigin = 'anonymous';
@@ -107,7 +93,6 @@ function stage(host, context, build) {
     schedule();
   };
   const observer = new ResizeObserver(resize);
-  host.append(canvas);
   resize();
   observer.observe(host);
   return {
@@ -169,7 +154,8 @@ function currentModel(kind, id, page, profile, formatSelect) {
       if (photo?.getAttribute('width') === '1200' && photo.getAttribute('height') === '675') options.texture = photo.src;
     }
   } else {
-    options.cover = coverSource(page.querySelector('[data-product-main-image]'));
+    model.photo = page.querySelector('[data-product-main-image]');
+    options.cover = coverSource(model.photo);
     if (!options.cover) return null;
   }
   if (kind === 'caviar') {
@@ -182,16 +168,12 @@ function currentModel(kind, id, page, profile, formatSelect) {
   return model;
 }
 
-export async function openModel({viewer, tools, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect}) {
+export async function openModel({viewer, tools, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect, gl, module, texture}) {
   if (signal.aborted) return;
   const model = currentModel(kind, id, page, profile, formatSelect);
   if (!model) return fallback();
   const {formats,options} = model;
-  const moduleName = kind==='jar' ? 'jar' : kind==='pasta' ? 'pasta' : 'tin';
-  // Avoid fetching any textures or scene modules on unsupported devices.
-  const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
-  if (!gl) return fallback();
+  const canvas = gl.canvas;
   const status = viewer.querySelector('.lux-3d-status');
   const panel = document.createElement('div');
   panel.className = 'lux-3d-panel';
@@ -209,6 +191,11 @@ export async function openModel({viewer, tools, lightbox, signal, kind, id, page
   let renderer;
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label',description);
+  // Let the browser lay out the canvas while the artwork loads.
+  // Keep the gallery and its loading status visible until the initial draw.
+  host.append(canvas);
+  panel.style.visibility = 'hidden';
+  viewer.append(panel);
   const frames = viewer.parentElement;
   function restore() {
     lightbox.classList.remove('is-model', 'is-gallery');
@@ -224,23 +211,29 @@ export async function openModel({viewer, tools, lightbox, signal, kind, id, page
     }
     reset.remove();
     renderer?.dispose();
-    if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
   }, {once:true});
-  canvas.addEventListener('webglcontextlost', fallback, {signal});
   try {
     const optional = path => artwork(path,signal).catch(()=>null);
-    // Load the versioned shared helper in parallel with the selected scene.
-    // Both imports use the same URL and share a single module request.
-    const [module,cover,label,lidMark] = await Promise.all([
-      import(modelUrl('./product-3d-'+moduleName+'.js')),
-      kind==='jar' ? optional(options.texture) : artwork(options.cover,signal),
-      artwork(options.label,signal),optional(options.lidMark),loadStyles(),
-      import(modelUrl('./product-3d-gl.js'))
+    const [cover,label,lidMark] = await Promise.all([
+      kind==='jar' ? optional(options.texture) : artwork(options.cover,signal,model.photo),
+      artwork(options.label,signal),optional(options.lidMark)
     ]);
     if (signal.aborted) return;
     if (kind==='jar' ? !label : !cover) return fallback();
     // A replacement photo with another crop needs new UV measurements.
     if (options.coverAspect && Math.abs(cover.naturalWidth/cover.naturalHeight/options.coverAspect-1)>.035) return fallback();
+    // A large cover upload can consume an entire frame. Once it is queued
+    // on the GPU, let the browser handle pending input before building the
+    // mesh. No timer or idle wait on the critical path.
+    let print;
+    if (kind !== 'jar') {
+      const start = performance.now();
+      print = texture(gl, cover);
+      if (performance.now() - start > 8 && globalThis.scheduler?.yield) {
+        await scheduler.yield();
+        if (signal.aborted) return;
+      }
+    }
     // Use the product page's existing size control, including any selection
     // made while the artwork was loading. There is only one purchase state.
     const selectedFormat = () => formats?.find(item => item.id === formatSelect.value);
@@ -251,11 +244,11 @@ export async function openModel({viewer, tools, lightbox, signal, kind, id, page
       if (item) renderer.setFormat(item);
       else fallback();
     }, {signal});
-    status.remove();
-    viewer.append(panel);
-    renderer = stage(host, {gl,canvas,host,kind,options,cover,label,lidMark,formats,selected},
+    renderer = stage(host, {gl,canvas,host,kind,options,cover,print,label,lidMark,formats,selected},
       module.makeTin || module.makeJar || module.makePasta);
     if (gl.getError() !== gl.NO_ERROR) return fallback();
+    status.remove();
+    panel.style.visibility = '';
     reset.onclick = () => renderer.reset();
     tools.append(reset);
     // Only the explicit fullscreen control reuses the gallery lightbox.

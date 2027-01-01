@@ -5,7 +5,6 @@ export function program(gl, vertex, fragment) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, text);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
     gl.attachShader(id,shader);
     gl.deleteShader(shader);
   }

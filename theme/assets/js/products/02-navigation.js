@@ -19,6 +19,7 @@ function luxCataloguePage(doc) {
   block.classList.add("lux-catalogue-intro");
   return {
     category: selected.dataset.productCategory, lead, cover, block,
+    story: doc.createElement("div"),
     trail: doc.querySelector(".lux-products-main > .lux-catalogue-trail"),
     promo: doc.querySelector(".lux-products-main > .lux-promo-banner"),
     title: doc.title,
@@ -42,15 +43,15 @@ function luxCatalogueSwitch(nav, links, initial, render) {
     const previous = pages.get(current);
     current = url;
     previous.cover?.remove();
+    previous.story?.remove();
     page.lead.style.minHeight = "";
     previous.lead.replaceWith(page.lead);
-    if (page.cover) page.lead.before(page.cover);
     previous.promo?.remove();
     previous.block.replaceWith(page.block);
     if (page.promo) page.block.after(page.promo);
     previous.trail?.remove();
     if (page.trail) page.block.parentElement.append(page.trail);
-    window.luxMountTextShare?.(page.lead);
+    luxCatalogueIntro(page);
     const film = page.block.querySelector(".lux-collection-film:not(:has(.lux-film-controls))");
     if (film) luxCollectionPlayer(film, document.documentElement.lang.startsWith("zh") ? "zh" : "en");
     document.title = page.title;
@@ -131,6 +132,17 @@ function luxCatalogueSwitch(nav, links, initial, render) {
   });
 }
 
+// Keep the full WordPress introduction, photo and share controls with the
+// collection film below the grid. The title and section links stay above it.
+function luxCatalogueIntro(page) {
+  window.luxMountTextShare?.(page.lead);
+  if (!page.story) return;
+  page.story.className = "lux-catalogue-story";
+  page.story.append(...page.lead.querySelectorAll(".lux-hero-support, .lux-text-share"));
+  if (page.cover) page.block.before(page.cover);
+  page.block.before(page.story);
+}
+
 function luxCatalogueNavigation(controls, pageNav, links, lang, render) {
   if (!links.length || !controls.previousElementSibling?.matches(".lux-dark-photo-block")) return;
   const page = luxCataloguePage(document);
@@ -178,10 +190,10 @@ function luxCatalogueNavigation(controls, pageNav, links, lang, render) {
     tabs.append(tab);
   }
   head.append(tabs);
-  page.block.before(page.lead, head);
-  if (page.cover) page.lead.before(page.cover);
+  page.block.before(page.lead);
+  controls.after(head);
   pageNav.after(page.block);
-  window.luxMountTextShare?.(page.lead);
+  luxCatalogueIntro(page);
   const selected = tabs.querySelector("[aria-current]");
   if (selected) tabs.scrollLeft = selected.offsetLeft - (tabs.clientWidth - selected.offsetWidth) / 2;
   luxCatalogueSwitch(head, links, page, render);
