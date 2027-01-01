@@ -27,9 +27,9 @@ def deploy(endpoint):
         payload = json.loads(response.read(65536))
         if response.status != 200 or payload.get("success") is not True:
             raise RuntimeError("Deployment could not be confirmed")
-        if payload.get("package_type", "theme") != "theme" or payload.get("package_slug") not in (SLUG, REPOSITORY):
+        if payload.get("package_type", "theme") != "theme" or payload.get("package_slug") != REPOSITORY:
             raise RuntimeError("Unexpected deployment target")
-        print("Installer confirmed direct repository." if payload["package_slug"] == REPOSITORY else "Installer confirmed migration package.")
+        print("Installer confirmed direct repository.")
 
 
 if __name__ == "__main__":
