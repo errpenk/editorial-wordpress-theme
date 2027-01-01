@@ -99,6 +99,27 @@ check(substr_count($initial,'class="lux-home-exhibition-card"')===4 && strpos($i
 check(substr_count($initial,'fetchpriority="low"')===3 && substr_count($initial,'fetchpriority="auto"')===1 && substr_count($initial,'loading="lazy"')===4 && str_contains($initial,'current-7-300.webp 300w'));
 check(str_contains($initial,'sizes="auto, (max-width: 600px) 240px, 300px"') && str_contains($initial,'/en/brand/#event-sample-4'));
 check(luxureat_home_exhibition_strip($initial,'en')===$initial && luxureat_home_exhibition_strip('<p>Keep authored content</p>','en')==='<p>Keep authored content</p>');
+check(str_contains($initial, 'data-exhibition-deck>') && substr_count($initial, 'class="lux-exhibition-art"') === 4);
+check(str_contains($initial, 'data-exhibition-toggle aria-pressed="false" aria-label="Pause autoplay"'));
+$layout = array(
+    'image' => 7, 'title' => 'Fair & Show', 'venue' => 'Hall <North>', 'size' => array(1600, 500), 'color' => '#012abc',
+    'frames' => array(array(0, 0, 800, 400, 0, 0, 1000), array(800, 0, 800, 400, 0, 500, 1000, 'top')),
+);
+$render_layout = function ($layout) use ($placeholder) {
+    $value = esc_attr(json_encode(array('sample-4' => $layout)));
+    $input = str_replace('data-recent-exhibition-strip', 'data-recent-exhibition-strip data-exhibition-layouts="' . $value . '"', $placeholder);
+    return luxureat_home_exhibition_strip($input, 'en');
+};
+$deck = $render_layout($layout);
+check(substr_count($deck, 'class="lux-exhibition-frame"') === 2 && substr_count($deck, 'src="current-7-768.webp"') === 5);
+check(str_contains($deck, '--poster-ratio:1600/500'));
+check(str_contains($deck, '<strong>Fair &amp; Show</strong>') && str_contains($deck, '<small>Hall &lt;North&gt;</small>'));
+check(!str_contains($deck, 'data-exhibition-layouts') && str_contains($deck, '--poster-x:-100.0000%'));
+check($render_layout(array_merge($layout, array('image' => 8))) === $initial);
+check(!str_contains($render_layout(array_merge($layout, array('color' => '#abc;display:none'))), 'lux-exhibition-frame'));
+$layout['frames'][1][2] = 900;
+check(!str_contains($render_layout($layout), 'lux-exhibition-frame'));
+check(luxureat_home_exhibition_strip($placeholder,'en') === $initial);
 // Saving an unused card override can turn an absent key into an empty string.
 $original_meta = $GLOBALS['meta'][104]['_luxureat_event_data'];
 $event = json_decode($original_meta, true);

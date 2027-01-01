@@ -1,8 +1,147 @@
 const market = document.querySelector('.lux-home-page .lux-home-market-system');
+const initExhibitionDeck = (section, set) => {
+  const track = set.parentElement;
+  const cards = [...set.querySelectorAll('.lux-home-exhibition-card')];
+  const controls = section.querySelector('.lux-exhibition-controls');
+  if (cards.length < 2 || !controls) return;
+  const toggle = controls.querySelector('[data-exhibition-toggle]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let stride = 0, last = 0, index = 0;
+  let inView = false, hovering = false, paused = false, resumedOnToggle = false;
+  let drag = null, dragged = false, timer, settled;
+
+  const schedule = () => {
+    clearTimeout(timer);
+    // Explicit Play keeps keyboard focus on the button. Tabbing back to
+    // the same button later should pause the deck like any other control.
+    const focus = document.activeElement;
+    const reading = section.contains(focus) && !(focus === toggle && resumedOnToggle);
+    if (!last || !inView || document.hidden || paused || motion.matches ||
+        hovering || drag || reading) return;
+    timer = setTimeout(() => go(index + 1), 5500);
+  };
+  const go = (next, animate = true) => {
+    clearTimeout(settled);
+    const wrap = next < 0 || next > last;
+    index = next < 0 ? last : next > last ? 0 : next;
+    // Jump over the seam rather than sweeping back through every poster.
+    const behavior = animate && !wrap && !motion.matches ? 'smooth' : 'instant';
+    track.scrollTo({left: index * stride, behavior});
+    schedule();
+  };
+  const measure = () => {
+    // Measure the actual fractional card pitch, including the CSS gap.
+    const width = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+    if (width <= 0) return;
+    const end = Math.max(0, Math.round((track.scrollWidth - track.clientWidth) / width));
+    if (stride === width && last === end) return;
+    stride = width;
+    last = end;
+    controls.hidden = !last;
+    go(Math.min(index, last), false);
+  };
+  const resize = new ResizeObserver(measure);
+  resize.observe(track);
+  resize.observe(cards[0]);
+  new IntersectionObserver(entries => {
+    inView = entries[entries.length - 1].isIntersecting;
+    schedule();
+  }).observe(track);
+  const syncMotion = () => {
+    toggle.hidden = motion.matches;
+    schedule();
+  };
+  motion.addEventListener('change', syncMotion);
+  syncMotion();
+  document.addEventListener('visibilitychange', schedule);
+  section.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') { hovering = true; schedule(); }
+  });
+  section.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+  section.addEventListener('focusin', schedule);
+  section.addEventListener('focusout', () => {
+    resumedOnToggle = false;
+    queueMicrotask(schedule);
+  });
+  controls.querySelector('[data-exhibition-prev]').addEventListener('click', () => go(index - 1));
+  controls.querySelector('[data-exhibition-next]').addEventListener('click', () => go(index + 1));
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    resumedOnToggle = !paused && document.activeElement === toggle;
+    toggle.setAttribute('aria-pressed', String(paused));
+    schedule();
+  });
+  section.addEventListener('keydown', event => {
+    if (!last || event.altKey || event.ctrlKey || event.metaKey) return;
+    const card = cards.indexOf(event.target);
+    const position = card < 0 ? index : card;
+    const end = card < 0 ? last : cards.length - 1;
+    let next;
+    if (event.key === 'ArrowLeft') next = position - 1;
+    else if (event.key === 'ArrowRight') next = position + 1;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = end;
+    else return;
+    event.preventDefault();
+    resumedOnToggle = false;
+    if (card < 0) return go(next);
+    const target = next < 0 ? end : next > end ? 0 : next;
+    cards[target].focus({preventScroll: true});
+    go(Math.min(target, last), next === target);
+  });
+
+  // Touch and trackpad gestures keep native inertia and CSS snap. Wait for
+  // the final scroll position before starting the next full reading interval.
+  track.addEventListener('scroll', () => {
+    clearTimeout(timer);
+    clearTimeout(settled);
+    if (!stride || drag) return;
+    settled = setTimeout(() => {
+      index = Math.max(0, Math.min(last, Math.round(track.scrollLeft / stride)));
+      schedule();
+    }, 140);
+  }, {passive: true});
+  track.addEventListener('dragstart', event => event.preventDefault());
+  track.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || !last) return;
+    dragged = false;
+    drag = {id: event.pointerId, x: event.clientX, left: track.scrollLeft};
+    schedule();
+  });
+  track.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id || event.pointerType !== 'mouse') return;
+    const dx = drag.x - event.clientX;
+    if (!dragged) {
+      if (Math.abs(dx) < 6) return;
+      dragged = true;
+      track.setPointerCapture(event.pointerId);
+      track.style.scrollSnapType = 'none';
+    }
+    track.scrollLeft = drag.left + dx;
+  });
+  const release = event => {
+    if (event.pointerId !== drag?.id) return;
+    const distance = track.scrollLeft - drag.left;
+    drag = null;
+    if (!dragged) return schedule();
+    const nearest = Math.round(track.scrollLeft / stride + Math.sign(distance) * .25);
+    track.style.removeProperty('scroll-snap-type');
+    go(Math.max(0, Math.min(last, nearest)));
+  };
+  document.addEventListener('pointerup', release);
+  track.addEventListener('pointercancel', release);
+  track.addEventListener('lostpointercapture', release);
+  track.addEventListener('click', event => {
+    if (!dragged || !event.detail) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+};
 const initHomeMarquee = (section) => {
   const set = section.querySelector('[data-marquee-set], .lux-home-testimonials-set');
   if (!set || section.dataset.marqueeReady) return;
   section.dataset.marqueeReady = 'true';
+  if (section.matches('section.lux-home-exhibitions[data-exhibition-deck]')) return initExhibitionDeck(section, set);
   const clone = () => {
     const copy = set.cloneNode(true);
     copy.setAttribute('aria-hidden', 'true');

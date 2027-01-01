@@ -92,6 +92,48 @@ function luxureat_home_active_events($events, $today) {
     return $active;
 }
 
+// Home-only art direction. Each frame reuses an area of the same responsive
+// WordPress poster. Coordinates are source pixels, then left/top/width on a
+// 1000-unit square. Never apply a previous composition to a replacement image.
+function luxureat_home_exhibition_art($image, $layout) {
+    $plain = '<div class="lux-exhibition-art">' . $image . '</div>';
+    $frames = $layout['frames'] ?? null;
+    $size = $layout['size'] ?? null;
+    $color = $layout['color'] ?? '';
+    if (!is_array($frames) || !$frames || count($frames) > 4 || !is_array($size) || count($size) !== 2 ||
+        !is_string($color) || !preg_match('/^#[a-f0-9]{6}$/iD', $color)) return $plain;
+    [$width, $height] = array_values($size);
+    if (!is_int($width) || !is_int($height) || min($width, $height) <= 0) return $plain;
+    $parts = '';
+    foreach ($frames as $frame) {
+        if (!is_array($frame) || count($frame) < 7) return $plain;
+        $frame = array_values($frame);
+        foreach (array_slice($frame, 0, 7) as $value) {
+            if (!is_int($value) || $value < 0) return $plain;
+        }
+        [$x, $y, $w, $h, $left, $top, $scale] = $frame;
+        if (!$w || !$h || !$scale || $x + $w > $width || $y + $h > $height ||
+            $left + $scale > 1000 || $top >= 1000 || $scale * $width / $w > 8000) return $plain;
+        $style = sprintf('left:%.2F%%;top:%.2F%%;width:%.2F%%;aspect-ratio:%d/%d;--poster-ratio:%d/%d;--poster-w:%.4F%%;--poster-x:%.4F%%;--poster-y:%.4F%%',
+            $left / 10, $top / 10, $scale / 10, $w, $h, $width, $height, 100 * $width / $w, -100 * $x / $w, -100 * $y / $h);
+        $fade = in_array($frame[7] ?? '', array('top', 'sides', 'bottom', 'edges', 'right', 'ink'), true) ? $frame[7] : '';
+        $parts .= '<div class="lux-exhibition-frame" data-fade="' . $fade . '" style="' . esc_attr($style) . '">' . $image . '</div>';
+    }
+    return '<div class="lux-exhibition-art" aria-hidden="true" style="background-color:' . esc_attr($color) . '">' . $parts . '</div>';
+}
+
+function luxureat_home_exhibition_controls($lang) {
+    $labels = $lang === 'zh'
+        ? array('prev' => '上一场展会', 'toggle' => '暂停自动播放', 'next' => '下一场展会')
+        : array('prev' => 'Previous exhibition', 'toggle' => 'Pause autoplay', 'next' => 'Next exhibition');
+    $buttons = '';
+    foreach ($labels as $action => $label) {
+        $state = $action === 'toggle' ? ' aria-pressed="false"' : '';
+        $buttons .= '<button type="button" data-exhibition-' . $action . $state . ' aria-label="' . esc_attr($label) . '"></button>';
+    }
+    return '<div class="lux-exhibition-controls" hidden>' . $buttons . '</div>';
+}
+
 function luxureat_home_exhibition_strip($content, $lang) {
     // Replace only empty, published page slots. The featured exhibition sits
     // below the strip in the initial document, before deferred scripts run.
@@ -114,6 +156,13 @@ function luxureat_home_exhibition_strip($content, $lang) {
     return preg_replace_callback('~' . $strip . '~i', function ($match) use ($lang, $events, $brand) {
         usort($events, function ($a, $b) { return strcmp($b['startDate'], $a['startDate']) ?: strcmp($a['id'], $b['id']); });
         if (!$events) return substr($match[1], 0, -1) . ' hidden>' . $match[2];
+        $slot = $match[1];
+        $layouts = array();
+        if (preg_match('~\sdata-exhibition-layouts="([^"]*)"~i', $slot, $attribute)) {
+            $layouts = json_decode(html_entity_decode($attribute[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true);
+            $slot = str_replace($attribute[0], '', $slot);
+        }
+        $slot = substr($slot, 0, -1) . ' data-exhibition-deck>';
         $cards = '';
         foreach ($events as $index => $event) {
             $copy = $event[$lang];
@@ -121,6 +170,12 @@ function luxureat_home_exhibition_strip($content, $lang) {
             $card_title = trim($copy['cardTitle'] ?? '');
             if ($card_title === '') $card_title = trim($copy['articleTitle'] ?? '');
             if ($card_title === '') $card_title = $copy['title'];
+            $layout = $layouts[$event['id']] ?? null;
+            if (!is_array($layout) || !is_int($layout['image'] ?? null) || empty($event['cardImageMobile']) ||
+                luxureat_origin_upload_images(wp_get_attachment_image_url($layout['image'], 'medium_large') ?: '') !== $event['cardImageMobile']) {
+                $layout = null;
+            }
+            if (is_string($layout['title'] ?? null) && trim($layout['title']) !== '') $card_title = trim($layout['title']);
             $image = $event['cardImageHtml'];
             $priority = $index === 0 ? 'auto' : 'low';
             $sizes = 'auto, (max-width: 600px) 240px, 300px';
@@ -131,11 +186,13 @@ function luxureat_home_exhibition_strip($content, $lang) {
                 $src = $event['brandCardImage'] ?? $event['cardImage'] ?? $event['image'] ?? '';
                 if ($src !== '') $image = '<img loading="lazy" fetchpriority="' . $priority . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($card_title) . '">';
             }
-            $card = $image . '<span><strong>' . esc_html($card_title) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span>';
+            $venue = !empty($layout['venue']) && is_string($layout['venue']) ? '<small>' . esc_html($layout['venue']) . '</small>' : '';
+            $card = luxureat_home_exhibition_art($image, $layout) . '<span><strong>' . esc_html($card_title) . '</strong>'
+                . '<time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time>' . $venue . '</span>';
             $cards .= $brand !== ''
                 ? '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($brand . '#event-' . rawurlencode($event['id'])) . '">' . $card . '</a>'
                 : '<div class="lux-home-exhibition-card">' . $card . '</div>';
         }
-        return $match[1] . '<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>' . $cards . '</div></div>' . $match[2];
+        return $slot . '<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>' . $cards . '</div></div>' . luxureat_home_exhibition_controls($lang) . $match[2];
     }, $content);
 }

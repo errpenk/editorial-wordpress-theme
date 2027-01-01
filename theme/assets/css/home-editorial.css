@@ -1317,6 +1317,116 @@
   }
 }
 
+/* Only the homepage poster deck uses these frames. Keep the entire original
+   visible when the page has no art direction for the current attachment. */
+@layer lux-studio {
+  .lux-home-page .lux-home-exhibitions[data-exhibition-deck] {
+    --columns: 4;
+    --gutter: 3px;
+    overflow: hidden !important;
+    cursor: auto !important;
+    touch-action: auto !important;
+    padding: 24px 0 32px !important;
+    @media (max-width: 1099px) { --columns: 3; }
+    @media (max-width: 839px) { --columns: 2; }
+    @media (max-width: 599px) { --columns: 1; }
+    .lux-home-exhibitions-track {
+      width: 100% !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      &::-webkit-scrollbar { display: none; }
+    }
+    .lux-home-exhibitions-set {
+      width: 100% !important;
+      flex: 0 0 100% !important;
+      padding-right: 0 !important;
+      gap: var(--gutter) !important;
+    }
+    .lux-home-exhibition-card {
+      min-width: 0;
+      width: calc((100% + var(--gutter)) / var(--columns) - var(--gutter)) !important;
+      scroll-snap-align: start;
+      transform: none !important;
+      box-shadow: none !important;
+      &:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+      > span { padding: 18px 12px 4px !important; text-align: center !important; gap: 5px !important; }
+      strong { font: 500 clamp(15px, 1.15vw, 19px)/1.4 var(--lux-sans) !important; text-wrap: balance; }
+      time, small { color: #52635f !important; font: 400 13px/1.4 var(--lux-sans) !important; text-wrap: balance; }
+      small { margin-top: -3px; }
+      &:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .22em; }
+    }
+    .lux-exhibition-art {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: #f5f4f0;
+      pointer-events: none;
+      img { height: 100% !important; aspect-ratio: auto !important; object-fit: contain !important; }
+    }
+    .lux-exhibition-frame {
+      position: absolute;
+      overflow: hidden;
+      img {
+        position: absolute;
+        left: var(--poster-x);
+        top: var(--poster-y);
+        /* Reserve the full image box so WebKit observes off-centre lazy images. */
+        aspect-ratio: var(--poster-ratio) !important;
+        width: var(--poster-w) !important;
+        max-width: none !important;
+        height: auto !important;
+      }
+      &[data-fade="ink"] { mix-blend-mode: lighten; }
+      &[data-fade="top"] { mask-image: linear-gradient(transparent, black 9%); }
+      &[data-fade="bottom"] { mask-image: linear-gradient(black 95%, transparent); }
+      &[data-fade="sides"] {
+        mask-image: linear-gradient(black 84%, transparent 93%), linear-gradient(to right, transparent, black 5% 91%, transparent);
+        mask-composite: intersect;
+      }
+      &[data-fade="right"] { mask-image: linear-gradient(to right, black 88%, transparent); }
+      &[data-fade="edges"] {
+        mask-image: linear-gradient(transparent, black 8% 92%, transparent), linear-gradient(to right, transparent, black 5% 95%, transparent);
+        mask-composite: intersect;
+      }
+    }
+    .lux-exhibition-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 14px auto 0;
+      &[hidden], button[hidden] { display: none !important; }
+      &::before, &::after { content: ""; height: 1px; width: min(12vw, 110px); background: #d3dbd7; }
+      button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #192d29;
+        cursor: pointer;
+        &:is(:hover, :focus-visible) { background: #eff6f4; }
+        &:focus-visible { outline: 2px solid currentColor; }
+        &::before { content: ""; }
+      }
+      [data-exhibition-prev], [data-exhibition-next] {
+        position: relative;
+        &::before { width: 20px; height: 1.5px; background: currentColor; }
+        &::after { content: ""; position: absolute; width: 9px; height: 9px; border: solid currentColor !important; border-width: 1.5px 1.5px 0 0 !important; transform: translateX(5px) rotate(45deg); }
+      }
+      [data-exhibition-prev] { transform: rotate(180deg); }
+      [data-exhibition-toggle]::before { box-sizing: content-box !important; width: 4px; height: 12px; border-inline: 2px solid currentColor !important; }
+      [data-exhibition-toggle][aria-pressed="true"]::before { width: 0; height: 0; border: 7px solid transparent !important; border-right: 0 !important; border-left: 10px solid currentColor !important; }
+    }
+  }
+}
+
 /* Product stories and the three editorial destinations. */
 @layer lux-studio {
   .lux-home-page .lux-elixir-intro {
