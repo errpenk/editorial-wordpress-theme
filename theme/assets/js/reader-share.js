@@ -143,6 +143,7 @@ window.luxInitReaderShare = (reader, body, lang, options = {}) => {
     });
     sheet.showModal();
     if (linkOnly) { field.focus(); field.select(); status.textContent = manual; }
+    else if (matchMedia("(pointer: coarse), (max-width: 767px)").matches) sheet.focus({preventScroll: true});
   }
 
   async function share(title, text) {

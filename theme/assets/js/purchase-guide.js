@@ -39,11 +39,11 @@
   // Static controls only. All editorial fields are inserted as text or URL properties.
   root.innerHTML = `
     <button class="tab" id="trigger" type="button" aria-haspopup="dialog" aria-controls="purchase" aria-expanded="false">${bagIcon}</button>
-    <dialog id="purchase" aria-labelledby="personal-title">
+    <dialog id="purchase" autofocus aria-labelledby="personal-title">
       <div class="order-nav">
         <button type="button" data-view="personal" id="personal-title" aria-controls="personal" aria-current="step"><span>01</span> </button>
         <button type="button" data-view="bulk" id="bulk-title" aria-controls="bulk"><span>02</span> </button>
-        <button type="button" class="close" autofocus aria-label="${close}"></button>
+        <button type="button" class="close" aria-label="${close}"></button>
       </div>
       <div class="panel">
         <article id="suggestion" aria-labelledby="product-name">

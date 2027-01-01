@@ -377,11 +377,12 @@ const luxPopularSearches = records => {
     returning = saved;
     input.value = saved?.query || "";
     selected = saved?.filter || "";
-    // Don't bring up a touch keyboard over the shortcuts on first open.
-    const focusInput = !saved && !matchMedia("(pointer:coarse)").matches;
+    // On touch, leave both the close button and the keyboard idle.
+    const focusInput = !saved && !matchMedia("(pointer: coarse), (max-width: 767px)").matches;
     input.autofocus = focusInput;
-    close.autofocus = !focusInput;
+    dialog.autofocus = !focusInput;
     dialog.showModal();
+    if (!focusInput) dialog.focus({preventScroll: true});
     fitSearch();
     viewport?.addEventListener("resize", fitSearch);
     viewport?.addEventListener("scroll", fitSearch);

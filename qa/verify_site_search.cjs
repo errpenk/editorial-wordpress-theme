@@ -2,6 +2,22 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('theme/assets/js/search.js', 'utf8');
+const openSearchSource = source.slice(source.indexOf('  const openSearch = saved =>'), source.indexOf('  trigger.addEventListener("click", () => openSearch())'));
+for (const touch of [true, false]) {
+  const dialog = {
+    showModal() { this.open = true; },
+    focus(options) { this.focused = this.open && options.preventScroll; },
+  };
+  const input = {}, close = {};
+  const ui = {
+    dialog, input, close, selected: '', returning: null, viewport: null,
+    matchMedia: () => ({matches: touch}), fitSearch() {}, load() {},
+  };
+  vm.runInNewContext(openSearchSource + '\nopenSearch();', ui);
+  assert.equal(input.autofocus, !touch);
+  assert.equal(!!dialog.focused, touch);
+  assert.ok(!close.autofocus);
+}
 const api = {};
 vm.runInNewContext(source.slice(0, source.indexOf('(() => {')) + '\nthis.matches = luxSearchMatches; this.preview = luxSearchExcerpt; this.popular = luxPopularSearches;', api);
 const record = (type, title, sortDate, text = '') => ({type, title, sortDate, searchText: title + ' ' + text});

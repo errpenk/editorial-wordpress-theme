@@ -52,6 +52,7 @@ function journey({campaign=true, visited=false, hash='', search='', now=start, s
   const body = node();
   class HTMLDialogElement extends EventTarget {
     showModal() { this.open = true; this.shown = (this.shown || 0) + 1; }
+    focus(options) { this.focused = this.open && options.preventScroll; }
     close() { this.open = false; }
   }
   if (support !== 'none') window.HTMLDialogElement = HTMLDialogElement;
@@ -159,6 +160,7 @@ for (const lang of ['zh','en']) for (const [i,action] of ['button','backdrop','e
   assert.equal(flow.body.children.length,1);
   assert.equal(flow.body.children[0],dialog);
   assert.equal(dialog.shown,1);
+  assert(dialog.focused, 'The welcome opens on the panel without highlighting Close');
   assert.equal(dialog.open,true);
   assert.equal(dialog.className,'lux-welcome');
   assert.equal(dialog.attrs['aria-labelledby'],'lux-welcome-title');

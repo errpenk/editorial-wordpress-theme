@@ -266,7 +266,7 @@ export async function openModel({viewer, tools, lightbox, signal, kind, id, page
       viewer.append(reset);
       lightbox.append(viewer);
       lightbox.addEventListener('close', restore, {once:true,signal});
-      lightbox.showModal();
+      luxShowMediaDialog(lightbox);
     };
   } catch (error) {
     if (signal.aborted) return;

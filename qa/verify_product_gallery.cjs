@@ -2,6 +2,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('theme/assets/js/products.js', 'utf8');
+const core = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const openMedia = core.slice(core.indexOf('function luxShowMediaDialog('), core.indexOf('function initLuxPartnershipLightbox('));
 const code = source.slice(source.indexOf('function luxCenterProductGallery'), source.indexOf('function initLuxProductDetails'));
 function layout({galleryHeight = 324, imageHeight = 116.2734375, viewport = 682, offset = 0, desktop = true, missing = false} = {}) {
   const values = {};
@@ -72,6 +74,7 @@ for (const lang of ['en', 'zh']) {
     addEventListener(name, callback) { if (name === 'click') click = callback; }
   };
   const dialog = {
+    focus(options) { this.focused = zoomed && options.preventScroll; },
     setAttribute() {}, addEventListener(name, fn) { if (name === 'close') onClose = fn; }, showModal() { zoomed = true; },
     querySelector: key => key === 'img' ? enlarged : key === 'video' ? player : {addEventListener() {}}
   };
@@ -80,7 +83,7 @@ for (const lang of ['en', 'zh']) {
     querySelector: key => key === '[data-product-page-reader]' ? page : null,
     addEventListener(name, callback) { if (name === 'DOMContentLoaded') initialized = callback; }
   };
-  vm.runInNewContext(source.slice(0,source.indexOf('window.luxResponsiveData')) + source.slice(source.indexOf('function luxBindProductGallery')), {
+  vm.runInNewContext(openMedia + source.slice(0,source.indexOf('window.luxResponsiveData')) + source.slice(source.indexOf('function luxBindProductGallery')), {
     document, window: {LUXUREAT_SHARED:{copy:{'product-recommendations':'Other items'}}}, navigator: {}, matchMedia: () => ({matches: true}),
     IntersectionObserver: class { constructor(cb) { observeStorage = cb; } disconnect() {} observe() {} },
     ResizeObserver: class { disconnect() {} observe(node) { observed.push(node); } }
@@ -101,6 +104,7 @@ for (const lang of ['en', 'zh']) {
   assert.equal(stage.style.aspectRatio, coverRatio, 'Changing photos must preserve the initial frame ratio');
   click({target: {closest: key => key === '[data-product-image-zoom]' ? {querySelector: () => main} : null}});
   assert(zoomed && enlarged.src === secondary.src && enlarged.alt === secondary.alt);
+  assert(dialog.focused && dialog.autofocus, 'Touch preview starts on the media dialog, not the close button');
   const clip = {dataset: {luxPoster: '/poster.webp'}, querySelector: () => ({dataset: {src: '/clip.mp4'}}), getAttribute: () => 'Clip'};
   click({target: {closest: key => key === '[data-product-image-zoom]' ? {querySelector: el => el === 'video' ? clip : null} : null}});
   assert(enlarged.hidden && !player.hidden && playing && player.src === '/clip.mp4' && player.poster === '/poster.webp');

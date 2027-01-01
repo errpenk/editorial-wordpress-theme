@@ -1886,10 +1886,10 @@ function luxInitCornerActions() {
   document.body.append(button);
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("pageshow", update);
-  button.addEventListener("click", () => {
+  button.addEventListener("click", event => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
-    document.querySelector(".lux-menu")?.focus({ preventScroll: true });
+    if (event.detail === 0) document.querySelector(".lux-menu")?.focus({ preventScroll: true });
   });
 
   // Watch the bottom row without reading layout on every scroll. The
@@ -2079,6 +2079,14 @@ function initLuxGiftScroller() {
   });
 }
 
+// On touch screens, focus the preview itself and leave its controls idle.
+function luxShowMediaDialog(dialog) {
+  const touch = matchMedia("(pointer: coarse), (max-width: 767px)").matches;
+  dialog.autofocus = touch;
+  dialog.showModal();
+  if (touch) dialog.focus({preventScroll: true});
+}
+
 function initLuxPartnershipLightbox() {
   const triggers = [...document.querySelectorAll("[data-partnership-image], .lux-brand-promise-card > img")];
   if (!triggers.length || typeof HTMLDialogElement === "undefined") return;
@@ -2108,7 +2116,7 @@ function initLuxPartnershipLightbox() {
       if (!currentImage || currentImage instanceof HTMLVideoElement) return;
       lightboxImage.src = currentImage.currentSrc || currentImage.src;
       lightboxImage.alt = currentImage.alt;
-      dialog.showModal();
+      luxShowMediaDialog(dialog);
     };
     trigger.addEventListener("click", open);
     trigger.addEventListener("keydown", (event) => {
@@ -2332,8 +2340,7 @@ function initLuxAwardLightbox() {
   triggers.forEach((trigger) => trigger.addEventListener("click", () => {
     image.src = trigger.dataset.certAwardOpen;
     image.alt = trigger.querySelector("img")?.alt || "";
-    dialog.showModal();
-    close.focus();
+    luxShowMediaDialog(dialog);
   }));
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });

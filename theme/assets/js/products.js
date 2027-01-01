@@ -436,7 +436,7 @@ function initLuxCaviarControls() {
       drawer.inert = false;
       drawer.showModal();
       filterPanel.scrollTop = 0;
-      (filterTitle || drawer.querySelector(".lux-filter-close"))?.focus({ preventScroll: true });
+      (filterTitle || drawer).focus({ preventScroll: true });
       const current = drawer.querySelector("a[data-product-category][aria-current]");
       const options = current?.closest(".lux-filter-options");
       if (options && options.scrollHeight > options.clientHeight) {
@@ -873,7 +873,7 @@ function luxBindProductGallery(detail, body, lang) {
       player.muted = true;
       player.play().catch(() => {}); // Playback controls remain available.
     } else return;
-    imageLightbox.showModal();
+    luxShowMediaDialog(imageLightbox);
   };
   imageLightbox.addEventListener("close", () => {
     image.removeAttribute("src");

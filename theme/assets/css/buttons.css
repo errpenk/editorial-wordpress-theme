@@ -55,7 +55,15 @@
     opacity: 1;
     cursor: pointer;
   }
-  .lux-menu { grid-area: 1 / 1 !important; }
+  .lux-menu { grid-area: 1 / 1 !important; appearance: none; box-shadow: none; }
+  /* Mark keyboard navigation with a line, separate from the icon's three strokes. */
+  .lux-home-page .lux-menu:focus-visible { outline: none !important; }
+  .lux-home-page .lux-menu:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: auto 2px 3px;
+    border-bottom: 2px solid currentColor !important;
+  }
   .lux-menu::before {
     content: "";
     width: 20px; margin-inline: 2px;
@@ -102,7 +110,8 @@
     --lux-ink: #fff; --lux-tiffany: #fff; --lux-gold: #fff;
     --lux-brand-filter: brightness(0) invert(1) drop-shadow(0 1px 2px #000b);
     background: transparent !important; color: white; border-color: transparent !important;
-    & :is(.lux-menu,.lux-global-search-trigger,.lux-contact-action,.lux-lang) {
+    & .lux-menu { text-shadow: 0 1px 2px #000b; }
+    & .lux-menu::before, & :is(.lux-global-search-trigger,.lux-contact-action,.lux-lang) {
       filter: drop-shadow(0 1px 2px #000b);
     }
     & .lux-contact-action:hover { opacity: .8; }
@@ -290,8 +299,7 @@
     .lux-cert-media-nav button,
     .lux-event-carousel-controls button, .lux-gift-nav button,
     .lux-product-recent-nav button, .lux-chef-side-nav, .lux-map-reset, .lux-map-popover button,
-    .lux-page-hero-scroll > a,
-    .lux-menu
+    .lux-page-hero-scroll > a
   ) {
     background: var(--lux-control-bg, var(--lux-action-surface)) !important;
     color: var(--lux-control-ink, var(--lux-action-ink)) !important;

@@ -115,6 +115,8 @@
     dialog.append(close, card);
     document.body.append(dialog);
     dialog.showModal();
+    // Some browsers still choose the first button despite dialog.autofocus.
+    dialog.focus({preventScroll: true});
 
     let timer;
     const expire = () => {

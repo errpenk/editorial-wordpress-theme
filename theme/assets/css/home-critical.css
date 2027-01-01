@@ -17,7 +17,7 @@ img,video{display:block;max-width:100%}
 .lux-nav a,.lux-actions a,.lux-lang{color:#fff;font-size:11px;line-height:1.2;letter-spacing:.2em;text-transform:uppercase;font-weight:600;white-space:nowrap}
 .lux-lang{display:inline-flex;align-items:center;gap:7px}
 .lux-lang a.active{color:#9df5ec}
-.lux-menu{display:none;border:1px solid rgba(233,195,73,.35);background:transparent;color:#e5e2e1;padding:9px 12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.lux-menu{display:none;border:0;background:transparent;color:#e5e2e1;padding:9px 12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
 .lux-home-hero{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:auto!important;min-height:90svh;padding-block:clamp(60px,8vh,96px);overflow:hidden;text-align:center}
 .lux-home-hero>.absolute{position:absolute;inset:0;z-index:0}
 .lux-home-hero .lux-hero-video{width:100%;height:100%;object-fit:cover;object-position:center;filter:grayscale(.28) contrast(1.06) brightness(.78);transform:scale(1.015)}

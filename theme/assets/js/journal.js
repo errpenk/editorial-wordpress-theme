@@ -583,7 +583,7 @@ async function initLuxReader() {
         const image = lightbox.querySelector("img");
         image.src = imageTrigger.dataset.aboutImage;
         image.alt = imageTrigger.dataset.aboutImageAlt || "";
-        lightbox.showModal();
+        luxShowMediaDialog(lightbox);
         return;
       }
 
@@ -1344,7 +1344,7 @@ async function initLuxReader() {
       const image = imageLightbox.querySelector("img");
       image.src = imageTrigger.dataset.readerImage;
       image.alt = imageTrigger.querySelector("img")?.alt || "";
-      imageLightbox.showModal();
+      luxShowMediaDialog(imageLightbox);
       return;
     }
     if (published && event.target.closest("button[data-reader-related],button[data-event-open]")) {
