@@ -4,6 +4,7 @@
   .lux-article-page .lux-academy-intro p { text-align: left !important; }
   .lux-article-page:not([data-text-kind]) > h1 {
     margin: 40px auto !important; max-width: 800px !important;
+    font: 700 24px/1.2 var(--lux-sans) !important;
     text-align: center !important;
   }
   .lux-article-page:not([data-text-kind]) > h1 + p {
@@ -11,7 +12,7 @@
     font: 400 14px/18px var(--lux-sans) !important; text-align: left !important;
   }
   @media (max-width:767px) {
-    .lux-article-page:not([data-text-kind]) > h1 { margin: 40px 6px 20px !important; }
+    .lux-article-page:not([data-text-kind]) > h1 { margin: 40px 6px 20px !important; font-size: 20px !important; }
     .lux-article-page:not([data-text-kind]) > h1 + p { margin: 0 6px 40px !important; }
   }
 }
@@ -127,7 +128,7 @@
         grid-template-rows: auto auto 1fr auto;
         padding: clamp(20px, 2vw, 28px) 10px 18px !important;
         gap: clamp(12px, 1.1vw, 16px) !important;
-        & > strong { text-align: left !important; }
+        & > strong { text-align: left !important; line-height: 1.4 !important; }
         & .lux-narrative-link { margin-top: 6px; }
       }
     }
@@ -183,7 +184,7 @@
         grid-column: auto !important;
         gap: 12px !important;
         padding: clamp(20px, 2vw, 28px) 10px 18px !important;
-        & > strong { order: -1; margin: 0 !important; }
+        & > strong { order: -1; line-height: 1.4 !important; margin: 0 !important; }
         & > small { text-align: center !important; margin: 0 !important; }
         & > span:not(.lux-narrative-link) {
           width: min(100%, 22em);
@@ -241,6 +242,7 @@
     }
     & .lux-recent-events-latest .lux-event-card-copy { align-self: center; }
     & .lux-event-card .lux-narrative-link {
+      font: 400 14px/20px var(--lux-sans) !important;
       text-decoration: none !important;
       & [data-icon="arrow_forward"] { display: none !important; }
     }
@@ -303,7 +305,7 @@
     & .lux-journal-season-card > [class~="h-[1px]"] { display: none !important; }
     & .lux-cert-principle > .flex-shrink-0 { border: 0 !important; }
     & .lux-recent-events-head { justify-content: center !important; }
-    & .lux-recent-events-head h2 { margin: 0 !important; text-align: center !important; }
+    & .lux-recent-events-head h2 { font: 700 24px/1.2 var(--lux-sans) !important; margin: 0 !important; text-align: center !important; }
     & .lux-recent-events-head > span { display: none !important; }
     & :is(.lux-event-card-copy > strong,.lux-academy-card-copy h2,.lux-academy-intro h2,
           .lux-exhibition-map-head h2) {
@@ -318,6 +320,7 @@
     @media (max-width:767px) {
       & .lux-exhibition-map-head > p { text-align: left !important; }
       & .lux-academy-card-copy h2 { text-align: left !important; }
+      & .lux-recent-events-head h2 { font-size: 20px !important; }
     }
   }
 }
