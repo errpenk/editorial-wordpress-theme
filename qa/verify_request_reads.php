@@ -148,6 +148,9 @@ foreach (array('zh'=>'返回', 'en'=>'Back to ') as $language=>$back) foreach (a
     else check(str_contains($html, 'href="/' . $language . '/' . $kind . '/">' . $back . 'Edited &amp; current'), 'Use the current escaped navigation label and URL');
     check(!array_diff(array('luxureat-reader-share','luxureat-content-links','luxureat-core','luxureat-search'), $scripts), 'Reader, link and search scripts');
     check(in_array('luxureat-reader-share', $styles, true) && str_contains(implode('', $inline), 'LUXUREAT_WP_CONTENT'), 'Share styles and bookmark resolution');
+    foreach (['WP_RECIPE_INDEX','WP_CONTENT'] as $name) {
+        check(substr_count(implode('', $inline), 'window.LUXUREAT_' . $name . ' = ') === 1, 'Single REST address for ' . $kind);
+    }
     check(!array_intersect(array('luxureat-journal-data','luxureat-journal','luxureat-gallery-data','luxureat-brand-news-data','luxureat-event-data'), $scripts), 'No redundant archive or dialog scripts');
     check(in_array('luxureat-academy', $scripts, true) === ($kind === 'blog'), 'Blog recommendations remain enabled');
 }
@@ -166,3 +169,7 @@ luxureat_static_assets();
 check(!array_diff(array('luxureat-journal-data','luxureat-brand-news-data'), $scripts), 'Rendered legacy controls retain both WordPress indexes');
 check(!in_array('luxureat-journal', $scripts, true), 'Legacy controls need no duplicate reader');
 echo "PASS search attachment batches and standalone article assets, links, search, sharing and legacy controls.\n";
+
+$sample = ['title'=>'示例 / sample & </script>', 'url'=>'/sample/?key=1&mode=2'];
+$json = luxureat_inline_json($sample);
+check(json_decode($json, true) === $sample && str_contains($json, '示例 / sample') && !str_contains($json, '<'), 'Keep the same data and script boundaries');
