@@ -6,15 +6,17 @@ const block=source.slice(source.indexOf("    template.content.querySelectorAll('
 const image=(src,slot='main')=>({
   srcset:'',loading:slot==='main'?'eager':'lazy',getAttribute:name=>name==='src'?src:null,
   hasAttribute:name=>slot==='main'&&name==='data-product-main-image',
+  classList:{contains:name=>slot==="."+name},
   closest:selector=>slot===selector?{}:null,setAttribute(name,value){this[name]=value;}
 });
 const main=image('https://example.test/current.webp');
 const thumb=image('https://example.test/current.webp','.lux-product-thumbs');
 const storage=image('https://example.test/current.webp','.lux-product-storage-thumbs');
+const logo=image('https://example.test/current.webp','.lux-product-storage-logo');
 const story=image('https://example.test/current.webp','story');
 const authored=image('https://example.test/current.webp');authored.srcset='authored.webp 600w';
 const unknown=image('https://example.test/new-unresolved.webp');
-const images=[main,thumb,storage,story,authored,unknown];
+const images=[main,thumb,storage,logo,story,authored,unknown];
 let inserted=false;
 const poster={dataset:{},getAttribute:name=>name==='poster'?'https://example.test/current.webp':null,setAttribute(name,value){this[name]=value;},removeAttribute(name){assert.equal(name,'poster');this.removed=true;}};
 const content={querySelectorAll:selector=>{assert.equal(inserted,false);return selector==='img'?images:[poster];}};
@@ -33,6 +35,7 @@ for (const mainImageSizes of [undefined, '(max-width: 1023px) 140vw, 70vw']) {
   });
   assert(inserted);
 }
+assert.equal(logo.sizes,'auto, min(44vw, 423px)');
 assert.equal(thumb.sizes,'90px');assert.equal(main.width,1200);
 assert.equal(storage.sizes,'auto, 230px');
 assert.equal(story.sizes,'auto, (max-width: 767px) calc(100vw - 56px), 50vw');

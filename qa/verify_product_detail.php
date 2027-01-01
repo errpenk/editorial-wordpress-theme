@@ -217,6 +217,7 @@ foreach (array('zh', 'en') as $lang) {
 $original_product = $GLOBALS['product'];
 $GLOBALS['product'] = array_merge($original_product, array(
     'category'=>'packaging', 'showcaseMedia'=>array(), 'storyMedia'=>array(),
+    'storageLogo'=>'/mark.png', 'brand'=>'A & B',
     'showcaseVideoUrls'=>array_fill(0, 5, '/demo.mp4'), 'showcaseVideoRatios'=>array(.56,.56,.56,.56,1.78),
     'videoUrls'=>array('/one.mp4','/two.mp4'), 'videoNotes'=>'Current video caption',
     'storageImages'=>array_fill(0, 4, array('src'=>'/sample.webp','mobileSrc'=>'/small.webp','alt'=>'Set & accessories'))
@@ -231,6 +232,8 @@ foreach (array('zh', 'en') as $lang) {
     check($xpath->query('//section[contains(@class,"lux-product-story")]/div[@class="lux-product-videos"]/video')->length === 2);
     $images = '//div[@class="lux-product-video-notes"]/following-sibling::*[1][contains(@class,"is-packaging")]';
     check($xpath->query($images . '/picture')->length === 4);
+    check($xpath->query($images . '/img[@class="lux-product-storage-logo" and @src="/mark.png" and @alt="A & B"]')->length === 1);
+    check($xpath->query($images . '/*[@data-storage-image]')->length === 4);
     check($xpath->query($images . '//button[@data-storage-index and @aria-label="Set & accessories"]')->length === 4);
 }
 $GLOBALS['product'] = $original_product;
@@ -238,6 +241,7 @@ $GLOBALS['product']['category'] = 'caviar';
 $GLOBALS['product']['catalogueLabel'] = $GLOBALS['product']['brochureLabel'] = $GLOBALS['product']['quoteUrl'] = '';
 unset($GLOBALS['product']['brochureGuide']);
 ob_start(); luxureat_render_product_detail('en-current', 'en'); $cleared = ob_get_clean();
+check(!str_contains($cleared, 'lux-product-storage-logo'));
 check(str_contains($cleared, 'current-spec.pdf') && !str_contains($cleared, 'current.pdf') && !str_contains($cleared, 'current-guide'));
 check(str_contains($cleared, 'data-buy-soon') && !str_contains($cleared, 'lux-product-quote-link'));
 unset($GLOBALS['product']['quoteUrl']);

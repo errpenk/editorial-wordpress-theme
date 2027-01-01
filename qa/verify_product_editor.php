@@ -27,6 +27,17 @@ foreach (array(1 => 'image/webp', 2 => 'video/mp4', 3 => 'application/pdf', 4 =>
 $post = (object) array('ID' => 50);
 $old = array('id' => 'current', 'custom' => 'Manual value', 'image' => 'old-cover', 'gallery' => array('old-cover', 'old-second'), 'galleryAlts' => array('Original ALT'), 'showcaseMedia' => array(array('type' => 'video', 'ratio' => 1.777778, 'src' => 'old-video', 'poster' => 'old-poster', 'custom' => 'Keep media custom field')), 'mediaAttachmentIds' => array('gallery/0' => 1, 'gallery/1' => 4, 'showcaseMedia/0/src' => 2, 'showcaseMedia/0/poster' => 1), 'formats' => array(array('id' => 'small', 'label' => '10 g', 'details' => 'Old', 'custom' => 'Keep format field')), 'defaultFormat' => 'small', 'relatedContent' => array('title' => 'Guides', 'links' => array(array('Old label', '/en/blog/old/')), 'custom' => 'Keep related field'));
 $GLOBALS['raw'] = json_encode($old);
+$marked = luxureat_product_editor_data($post, array('storageLogo' => array(array('src' => '4'))));
+check($marked['storageLogo'] === wp_get_attachment_url(4) && $marked['mediaAttachmentIds']['storageLogo'] === 4);
+check(is_wp_error(luxureat_product_editor_data($post, array('storageLogo' => array(array('src' => '3'))))));
+$GLOBALS['raw'] = json_encode($marked);
+check(luxureat_product_editor_data($post, array('storageLogo' => array(array('src' => '')))) === $old);
+$marked['storageLogo'] = '/stale-logo.png';
+check(luxureat_product_resolve_media($post, $marked)['storageLogo'] === wp_get_attachment_url(4));
+$marked['mediaAttachmentIds']['storageLogo'] = 999;
+$without = luxureat_product_resolve_media($post, $marked);
+check(!is_wp_error($without) && !isset($without['storageLogo']) && !isset($without['mediaAttachmentIds']['storageLogo']));
+$GLOBALS['raw'] = json_encode($old);
 $input = array('order' => '-1', 'cardDesc' => 'Edited card', 'groups' => array('gallery' => '1', 'showcaseMedia' => '1', 'relatedGuideLinks' => '1'), 'gallery' => array(array('_key' => '1', 'src' => '4', 'alt' => 'Per-use ALT'), array('_key' => '0', 'src' => '1', 'alt' => '')), 'showcaseMedia' => array(array('_key' => '0', 'type' => 'video', 'src' => '2', 'poster' => '4', 'ratio' => '0.5625', 'alt' => '')), 'relatedGuideLinks' => array(array('_key' => '0', 'label' => 'Current link', 'href' => '/en/blog/current/#section')), 'cataloguePdf' => array(array('src' => '3')));
 $edited = luxureat_product_editor_data($post, $input);
 check(!is_wp_error($edited) && $edited['custom'] === $old['custom'] && $edited['formats'] === $old['formats']);

@@ -87,11 +87,11 @@ function luxureat_review_product_details($before, $after) {
 
 function luxureat_review_product_fields($post, $data, $fields) {
     $groups = array('gallery', 'showcaseMedia', 'storyMedia', 'storageImages', 'videoUrls', 'showcaseVideoUrls', 'formats');
-    $allowed = array_merge($groups, array('groups', 'followCover', 'videoNotes', 'storageNotes', 'defaultFormat', 'cardDesc', 'desc', 'details'));
+    $allowed = array_merge($groups, array('groups', 'followCover', 'videoNotes', 'storageNotes', 'storageLogo', 'defaultFormat', 'cardDesc', 'desc', 'details'));
     $error = new WP_Error('review_group', '请核对产品影像、规格与说明字段：' . $post->ID);
     if (!is_array($fields) || !$fields || array_diff(array_keys($fields), $allowed)) return $error;
     if (!array_key_exists('groups', $fields)) {
-        if (array_diff(array_keys($fields), array('formats', 'defaultFormat', 'cardDesc', 'desc', 'details'))) return $error;
+        if (array_diff(array_keys($fields), array('formats', 'defaultFormat', 'cardDesc', 'desc', 'details', 'storageLogo'))) return $error;
         $fields['groups'] = array();
     }
     if (!is_array($fields['groups']) || array_diff(array_keys($fields['groups']), $groups)) return $error;

@@ -60,6 +60,10 @@ $bad=$fill;$bad['products'][0]['expectedHash']='old';rejected($bad,'Version requ
 $bad=$fill;$bad['products'][0]['fillMedia']['gallery']=[];rejected($bad,'Other groups excluded');
 $bad=$fill;$bad['products'][0]['fillMedia']['storyMedia'][0]['src']='1';rejected($bad,'Video role requires a video');
 $meta[2]['_luxureat_product_data']=$after;
+$mark=['version'=>1,'products'=>[['id'=>2,'expectedHash'=>hash('sha256',$after),'fields'=>['storageLogo'=>[['src'=>'1']]]]]];
+$branded=json_decode(luxureat_media_review_plan($mark)['products'][0]['raw'],true);
+check($branded['mediaAttachmentIds']['storageLogo']===1 && $branded['storageImages']===$filled['storageImages'],'Apply one logo without changing photos');
+$bad=$mark;$bad['products'][0]['fields']['storageLogo'][0]['src']='3';rejected($bad,'Logo must be an image');
 check(luxureat_media_review_plan($fill)['products']===[],'Retry skips saved media');
 $bad=$fill;$bad['products'][0]['expectedHash']=hash('sha256',$after);$bad['products'][0]['fillMedia']['storyMedia'][0]['alt']='Different';rejected($bad,'No overwriting existing groups');
 echo "PASS empty product media groups, attachment roles and retry.\n";
