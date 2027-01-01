@@ -14,7 +14,7 @@ A bilingual WordPress theme for publishing product catalogs, articles and recipe
 
 For a small example, open the [English](theme/pages/en/new.php) and [Chinese](theme/pages/zh/new.php) new arrivals templates side by side. Follow the shared spacing rules in [spacing.css](theme/styles/spacing.css) to see how the image margins and button spacing change on phones.
 
-Edit [shared styles](theme/styles/) or [homepage styles](theme/assets/css/home/) and list each module once in [integration.css](theme/integration.css) or [home-editorial.css](theme/assets/css/home-editorial.css), respectively. The source theme uses native CSS imports. The build combines the files in that order and generates page-specific stylesheets while keeping shared dialogs and WordPress block styles.
+Edit [shared styles](theme/styles/) or [homepage styles](theme/assets/css/home/) and list each module once in [integration.css](theme/integration.css) or [home-editorial.css](theme/assets/css/home-editorial.css), respectively. The source theme uses native CSS imports. The build combines the files in that order and stores each sheet once. The [style index](scripts/style-index.mjs) records which rules belong to each component. [WordPress](theme/page-styles.php) uses the route and rendered blocks to include the applicable CSS in its original order. Keep shared selectors available everywhere and register components inserted by JavaScript on every route that uses them. Unknown routes use the full cascade.
 
 ## Build and test locally
 

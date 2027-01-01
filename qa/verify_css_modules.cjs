@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const postcss = require('postcss');
 
-const build = '.deploy/luxureat-static';
+const build = process.argv[2] || '.deploy/luxureat-static';
+const render = require('./styles.cjs')(build);
 const read = file => fs.readFileSync(file, 'utf8');
 
 // Compare the enclosing selectors, layers, media queries and values in
@@ -34,7 +35,9 @@ for (const name of ['integration.css', 'assets/css/home-editorial.css', 'assets/
 }
 
 for (const folder of ['styles', 'assets/css/home']) assert(!fs.existsSync(path.join(build, folder)));
-for (const file of ['inner.css', 'article.css', 'product-list.css']) assert(!read(path.join(build, file)).includes('#selected-products>.grid'), file);
-const blog = read(path.join(build, 'blog-reader.css'));
+for (const [route, detail] of [['contact'], ['blog', '<main data-text-entry="item"></main>'], ['product']]) {
+  assert(!render(route, detail).integration.includes('#selected-products>.grid'), route);
+}
+const blog = render('blog').reader;
 assert(blog.includes('.lux-contact-action{display:none') && !blog.includes('#private-label{'));
 console.log('PASS stylesheet order, responsive rules, asset paths and route-specific controls.');

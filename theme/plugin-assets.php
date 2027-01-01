@@ -47,9 +47,9 @@ function luxureat_static_filter_plugin_style($html, $handle) {
         if ($handle === 'luxureat-integration') return luxureat_blog_styles('reader');
         if (in_array($handle, array('luxureat-buttons', 'luxureat-reader-share'), true)) return '';
     }
-    if (in_array($path, array('zh', 'en', '__home'), true) && is_file(__DIR__ . '/home.css') &&
+    if (in_array($path, array('zh', 'en', '__home'), true) && is_readable(__DIR__ . '/style-index.json') &&
         in_array($handle, array('luxureat-integration', 'luxureat-buttons'), true)) return '';
-    if ($handle === 'luxureat-integration' && !empty($GLOBALS['luxureat_inner_sheet'])) return luxureat_inline_style('integration');
+    if ($handle === 'luxureat-integration' && isset($GLOBALS['luxureat_style_mask'])) return luxureat_inline_style('integration');
     if (in_array($handle, array('luxureat-buttons', 'luxureat-reader-share', 'luxureat-product-compare', 'luxureat-our-vision'), true)) {
         return luxureat_inline_style(substr($handle, strlen('luxureat-')));
     }

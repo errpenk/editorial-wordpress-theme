@@ -5,53 +5,71 @@ const postcss = require('postcss');
 const {gzipSync} = require('node:zlib');
 
 const dir = process.argv[2] || path.join(__dirname, '../.deploy/luxureat-static');
+const render = require('./styles.cjs')(dir);
 const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
-const inner = read('inner.css'), product = read('product-list.css');
-// Reconstruct the subset by deleting complete rules in source order. The
-// final byte comparison also covers media queries, font faces and URLs.
-function checkSubset(css, allowedRemoval, protectedSelector) {
-  const original = postcss.parse(inner), kept = [];
-  postcss.parse(css).walkRules(rule => kept.push(rule.toString()));
-  // The section layer is for landing pages only. Reject any attempt to put
-  // shared UI or reader rules in it, or to ship only a portion of the layer.
-  assert(!css.includes('@layer lux-spacing.sections'));
-  original.walkAtRules('layer', layer => {
-    if (layer.params !== 'lux-spacing.sections') return;
-    layer.walkRules(rule => {
-      assert(!protectedSelector.test(rule.selector), rule.selector);
-      assert(!/\.lux-(?:reader-body|reader-layout|cms-prose|header|footer|product-|search|welcome|dialog)/.test(rule.selector), rule.selector);
-    });
-    layer.remove();
+const full = read('integration.css');
+
+// A declaration only matches within the same complete selector, media query,
+// keyframe and layer path. Include standalone at-rules such as layer order.
+function cascade(css) {
+  const values = [];
+  postcss.parse(css).walk(node => {
+    if (node.type !== 'decl' && !(node.type === 'atrule' && !node.nodes)) return;
+    const scope = [node.toString()];
+    for (let parent = node.parent; parent.type !== 'root'; parent = parent.parent) {
+      scope.unshift(parent.selector ?? [parent.name, parent.params]);
+    }
+    values.push(JSON.stringify(scope));
   });
-  let next = 0;
-  original.walkRules(rule => {
-    if (rule.toString() === kept[next]) { next++; return; }
-    assert(rule.selectors.every(s => allowedRemoval.test(s) && !protectedSelector.test(s)), rule.selector);
-    rule.remove();
-  });
-  original.walkAtRules(at => { if (at.nodes?.length === 0) at.remove(); });
-  assert.equal(next, kept.length);
-  assert(original.toString() === css, 'Retain the original cascade and asset paths');
-  assert(gzipSync(css).length < gzipSync(inner).length * .85, 'Keep a meaningful transfer saving');
-  assert(!/<\/style|@import|url\((?!data:|"data:|"assets\/)/i.test(css), 'Unsafe or unresolved inline URL');
+  return values;
+}
+const original = cascade(full);
+const compressedLimit = gzipSync(full).length * .85;
+
+// The previous uncompressed inner, product and article files in bytes.
+const innerLimit = 301872 * .75, productLimit = 225550 * .9, articleLimit = 213850 * .9;
+function check(route, required, limit, detail = null) {
+  const {integration: css} = render(route, detail);
+  const label = route + (detail === null ? '' : ' detail');
+  let cursor = 0;
+  for (const entry of cascade(css)) {
+    const index = original.indexOf(entry, cursor);
+    assert(index >= 0, label + ' changed or reordered ' + entry);
+    cursor = index + 1;
+  }
+  assert(!/<\/style|@import|url\((?!data:|"data:|"assets\/)/i.test(css), label + ' unsafe or unresolved URL');
+  const classes = new Set(css.match(/\.lux-[\w-]+/g));
+  for (const name of [...required, 'search-dialog', 'footer', 'welcome-card']) {
+    assert(classes.has('.lux-' + name), label + ' missing ' + name);
+  }
+  const bytes = Buffer.byteLength(css);
+  assert(bytes <= limit, label + ' CSS exceeds budget (' + bytes + ' bytes)');
+  assert(gzipSync(css).length < compressedLimit, label + ' compressed CSS exceeds budget');
 }
 
-const otherPage = /^(?:(?:html[^ ]*|body)\s+)*(?:body)?\.lux-(?:about|academy|blog|brand|channel|collab|contact|event|footprint|gallery|importer|journal|market|new|news|olive|partnership|recipe|recent|topic|vision)-/;
-const shared = /^(?:(?:html[^ ]*|body)\s+)*(?:body)?\.lux-(?:about-lightbox|academy-reader|gallery-(?:viewer|dialog)|partnership-lightbox|brand-news-|event-(?:reader|gallery)|contact-form|recipe-(?:product-link|reader))/;
-checkSubset(product, otherPage, shared);
-const article = read('article.css');
-checkSubset(article,
-  /^(?:(?:html[^ ]*|body)\s+)*(?:body)?\.lux-(?:products?|caviar|catalogue|about|channel|collab|collection|event|footprint|gallery|importer|market|vision)-/,
-  /\.lux-(?:product-wechat|about-lightbox|gallery-(?:viewer|dialog)|event-(?:reader|gallery))/);
-for (const name of ['article-page', 'breadcrumb', 'reader-copy', 'reader-table-wrap', 'recipe-video',
-                    'brand-news-reader', 'brand-news-media', 'cms-prose', 'search', 'footer', 'welcome-card']) {
-  assert(article.includes('.lux-' + name), 'Missing article style ' + name);
+const pages = {
+  index: ['home-hero'], contact: ['contact-form', 'contact-results'], certification: ['cert-card', 'cert-award-dialog'],
+  blog: ['academy-page', 'academy-card'], recipe: ['recipe-theme', 'recipe-topic-grid'],
+  cooperation: ['collab-mosaic'], gallery: ['gallery-page', 'gallery-dialog'],
+  'about-us': ['about-story', 'about-lightbox'], brand: ['news-grid', 'brand-news-media'], new: ['new-hero', 'new-filmstrip'],
+  'china-market-insights': ['market-insights-page'], 'import-export-services': ['import-export-page'],
+  'our-vision': ['vision-page']
+};
+for (const [route, required] of Object.entries(pages)) check(route, required, innerLimit);
+const product = ['caviar-search', 'product-gallery', 'product-image-lightbox', 'recipe-product-link',
+  'reader-body', 'gallery-dialog', 'cert-award-dialog', 'product-wechat', 'nav-flyout'];
+check('product', product, productLimit);
+for (const route of ['product', 'product-caviar']) {
+  check(route, product, productLimit, '<main data-product-page-reader></main>');
 }
-for (const selector of ['.lux-caviar-search', '.lux-product-gallery', '.lux-product-image-lightbox',
-  '.lux-recipe-product-link', '.lux-reader-body', '.lux-gallery-dialog', '.lux-cert-award-dialog',
-  '.lux-product-wechat', '.lux-search', '.lux-nav-flyout', '.lux-footer', '.lux-welcome-card']) {
-  assert(product.includes(selector), 'Missing product or shared UI: ' + selector);
+const article = ['article-page', 'breadcrumb', 'reader-copy', 'reader-table-wrap', 'cms-prose'];
+const readers = {
+  blog: ['academy-reader'], recipe: ['recipe-video', 'recipe-reader'], brand: ['brand-news-reader', 'brand-news-media']
+};
+for (const [route, required] of Object.entries(readers)) {
+  check(route, [...article, ...required], articleLimit, '<main data-text-entry="item" class="lux-article-page"></main>');
 }
+assert(render('unknown-page').integration === full, 'Unknown pages need the complete cascade');
 assert(read('assets/css/product-compare.css').includes('.lux-compare-toggle'));
 assert(read('assets/css/reader-share.css').includes('.lux-reader-share'));
-console.log('PASS product-list styles, shared controls, reader dialogs, cascade and asset paths.');
+console.log('PASS page and reader styles, shared controls, cascade, asset paths and CSS budgets.');

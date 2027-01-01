@@ -2,9 +2,17 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import styles from '../qa/styles.cjs';
 const root = path.resolve(process.argv[2] || '.deploy','luxureat-static');
 const walk = directory => fs.readdirSync(directory,{withFileTypes:true}).flatMap(item=>item.isDirectory()?walk(path.join(directory,item.name)):[path.join(directory,item.name)]);
 const files=walk(root);
+const render = styles(root);
+for (const name of ['inner', 'article', 'product-list', 'home', 'blog-base', 'blog-reader']) {
+  assert(!fs.existsSync(path.join(root, name + '.css')), 'Retired stylesheet still packaged: ' + name);
+}
+const cssBytes = files.filter(file => file.endsWith('.css')).reduce((n, file) => n + fs.statSync(file).size,
+  fs.statSync(path.join(root, 'style-index.json')).size);
+assert(cssBytes < 950000, 'CSS and style index exceed package budget: ' + cssBytes);
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 assert(!files.some(file=>/\/assets\/(?:data|documents)\//.test(file)), 'No bundled content catalogs or business documents.');
 assert(files.filter(file=>/\/assets\/media\//.test(file)).every(file=>file.endsWith('.svg')), 'Only fixed UI vectors may remain under theme media.');
@@ -48,7 +56,8 @@ for(const name of ['content-runtime.php','native-seo.php','root-metadata.php','l
 assert(fs.statSync(path.join(path.dirname(root),'luxureat-static-theme.zip')).size>0,'Theme archive exists');
 console.log(`PASS native visual theme: 30 empty page shells, 10 reusable reader layouts, native routes/SEO/media, no bundled content/media migration payloads (${files.length} files).`);
 assert(functions.includes('data-lux-home-styles') && !functions.includes('/home-first.css'), 'Keep the homepage cascade together.');
-const full = read('home.css');
+const {home: full} = render('index');
+assert(Buffer.byteLength(full) < 335000, 'Homepage CSS exceeds budget.');
 const consent = read('assets/js/home-consent.js');
 assert(consent.length < 2400 && !/<\/script|luxAnalyticsLoaded|loadAnalytics/i.test(consent),
   'Consent bootstrap must be safe to inline without analytics.');
@@ -87,8 +96,7 @@ console.log('PASS first viewport styles, shared interactions and static cache bu
 const heroLinks = read('blog-hero-links.js');
 assert(heroLinks.includes('.lux-page-hero-content') && heroLinks.includes('lux-content-link-arrow'));
 assert(!/<\/script|MutationObserver|luxArticleReaderHref/i.test(heroLinks) && heroLinks.length < 2600);
-const blogBase = read('blog-base.css');
-const blogReader = read('blog-reader.css');
+const {base: blogBase, reader: blogReader} = render('blog');
 const seasonal = read('assets/js/welcome.js');
 assert(guide.includes('height:100dvh') && guide.includes('max-width:100%') && guide.includes('aria-controls="purchase"'),
   'The shopping bag opens a responsive, full-height order drawer.');
@@ -100,7 +108,7 @@ for (const selector of ['.lux-welcome-card', '.lux-academy-page', '.lux-academy-
   assert(blogReader.includes(selector), 'Missing blog listing or dialog style ' + selector);
 }
 assert(!blogReader.includes('.lux-home-hero{') && !blogReader.includes('.lux-product-catalog:not(.is-list){'));
-assert(blogBase.length > 0 && blogBase.length + blogReader.length < 280000, 'Bound the blog CSS payload');
+assert(blogBase.length > 0 && Buffer.byteLength(blogBase + blogReader) < 250000, 'Bound the blog CSS payload');
 for (const lang of ['en', 'zh']) {
   const page = read('pages/' + lang + '/blog.php');
   assert(page.indexOf('data-lux-blog-links') > page.indexOf('<!-- lux:footer:start -->') && page.includes('/blog-hero-links.js'));
@@ -130,10 +138,12 @@ for (const name of ['reader-share', 'product-compare']) {
 assert(!/<\/script/i.test(read('assets/js/welcome.js')));
 console.log('PASS bilingual first-view styles, script helpers and shared controls.');
 
-const inner = read('inner.css');
-for (const selector of ['.lux-welcome-card', '.lux-product-gallery', '.lux-reader-body', '.lux-search',
-                         '.lux-gallery-page', '.lux-reader-copy', '.lux-footer', '.lux-cert-award-dialog']) {
-  assert(inner.includes(selector), 'Missing inner layout or dialog: ' + selector);
+for (const [route, selector] of [['product', '.lux-product-gallery'], ['gallery', '.lux-gallery-page'],
+                                 ['certification', '.lux-cert-award-dialog'], ['contact', '.lux-contact-form']]) {
+  const {integration} = render(route);
+  for (const required of [selector, '.lux-welcome-card', '.lux-reader-body', '.lux-search', '.lux-reader-copy', '.lux-footer']) {
+    assert(integration.includes(required), 'Missing layout or dialog on ' + route + ' ' + required);
+  }
+  assert(!integration.includes('.lux-home-hero{'), 'Home layout on ' + route);
 }
-assert(inner.length < 315000 && !inner.includes('.lux-home-hero{'), 'Keep the inner cascade bounded.');
-console.log('PASS inline inner cascade and shared dialog coverage.');
+console.log(`PASS inline inner cascade and shared dialogs (${cssBytes} bytes of CSS and index packaged).`);
