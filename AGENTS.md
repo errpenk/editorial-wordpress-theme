@@ -1,7 +1,7 @@
 # LuxurEat 长期协作规则
 
 适用网站：https://luxureat.cn
-新版主题源码仓库：errpenk/luxureat-wordpress-theme（默认分支 source）
+新版主题源码仓库：errpenk/editorial-wordpress-theme（默认分支 source）
 
 用户已确认以下分工为长期规则。后续所有 LuxurEat 任务开始前均须读取本文件；在用户明确调整规则前，不得自行改变内容来源和发布方式。
 

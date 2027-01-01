@@ -1,6 +1,6 @@
-# Editorial Theme Lab
+# Editorial WordPress Theme
 
-A bilingual WordPress theme for product catalogs, articles and recipes. PHP reads published records from WordPress, CSS sets the layout at each screen size, and JavaScript adds interactions such as gallery navigation and product comparison.
+A bilingual WordPress theme for publishing product catalogs, articles and recipes. Readers can compare products, browse galleries and filter recipes by region and ingredient. Editors manage the content and media in WordPress.
 
 ## Explore the code
 
@@ -49,4 +49,5 @@ Keep the two branch histories separate. Avoid direct edits to `main` and merges 
 
 - GitHub Actions uses its built-in token to update `main`. Only the installation step receives the `WORDPRESS_DEPLOY_URL` secret. Avoid a second webhook that deploys every push.
 - If the installation result is unclear, check the WordPress deployment log and public build ID before requesting another install. Stop verification on access restrictions, timeouts or server errors.
-- When moving an installation, review the domain, repository path, theme directory, deployment branch and secret together.
+- The workflow checks the repository and owner IDs. A repository rename preserves those IDs. A fork or transfer requires a separate deployment review.
+- Keep the installed theme directory, installer package key and branch stable. The installer uses a GitHub archive URL that redirects after a rename. Keep the previous repository name reserved and verify that the archive still contains the expected build before changing the installer configuration.

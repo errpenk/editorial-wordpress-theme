@@ -59,7 +59,8 @@ jobs:
 
   publish:
     needs: theme
-    if: github.repository == 'errpenk/luxureat-wordpress-theme' && github.ref == 'refs/heads/source' && github.event_name != 'pull_request'
+    # Keep publishing tied to the same repository and owner across renames.
+    if: github.repository_id == '1517131560' && github.repository_owner_id == '209263958' && github.ref == 'refs/heads/source' && github.event_name != 'pull_request'
     runs-on: ${{ inputs.use_arm == true && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
