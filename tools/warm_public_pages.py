@@ -69,12 +69,30 @@ def check_listing(path, body):
         print(f"Verified recipe filters at {path} (cards={len(filters)}, assigned={assigned})", flush=True)
 
 
-def check_page(path, body, headers, runtime, revision):
+def check_styles(path, body, versions):
+    """Check links in the existing response, without fetching static assets."""
+    home = path in ("/", "/en/")
+    required = [b"tailwind-home" if home else b"tailwind-site", b"newsletter"]
+    if home:
+        required.append(b"home-editorial")
+    head = body.partition(b'</head>')[0]
+    links = re.findall(rb'<link\b[^>]*\brel=["\']stylesheet["\'][^>]*>', head, re.I)
+    sheets = re.findall(rb'/assets/css/([\w-]+)\.css\?ver=([a-f0-9]{12})\b', b' '.join(links))
+    sheets = [(name, version) for name, version in sheets if name in versions]
+    if [name for name, _ in sheets if name in required] != required or any(
+        versions.get(name) != version for name, version in sheets
+    ):
+        raise ValueError(f"Unexpected stylesheet order or version at {path}")
+    print(f"Verified stylesheet links at {path} (files={len(sheets)})", flush=True)
+
+
+def check_page(path, body, headers, runtime, revision, styles):
     if b'<meta name="luxureat-build" content="' + revision + b'"' not in body:
         raise StaleTheme(f"Waiting for the new theme at {path}")
     inspect(path, {}, body, headers)
     check_display(path, body)
     check_listing(path, body)
+    check_styles(path, body, styles)
     if re.search(r"^set-cookie:", headers, re.I | re.M) or b"</html>" not in body.lower():
         raise ValueError(f"Unexpected anonymous response at {path}")
     if b"assets/js/core.js?ver=" + runtime not in body:
@@ -92,7 +110,7 @@ def check_page(path, body, headers, runtime, revision):
     print(f"Verified theme, primary resources and page cache at {path}", flush=True)
 
 
-def warm(runtime, revision):
+def warm(runtime, revision, styles):
     # The theme repository webhook is asynchronous. Let a read-only, uncached
     # public route run the existing version check before requesting cached HTML.
     for pause in (18, 30):
@@ -102,7 +120,7 @@ def warm(runtime, revision):
             # request, never read or save the document it returns.
             fetch("/wp-json/luxureat/v1/shared/zh/privacy")
             body, headers, _ = fetch("/")
-            check_page("/", body, headers, runtime, revision)
+            check_page("/", body, headers, runtime, revision, styles)
             break
         except StaleTheme as error:
             print(error, flush=True)
@@ -114,7 +132,7 @@ def warm(runtime, revision):
     for path in PAGES[1:]:
         time.sleep(3)
         body, headers, _ = fetch(path)
-        check_page(path, body, headers, runtime, revision)
+        check_page(path, body, headers, runtime, revision, styles)
 
 
 if __name__ == "__main__":
@@ -127,4 +145,5 @@ if __name__ == "__main__":
     if not marker:
         raise SystemExit("Missing source commit in the built theme")
     print("Checking deployed source " + marker[1].decode(), flush=True)
-    warm(version[1], marker[1])
+    styles = dict(re.findall(rb"'assets/css/([\w-]+)\.css' => '([0-9a-f]{12})'", versions))
+    warm(version[1], marker[1], styles)

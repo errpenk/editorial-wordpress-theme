@@ -10,6 +10,7 @@ function esc_attr($value) { return htmlspecialchars($value); }
 function luxureat_page_image_hint() {}
 
 require $dir . '/page-styles.php';
+require $dir . '/chinese-fonts.php';
 $GLOBALS['luxureat_font_view'] = '<main></main>';
 unset($GLOBALS['luxureat_inline_blog']);
 $archive = $route === 'blog' && $detail === null;

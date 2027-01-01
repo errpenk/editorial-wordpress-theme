@@ -56,11 +56,11 @@ const pages = {
   'our-vision': ['vision-page']
 };
 for (const [route, required] of Object.entries(pages)) check(route, required, innerLimit);
-const product = ['caviar-search', 'product-gallery', 'product-image-lightbox', 'recipe-product-link',
+const product = ['product-image-lightbox', 'recipe-product-link',
   'reader-body', 'gallery-dialog', 'cert-award-dialog', 'product-wechat', 'nav-flyout'];
-check('product', product, productLimit);
+check('product', [...product, 'caviar-search'], productLimit);
 for (const route of ['product', 'product-caviar']) {
-  check(route, product, productLimit, '<main data-product-page-reader></main>');
+  check(route, [...product, 'product-gallery'], productLimit, '<main data-product-page-reader></main>');
 }
 const article = ['article-page', 'breadcrumb', 'reader-copy', 'reader-table-wrap', 'cms-prose'];
 const readers = {

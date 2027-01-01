@@ -112,7 +112,7 @@ for (const name of ['reader-share', 'product-compare']) {
 assert(!/<\/script/i.test(read('assets/js/welcome.js')));
 console.log('PASS bilingual first-view styles, script helpers and shared controls.');
 
-for (const [route, selector] of [['product', '.lux-product-gallery'], ['gallery', '.lux-gallery-page'],
+for (const [route, selector] of [['product', '.lux-products-main'], ['gallery', '.lux-gallery-page'],
                                  ['certification', '.lux-cert-award-dialog'], ['contact', '.lux-contact-form']]) {
   const {integration} = render(route);
   for (const required of [selector, '.lux-welcome-card', '.lux-reader-body', '.lux-search', '.lux-reader-copy', '.lux-footer']) {
@@ -120,4 +120,7 @@ for (const [route, selector] of [['product', '.lux-product-gallery'], ['gallery'
   }
   assert(!integration.includes('.lux-home-hero{'), 'Home layout on ' + route);
 }
-console.log(`PASS inline inner cascade and shared dialogs (${cssBytes} bytes of CSS and index packaged).`);
+assert(!render('product').integration.includes('.lux-product-gallery') &&
+  render('product', '<main data-product-page-reader></main>').integration.includes('.lux-product-gallery'),
+  'Product galleries belong on detail pages and embedded galleries.');
+console.log(`PASS ordered inner cascade and shared dialogs (${cssBytes} bytes of CSS and index packaged).`);

@@ -1,8 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
-// Built pages ship the complete applicable cascade with the HTML. Source
-// themes still discover their external stylesheet before starting fonts.
+// Choose component groups from the route and the rendered WordPress view.
 function luxureat_early_page_assets($route, $detail_view = null) {
     luxureat_page_image_hint();
     $directory = get_template_directory();
@@ -21,8 +20,14 @@ function luxureat_early_page_assets($route, $detail_view = null) {
         foreach (preg_split('~[^\w-]+~', implode(' ', $attrs[0])) as $token) {
             $active |= $index['markup'][$token] ?? 0;
         }
+        // A missing recipe renders a plain main element. Its spacing still
+        // comes from the library sheet, just as on the collection page.
+        if ($key === 'recipe-detail' && !str_contains($view, 'data-text-kind="recipe"')) {
+            $active |= $index['optional']['rituals'] ?? 0;
+        }
         $GLOBALS['luxureat_style_mask'] = $active;
         $GLOBALS['luxureat_style_files'] = $index['files'] ?? array();
+        $GLOBALS['luxureat_optional_styles'] = $index['optional'] ?? array();
         return;
     }
     $base = get_template_directory_uri();
@@ -56,21 +61,49 @@ function luxureat_style_css($name) {
     return implode('', $parts);
 }
 
-function luxureat_inline_css($names) {
-    $css = implode('', array_map('luxureat_style_css', $names));
-    if (!str_contains($css, 'url(')) return $css;
-    return str_replace(array('url("assets/', 'url("../'), 'url("' . esc_url(get_template_directory_uri()) . '/assets/', $css);
-}
-
-function luxureat_inline_style($name) {
-    return '<style data-lux-sheet="' . esc_attr($name) . '">' . luxureat_inline_css(array($name)) . '</style>';
+// Keep each link in the same position as its inline CSS. Normal stylesheet
+// links block first paint, including when JavaScript is unavailable.
+function luxureat_style_tag($name, $attribute = '') {
+    $required = $GLOBALS['luxureat_optional_styles'][$name] ?? 0;
+    if ($required && !(($GLOBALS['luxureat_style_mask'] ?? -1) & $required)) return '';
+    $attribute = $attribute ?: 'data-lux-sheet="' . esc_attr($name) . '"';
+    $file = '';
+    $selected = null;
+    if (isset($GLOBALS['luxureat_style_files']) && in_array($name, array(
+        'tailwind-home', 'tailwind-site', 'newsletter', 'home-editorial', 'our-vision', 'new-arrivals', 'journal'
+    ), true)) {
+        $file = $name;
+    } else {
+        $css = luxureat_style_css($name);
+        // Extra WordPress blocks may change the selected rules. Only reuse
+        // a static variant if its content hash matches the complete selection.
+        $cache = $GLOBALS['luxureat_style_files'][$name]['cache'] ?? array();
+        if ($cache) {
+            $selected = substr(hash('sha256', $css), 0, 12);
+            $file = $cache[$selected] ?? '';
+        }
+    }
+    if ($file) {
+        $path = '/assets/css/' . $file . '.css';
+        $version = is_readable(__DIR__ . $path) ? luxureat_asset_version(__DIR__ . $path) : null;
+        if ($version && ($selected === null || $selected === $version)) {
+            $href = get_template_directory_uri() . $path . '?ver=' . $version;
+            return '<link rel="stylesheet" ' . $attribute . ' href="' . esc_url($href) . '">';
+        }
+        $css = $css ?? luxureat_style_css($name);
+    }
+    if (str_contains($css, 'url(')) {
+        $css = str_replace(array('url("assets/', 'url("../'), 'url("' . esc_url(get_template_directory_uri()) . '/assets/', $css);
+    }
+    return '<style ' . $attribute . '>' . $css . '</style>';
 }
 
 // Preserve the first-paint cascade and the WordPress block styles between
 // the two layers of the blog listing.
 function luxureat_home_styles() {
-    $names = array('tailwind-home', 'home-watermarks-lock', 'newsletter', 'home-editorial', 'integration', 'buttons');
-    echo '<style data-lux-home-styles>' . luxureat_inline_css($names) . '</style>';
+    foreach (array('tailwind-home', 'home-watermarks-lock', 'newsletter', 'home-editorial', 'integration', 'buttons') as $name) {
+        echo luxureat_style_tag($name, 'data-lux-home-styles');
+    }
 }
 
 function luxureat_prepare_blog_styles() {
@@ -79,5 +112,7 @@ function luxureat_prepare_blog_styles() {
 
 function luxureat_blog_styles($layer) {
     $names = $layer === 'base' ? array('tailwind-site', 'newsletter') : array('integration', 'buttons', 'reader-share', 'blog-welcome');
-    return '<style data-lux-blog="' . $layer . '">' . luxureat_inline_css($names) . '</style>';
+    $html = '';
+    foreach ($names as $name) $html .= luxureat_style_tag($name, 'data-lux-blog="' . $layer . '"');
+    return $html;
 }

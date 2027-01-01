@@ -31,7 +31,7 @@ function luxureat_prepare_blog_styles() {
     echo '<blog-prep>';
 }
 function luxureat_blog_styles($layer) { return "<blog-$layer>"; }
-function luxureat_inline_style($name) { return "<sheet-$name>"; }
+function luxureat_style_tag($name) { return "<sheet-$name>"; }
 function luxureat_home_styles() { echo '<home-styles>'; }
 require $theme . '/chinese-fonts.php';
 require $theme . '/english-fonts.php';
@@ -111,7 +111,7 @@ foreach ($files as $file) {
             if ($built) in_order($html, '<!-- lux:footer:start -->', 'data-lux-blog-links', '<footer>');
         } else {
             in_order($html, '<sheet-tailwind-site>', '<sheet-newsletter>', '<wp-head>');
-            verify(!preg_match('~/(?:tailwind(?:-site)?|newsletter)\.css\?~', $html), 'Do not fetch styles already inlined');
+            verify(!preg_match('~/(?:tailwind(?:-site)?|newsletter)\.css\?~', $html), 'The stylesheet helper owns all utility and newsletter links');
         }
         verify(str_contains($html, '<blog-prep>') === $blog, 'Keep the listing isolated from the blog reader');
     }

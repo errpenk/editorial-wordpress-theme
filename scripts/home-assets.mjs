@@ -64,7 +64,7 @@ export async function buildHomeAssets(dir, source) {
   })();`, {format: {inline_script: true}});
   write('blog-hero-links.js', hero.code);
 
-  // Store every sheet once. The index is generated after minification so
+  // Generate the component index after minification so
   // its UTF-8 byte ranges also work for non-ASCII CSS strings in PHP.
   write('integration.css', compact(integration));
   // The unbuilt theme uses the scoped sheet directly. Publish the exact
@@ -99,7 +99,7 @@ export async function buildHomeAssets(dir, source) {
       if (!/^(?:["']?data:|"assets\/|"\.\.\/(?:fonts|media|vendor)\/)/i.test(match[1])) throw Error('Unhandled inline URL in ' + file);
     }
   }
-  write('style-index.json', styleIndex(read));
+  write('style-index.json', styleIndex(read, write));
 
   // Classic scripts share globals and use currentScript for dynamic imports.
   // Optimise each script separately without changing its public names or

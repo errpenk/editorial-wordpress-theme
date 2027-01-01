@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {crc32} from 'node:zlib';
 import postcss from 'postcss';
 
@@ -8,20 +9,22 @@ const groups = [
   ['index', 'home- #selected-products #china-partnership market-feature market-card topic-preview-'],
   ['certification', 'cert- certification- #responsible-trade #quality-system #certification-system'],
   ['product product-detail', 'product- caviar- recipe-product-link'],
-  ['product', 'products-main product-catalog product-filter product-browser catalogue-picks collection- sort- #product-catalogue #product-filters #lux-catalogue-filters [data-lux-caviar-controls'],
-  ['product-detail', 'product-panel product-info product-stack product-storage product-downloads product-summary product-specs product-formats product-showcase product-recent product-purchase product-overview product-tools product-view-tools product-stage product-story product-jumps product-videos [data-product-page-reader'],
+  ['product', 'product-count product-card-description product-registration-line caviar-search caviar-empty products-main product-catalog product-filter product-browser catalogue-picks collection- sort- #product-catalogue #product-filters #lux-catalogue-filters [data-lux-caviar-controls'],
+  ['product-detail', 'product-after-purchase product-body product-detail product-frames product-gallery product-hero product-nutrition product-page-share product-thumb product-video-notes product-panel product-info product-stack product-storage product-downloads product-summary product-specs product-formats product-showcase product-recent product-purchase product-overview product-tools product-view-tools product-stage product-story product-jumps product-videos [data-product-page-reader'],
   ['product-detail our-vision', 'product-faq'],
-  ['blog blog-detail', 'academy- blog-'],
-  ['recipe recipe-detail', 'recipe- olive-recipe- course-card main-course-card #italian-flavor-recipes'],
+  ['blog blog-detail', 'academy-'],
+  ['blog', 'academy-anchors academy-card academy-empty academy-hero academy-intro academy-latest academy-layout academy-news-hero academy-search academy-shell academy-sidebar academy-topics blog-'],
+  ['recipe recipe-detail', 'recipe-'],
+  ['recipe', 'recipe-anchor recipe-jump-nav recipe-library recipe-theme recipe-topic olive-recipe- course-card main-course-card #italian-flavor-recipes'],
   ['about-us', 'about- journal-season brand-promise- product-characteristics #mission-objectives #lux-about-section- #featured'],
   ['contact', 'contact- footprint- #global-footprint'],
   ['contact cooperation', 'contact-form contact-select contact-field contact-feedback contact-honeypot contact-choice'],
   ['cooperation', 'gifting- channel- importer- collab- partnership-case quote- partner-card gift- #private-label #inquiry #business-partnership #core-services'],
   ['brand gallery index', 'event- latest-event'],
   ['brand gallery', 'recent-event past-event event-reader- event-gallery-'],
-  ['brand gallery', 'exhibition- amap- map-popover map-reset osm- .leaflet-'],
+  ['brand', 'exhibition- amap- map-popover map-reset osm- .leaflet-'],
   ['brand brand-detail gallery', 'brand-news- news-'],
-  ['gallery brand', 'gallery-'],
+  ['gallery', 'gallery-'],
   ['our-vision', 'vision-'],
   ['new', 'new-'],
   ['china-market-insights', 'market-insights- market-data- city- #market-overview #market-judgement #cities'],
@@ -93,10 +96,43 @@ function ranges(css, markup) {
   return {checksum: crc32(css).toString(16).padStart(8, '0'), spans};
 }
 
-export function styleIndex(read) {
+export function styleIndex(read, write) {
   const files = {}, markup = {};
   for (const name of ['integration', 'buttons', 'reader-share', 'market-services', 'product-compare']) {
     files[name] = ranges(read((name === 'integration' ? '' : 'assets/css/') + name + '.css'), markup);
   }
-  return JSON.stringify({routes, sections, markup, files});
+  // Keep the full sheets for the JS fallbacks. Only publish the common
+  // detail variants, without duplicating whole page bundles per language.
+  for (const [route, name] of [
+    ['blog-detail', 'reader-share'],
+    ['product-detail', 'reader-share'],
+    ['product-detail', 'product-compare']
+  ]) {
+    const file = files[name];
+    const css = Buffer.from(read('assets/css/' + name + '.css'));
+    const parts = [];
+    let cursor = 0;
+    for (const [start, end, flags] of file.spans) {
+      if (routes[route] & flags) continue;
+      parts.push(css.subarray(cursor, start));
+      cursor = end;
+    }
+    const selected = Buffer.concat([...parts, css.subarray(cursor)]);
+    const version = createHash('sha256').update(selected).digest('hex').slice(0, 12);
+    const variant = route + '-' + name;
+    (file.cache ??= {})[version] = variant;
+    write('assets/css/' + variant + '.css', selected);
+  }
+  // Empty WordPress mounts acquire their children only when scripts run.
+  // Include all styles that their templates can introduce.
+  const library = tokens['.lux-recipe-library'];
+  markup['data-academy-list'] = routes.blog;
+  markup['data-recipe-library-app'] = routes.recipe;
+  markup['data-exhibition-map'] = tokens['.lux-exhibition-'];
+  markup['data-gallery-filters'] = tokens['.lux-gallery-'];
+  markup['data-caviar-grid'] = routes.product;
+  for (const [name] of read('assets/css/rituals.css').matchAll(/lux-(?:recipe-(?:library|theme|jump-nav)|olive-recipe-)[\w-]*/g)) {
+    markup[name] = (markup[name] || 0) | library;
+  }
+  return JSON.stringify({routes, sections, markup, files, optional: {rituals: library}});
 }
