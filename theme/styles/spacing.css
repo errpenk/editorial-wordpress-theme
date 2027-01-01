@@ -108,8 +108,9 @@
     }
     .lux-collab-mosaic-lead { flex-direction: column; align-items: center; gap: var(--lux-picture-gap); }
     .lux-collab-mosaic-lead p { margin-inline: auto; }
-    #quality-system { padding-inline: 0 !important; }
-    #quality-system .lux-card-photo { padding: var(--lux-picture-gap) var(--lux-caption-gap) !important; }
+    #quality-system { padding-inline: var(--lux-copy-edge) !important; }
+    #quality-system .lux-card-photo { padding: var(--lux-picture-gap) var(--lux-copy-edge) !important; }
+    #quality-system :is(h2, h3, p) { text-align: center !important; text-wrap: balance; }
     .lux-brand-promise-copy, .lux-partnership-cases-head { padding-inline: 0 !important; }
     .lux-news-grid .lux-event-card-copy { padding-inline: 0 !important; }
     .lux-vision-page .cooperation-banner { padding-block: var(--lux-section-space) !important; }
