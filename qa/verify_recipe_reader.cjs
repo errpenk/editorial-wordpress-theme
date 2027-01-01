@@ -44,3 +44,53 @@ assert.match(fixture, /<ol><li>Sample step<\/li><\/ol>\s*<figure id="clip1"><\/f
 assert.match(fixture, /<div class="lux-cms-prose"><p>Finish here\.<\/p><figure id="dish"><\/figure><p>More recipes<\/p><\/div>/);
 assert.doesNotMatch(renderFixture({}), /<figure|undefined/);
 console.log('PASS recipe dialog keeps media after the correct lists, preserves prose order and accepts older responses.');
+
+const reader = fs.readFileSync('theme/assets/js/reader-share.js', 'utf8');
+const prepare = new vm.Script(reader.slice(reader.indexOf('function luxPrepareStepPlayer('), reader.indexOf('const luxPreparePublishedArticles')));
+for (const lang of ['zh', 'en']) {
+  const zh = lang === 'zh';
+  const element = () => Object.assign(new EventTarget(), {
+    setAttribute(name, value) { this[name] = value; }, hasAttribute() { return false; },
+    focus() {}, style: {setProperty() {}}, querySelector: () => element()
+  });
+  const toggle = element(), seek = element(), clock = element(), expand = element();
+  const player = Object.assign(element(), {
+    querySelector: key => ({'[data-step-toggle]': toggle, input: seek, span: clock, '[data-step-expand]': expand})[key],
+    prepend(media) { this.firstChild = media; }
+  });
+  const video = Object.assign(element(), {
+    controls: true, paused: true, currentTime: 0, duration: NaN,
+    before(wrapper) { assert.equal(wrapper, player); },
+    async play() { this.paused = false; this.dispatchEvent(new Event('play')); },
+    pause() { this.paused = true; this.dispatchEvent(new Event('pause')); }
+  });
+  const live = {controls: true};
+  const figure = (media, textContent) => ({
+    querySelector: key => key === 'figcaption' ? {textContent} : media.controls ? media : null
+  });
+  const figures = [figure(video, zh ? 'AI 示意' : 'AI-generated'), figure(live, zh ? '实拍' : 'Live')];
+  const root = {matches: () => zh, querySelector: () => !zh, querySelectorAll: key => key === 'figure.lux-recipe-steps-media' ? figures : []};
+  const context = {window: {}, luxPrepareRecipeTables() {}, document: {documentElement: {lang}, createElement: () => player}};
+  prepare.runInNewContext(context);
+  context.window.luxPrepareArticle(root);
+  context.window.luxPrepareArticle(root);
+  assert.equal(player.firstChild, video);
+  assert.match(player.innerHTML, /class="lux-step-controls"/);
+  assert(!video.controls && live.controls && seek.disabled);
+  video.duration = 17;
+  video.dispatchEvent(new Event('durationchange'));
+  toggle.dispatchEvent(new Event('click'));
+  assert.equal(toggle.title, zh ? '暂停' : 'Pause');
+  video.dispatchEvent(new Event('click'));
+  seek.value = '15.5';
+  seek.dispatchEvent(new Event('input'));
+  video.dispatchEvent(new Event('seeked'));
+  assert.equal(video.currentTime, 15.5);
+  assert.equal(clock.textContent, '0:15 / 0:17');
+  assert(video.paused && !video.controls && !seek.disabled);
+  video.ended = true;
+  video.dispatchEvent(new Event('ended'));
+  assert.equal(toggle.title, zh ? '重播' : 'Replay');
+  assert(!video.controls && live.controls);
+}
+console.log('PASS bilingual step controls, paused seeking, replay state and native live footage.');

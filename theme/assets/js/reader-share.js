@@ -263,12 +263,114 @@ function luxPrepareRecipeTables(root, zh) {
   });
 }
 
-// Keep each WordPress table intact. Only its container scrolls on narrow screens.
-window.luxPrepareArticleTables = root => {
+// The silent illustrated clips include the instructions in the bottom of the
+// frame. Keep the controls in a separate row, including when paused or enlarged.
+function luxPrepareStepPlayer(video, zh) {
+  const label = (cn, en) => zh ? cn : en;
+  const player = document.createElement("div");
+  player.className = "lux-step-player";
+  player.innerHTML = `<div class="lux-step-controls" role="group" aria-label="${label("步骤图解播放控制", "Step video controls")}">
+    <button type="button" data-step-toggle><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path/></svg></button>
+    <input type="range" min="0" max="0" step="0.1" value="0" disabled aria-label="${label("播放进度", "Seek")}">
+    <span aria-hidden="true"></span>
+    <button type="button" data-step-expand><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path/></svg></button>
+  </div>`;
+  const toggle = player.querySelector("[data-step-toggle]");
+  const seek = player.querySelector("input");
+  const clock = player.querySelector("span");
+  const expand = player.querySelector("[data-step-expand]");
+  const icon = (button, text, path) => {
+    button.setAttribute("aria-label", text);
+    button.title = text;
+    button.querySelector("path").setAttribute("d", path);
+  };
+  const time = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+  const updateTime = () => {
+    const {currentTime, duration} = video;
+    const ready = Number.isFinite(duration) && duration > 0;
+    seek.disabled = !ready;
+    seek.max = ready ? duration : 0;
+    seek.value = currentTime;
+    seek.style.setProperty("--played", (ready ? currentTime / duration * 100 : 0) + "%");
+    const text = time(currentTime) + (ready ? " / " + time(duration) : "");
+    clock.textContent = text;
+    seek.setAttribute("aria-valuetext", text);
+  };
+  const updateState = () => {
+    if (video.ended) icon(toggle, label("重播", "Replay"), "M5 6V2L1 7l4 5V8a7 7 0 1 1-1 7H2A9 9 0 1 0 5 6Z");
+    else if (video.paused) icon(toggle, label("播放", "Play"), "M6 3v18l15-9Z");
+    else icon(toggle, label("暂停", "Pause"), "M5 4h5v16H5zM14 4h5v16h-5z");
+    updateTime();
+  };
+  const playPause = () => {
+    if (video.paused || video.ended) video.play().catch(updateState);
+    else video.pause();
+  };
+  toggle.addEventListener("click", playPause);
+  video.addEventListener("click", () => {
+    toggle.focus({preventScroll: true});
+    playPause();
+  });
+  seek.addEventListener("input", () => { video.currentTime = Number(seek.value); });
+  for (const event of ["play", "pause", "ended", "seeked"]) video.addEventListener(event, updateState);
+  for (const event of ["durationchange", "timeupdate"]) video.addEventListener(event, updateTime);
+
+  // Fullscreen the group, never the video alone. On phones without element
+  // fullscreen, the popover keeps the same playing video in the top layer.
+  const updateSize = () => {
+    if (document.fullscreenElement === player || player.hasAttribute("popover")) {
+      icon(expand, label("退出全屏", "Exit fullscreen"), "M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6");
+    } else {
+      icon(expand, label("全屏", "Fullscreen"), "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6");
+    }
+  };
+  const enlarge = () => {
+    if (!player.showPopover || !player.isConnected) return;
+    player.popover = "manual";
+    player.showPopover();
+    expand.focus({preventScroll: true});
+    updateSize();
+  };
+  expand.hidden = !document.fullscreenEnabled && !player.showPopover;
+  expand.addEventListener("click", () => {
+    if (document.fullscreenElement === player) document.exitFullscreen();
+    else if (player.hasAttribute("popover")) {
+      player.removeAttribute("popover");
+      updateSize();
+    } else if (document.fullscreenEnabled) player.requestFullscreen().catch(enlarge);
+    else enlarge();
+  });
+  player.addEventListener("fullscreenchange", updateSize);
+  player.addEventListener("keydown", event => {
+    if (event.key === " " && event.target === seek) {
+      event.preventDefault();
+      if (!event.repeat) playPause();
+    }
+    if (event.key === "Escape" && (player.hasAttribute("popover") || document.fullscreenElement === player)) {
+      event.stopPropagation();
+      if (player.hasAttribute("popover")) expand.click();
+    }
+  });
+  updateState();
+  updateSize();
+  video.before(player);
+  player.prepend(video);
+  video.controls = false;
+}
+
+window.luxPrepareArticle = root => {
   const zh = document.documentElement.lang.startsWith("zh");
   if (root.matches('[data-text-kind="recipe"]') || root.querySelector(".lux-recipe-reader")) {
     luxPrepareRecipeTables(root, zh);
+    root.querySelectorAll("figure.lux-recipe-steps-media").forEach(figure => {
+      const video = figure.querySelector("video[controls]");
+      // Some steps also have live footage. Leave its native player alone.
+      if (video && /^AI\b/i.test(figure.querySelector("figcaption")?.textContent.trim())) {
+        luxPrepareStepPlayer(video, zh);
+      }
+    });
   }
+  // Keep each WordPress table intact. Only its container scrolls on narrow screens.
   root.querySelectorAll("table").forEach(table => {
     if (!table.rows.length || table.parentElement.closest("table")) return;
     let wrap = table.closest(".lux-reader-table-wrap");
@@ -288,6 +390,6 @@ window.luxPrepareArticleTables = root => {
     }
   });
 };
-const luxPreparePublishedTables = () => document.querySelectorAll(".lux-article-page").forEach(window.luxPrepareArticleTables);
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", luxPreparePublishedTables);
-else luxPreparePublishedTables();
+const luxPreparePublishedArticles = () => document.querySelectorAll(".lux-article-page").forEach(window.luxPrepareArticle);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", luxPreparePublishedArticles);
+else luxPreparePublishedArticles();

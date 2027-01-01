@@ -13521,6 +13521,72 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
   aspect-ratio: auto;
   object-fit: contain;
 }
+/* Keep the whole illustrated frame visible above a separate transport row. */
+.lux-recipe-steps-media {
+  & .lux-step-player { color: #111; background: #fff; }
+  & .lux-step-player > video { cursor: pointer; }
+  & .lux-step-controls {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    font: 400 12px/1 var(--lux-sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    user-select: none;
+  }
+  & .lux-step-controls button:not([hidden]) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  & .lux-step-controls svg { width: 20px; height: 20px; }
+  & .lux-step-controls :is(button,input):focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  & .lux-step-controls input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0;
+    margin: 0 12px 0 0;
+    border: 0;
+    appearance: none;
+    background: linear-gradient(to right, #111 var(--played), #d5d5d5 var(--played)) center / 100% 2px no-repeat;
+    cursor: pointer;
+  }
+  & .lux-step-controls input:disabled { cursor: default; }
+  & .lux-step-controls input::-webkit-slider-thumb {
+    appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #111;
+  }
+  & .lux-step-controls input::-moz-range-thumb {
+    width: 12px; height: 12px; border: 0; border-radius: 50%; background: #111;
+  }
+  & .lux-step-player:is(:fullscreen, :popover-open) {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: #fff;
+  }
+  & .lux-step-player:is(:fullscreen, :popover-open) > video {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    background: #fff;
+  }
+}
 .lux-recipe-extra-videos { display: flex; align-items: flex-start; gap: 8px; width: min(100%, 720px); margin: 20px auto; }
 .lux-recipe-extra-videos video { display: block; width: 0; min-width: 0; height: auto; flex-basis: 0; object-fit: contain; background: transparent; }
 @media (max-width: 640px) { .lux-recipe-extra-videos { gap: 6px; } }

@@ -747,7 +747,7 @@ async function initLuxReader() {
     window.scrollTo({top:0, behavior:"instant"});
   };
   const showReader = (copy) => {
-    window.luxPrepareArticleTables?.(body);
+    window.luxPrepareArticle?.(body);
     if (published) return showPage();
     window.luxGroupHeading?.(body.querySelector("#lux-reader-title"));
     reader.hidden = false;
