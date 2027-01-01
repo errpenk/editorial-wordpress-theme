@@ -13506,6 +13506,21 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-cms-prose .lux-recipe-video {
   margin: 32px auto 0;
 }
+.lux-recipe-video:is(.lux-recipe-ingredients-media, .lux-recipe-steps-media, .lux-recipe-ending-media) {
+  margin: 24px auto;
+  overflow-wrap: anywhere;
+}
+.lux-recipe-video:is(.lux-recipe-ingredients-media, .lux-recipe-steps-media, .lux-recipe-ending-media) figcaption {
+  margin-inline: 8px;
+}
+.lux-recipe-video:is(.lux-recipe-ingredients-media, .lux-recipe-steps-media, .lux-recipe-ending-media) :is(img, video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
 .lux-recipe-extra-videos { display: flex; align-items: flex-start; gap: 8px; width: min(100%, 720px); margin: 20px auto; }
 .lux-recipe-extra-videos video { display: block; width: 0; min-width: 0; height: auto; flex-basis: 0; object-fit: contain; background: transparent; }
 @media (max-width: 640px) { .lux-recipe-extra-videos { gap: 6px; } }

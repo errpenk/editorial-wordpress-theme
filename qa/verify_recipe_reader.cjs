@@ -19,3 +19,28 @@ async function run({record = {source: article.source, lang: 'en', kind: 'recipe'
   assert(source.includes('slots?.extraHtml') && source.includes('slots ? item : escapeHtml(item)'), 'Current authored tails and inline list formatting must be rendered');
   console.log('PASS recipe lazy body, public identity checks, in-dialog failure/retry, intentional empty lists, native formatting/tails and cancelled response isolation.');
 })().catch(error => {console.error(error); process.exitCode = 1;});
+
+const recipeStart = source.indexOf('    if (article.type === "recipe" && article.recipe) {');
+const recipeEnd = source.indexOf('    const articleSections = ', recipeStart);
+assert(recipeStart >= 0 && recipeEnd > recipeStart);
+const recipeView = new vm.Script('(() => {\n' + source.slice(recipeStart, recipeEnd) + '\n})();');
+function renderFixture(slots) {
+  const body = {};
+  recipeView.runInNewContext({
+    article: {...article, recipe: {}, bodySlots: {...article.bodySlots, ...slots}},
+    window: {LUXUREAT_WP_CONTENT: true}, body, pageHref: () => '', localized: (_, en) => en,
+    copy: {}, textHero: () => '', topicArt: () => '', showReader() {}, escapeHtml: String
+  });
+  return body.innerHTML;
+}
+const fixture = renderFixture({
+  ingredients: ['Sample ingredient'], steps: ['Sample step'],
+  ingredientsMediaHtml: '<figure id="items"></figure>',
+  stepsMediaHtml: '<figure id="clip1"></figure><figure id="clip2"></figure>',
+  extraHtml: '<p>Finish here.</p><figure id="dish"></figure><p>More recipes</p>'
+});
+assert.match(fixture, /<ul><li>Sample ingredient<\/li><\/ul>\s*<figure id="items"><\/figure>\s*<\/aside>/);
+assert.match(fixture, /<ol><li>Sample step<\/li><\/ol>\s*<figure id="clip1"><\/figure><figure id="clip2"><\/figure>\s*<\/div>/);
+assert.match(fixture, /<div class="lux-cms-prose"><p>Finish here\.<\/p><figure id="dish"><\/figure><p>More recipes<\/p><\/div>/);
+assert.doesNotMatch(renderFixture({}), /<figure|undefined/);
+console.log('PASS recipe dialog keeps media after the correct lists, preserves prose order and accepts older responses.');

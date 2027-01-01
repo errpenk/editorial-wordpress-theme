@@ -946,10 +946,12 @@ async function initLuxReader() {
             <aside class="lux-recipe-ingredients">
               <h3>${recipeLabels.ingredients}</h3>
               <ul>${recipe.ingredients.map((item) => `<li>${slots ? item : escapeHtml(item)}</li>`).join("")}</ul>
+              ${slots?.ingredientsMediaHtml || ""}
             </aside>
             <div class="lux-recipe-method">
               <h3>${recipeLabels.method}</h3>
               <ol>${recipe.steps.map((item) => `<li>${slots ? item : escapeHtml(item)}</li>`).join("")}</ol>
+              ${slots?.stepsMediaHtml || ""}
             </div>
           </section>
           <section class="lux-recipe-nutrition">

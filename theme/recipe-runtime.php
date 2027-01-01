@@ -111,6 +111,15 @@ function luxureat_recipe_body_slots($content, $summary, $title = '', $index_only
             } else foreach ($node->childNodes as $li) if ($li->nodeName === 'li') $result[$key][] = $inner($li);
             continue;
         }
+        // The reader lays out the lists separately. Move only opted-in top-level
+        // figures with them, leaving ending media in its authored prose order.
+        if (!$index_only && $node->nodeName === 'figure'
+            && preg_match('~(?:^|\s)lux-recipe-(ingredients|steps)-media(?:\s|$)~', $node->getAttribute('class'), $media)
+            && isset($seen[$media[1]])) {
+            $field = $media[1] . 'MediaHtml';
+            $result[$field] = ($result[$field] ?? '') . $document->saveHTML($node);
+            continue;
+        }
         if (!$index_only) $result['extraHtml'] .= $document->saveHTML($node);
     }
     return $result;
