@@ -14,6 +14,7 @@ require_once __DIR__ . '/detail-view.php';
 require_once __DIR__ . '/content-runtime.php';
 require_once __DIR__ . '/blog-intros.php';
 require_once __DIR__ . '/product-detail.php';
+require_once __DIR__ . '/editor-hooks.php';
 require_once __DIR__ . '/product-editor.php';
 require_once __DIR__ . '/media-review.php';
 if (is_admin()) require_once __DIR__ . '/cover-editor.php';

@@ -26,12 +26,6 @@ add_action('add_meta_boxes_post', function ($post) {
         echo '</div>';
     },'post','normal');
 });
-add_action('admin_enqueue_scripts',function($hook){
-    if (!in_array($hook,array('post.php','post-new.php'),true)) return;
-    $post=get_post(); if (!$post || get_post_meta($post->ID,'_luxureat_kind',true)!=='story') return;
-    wp_enqueue_media(array('post'=>$post->ID)); wp_enqueue_script('luxureat-product-editor',get_template_directory_uri().'/assets/js/product-editor.js',array('media-editor'),filemtime(__DIR__.'/assets/js/product-editor.js'),true);
-});
-
 function luxureat_story_editor_data($post,$input) {
     $data=json_decode(get_post_meta($post->ID,'_luxureat_story_data',true),true);$lang=get_post_meta($post->ID,'_luxureat_lang',true);
     if (!is_array($data)||!is_array($input)) return new WP_Error('luxureat_story_fields','Invalid story fields.');
@@ -70,13 +64,4 @@ function luxureat_story_editor_data($post,$input) {
     }
     return $data;
 }
-add_action('save_post_post',function($id,$post){
-    if(get_post_meta($id,'_luxureat_kind',true)!=='story'||wp_is_post_revision($id)||wp_is_post_autosave($id)||!current_user_can('edit_post',$id))return;
-    $nonce=$_POST['luxureat_story_nonce']??'';if(!is_string($nonce)||!wp_verify_nonce(wp_unslash($nonce),'luxureat-story-editor')||!isset($_POST['luxureat_story']))return;
-    $input=wp_unslash($_POST['luxureat_story']);$before=get_post_meta($id,'_luxureat_story_data',true);
-    $valid=is_array($input)&&is_string($input['version']??null)&&hash_equals(hash('sha256',$before),$input['version']);
-    $data=$valid?luxureat_story_editor_data($post,$input):new WP_Error('luxureat_story_changed','Story changed while editing.');
-    if(!is_wp_error($data)){$after=wp_json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);if($after===$before||update_post_meta($id,'_luxureat_story_data',wp_slash($after),$before))return;}
-    add_filter('redirect_post_location',function($url){return add_query_arg('luxureat_story_error','1',$url);});
-},10,2);
 add_action('admin_notices',function(){if(($_GET['luxureat_story_error']??'')==='1')echo '<div class="notice notice-error"><p>品牌故事展示字段未保存：请检查顺序、同语言关联、媒体和 VR 网址，或重新载入其他窗口已修改的记录。原展示字段已保留。</p></div>';});

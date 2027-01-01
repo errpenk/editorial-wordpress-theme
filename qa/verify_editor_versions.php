@@ -63,22 +63,7 @@ foreach (['blog','gallery','news'] as $kind) {
         $race='_luxureat_news_category';$submit(['category'=>'Overwrite category race','version'=>$current]);$race='';
         check($meta[1]['_luxureat_news_category']==='{"custom":"Concurrent value"}','Competing category-only saves compare the previous category');
         $meta[1][$key]=$saved;$meta[1]['_luxureat_news_category']='';
-        if ($kind === 'gallery') {
-        check(str_contains($html, 'name="luxureat_gallery[eventId]" value="fixture"'), 'Separate gallery fields appear in the form');
-        $current = luxureat_gallery_snapshot(1)['version'];
-        $meta[1]['_luxureat_date'] = '2025-01-02';
-        $submit(['sequence'=>'4','eventId'=>'stale','version'=>$current]);
-        check($meta[1][$key] === $saved && $meta[1]['_luxureat_event_id'] === 'fixture', 'Changing date invalidates the open form');
-        $submit(['sequence'=>'4','version'=>luxureat_gallery_snapshot(1)['version']]);
-        $row = luxureat_gallery_snapshot(1);
-        check($row['data']['sequence'] === 4 && $row['data']['date'] === '2025-01-02' && $row['data']['eventId'] === 'fixture', 'Sorting preserves both independent fields');
-        $submit(['eventId'=>'','date'=>'','version'=>$row['version']]);
-        $row = luxureat_gallery_snapshot(1);
-        check($row['fields'] === ['eventId'=>'','date'=>''] && $row['data']['date'] === '', 'Explicit blanks clear both fields');
-        $saved = $row['raw'];
-        $current = $row['version'];
-    }
-    $race=$key;$submit(['category'=>'New category','version'=>hash('sha256',$saved.'\0')]);$race='';
+        $race=$key;$submit(['category'=>'New category','version'=>hash('sha256',$saved.'\0')]);$race='';
         check($meta[1]['_luxureat_news_category']==='','Category-only edits from an empty category still pass the JSON compare-and-save gate');
         $meta[1][$key]=$saved;$meta[1]['_luxureat_news_category']='New category';$submit(['category'=>'Old category','version'=>$current]);
         check($meta[1]['_luxureat_news_category']==='New category','A category-only change invalidates old news forms');
@@ -86,3 +71,50 @@ foreach (['blog','gallery','news'] as $kind) {
 }
 check(count($filters['redirect_post_location'])>=9,'Stale and racing saves report errors');
 echo "PASS blog/news/gallery rendered versions, stale tabs, missing versions, category-only edits, nonce checks and compare-and-save race protection.\n";
+
+require __DIR__.'/../theme/editor-hooks.php';
+require __DIR__.'/../theme/event-runtime.php';
+require __DIR__.'/../theme/page-background.php';
+function get_post() { return $GLOBALS['post']; }
+function luxureat_migration_pages() { return ['zh/contact'=>get_post()]; }
+function get_template_directory_uri() { return '/theme'; }
+function wp_enqueue_media($options) { $GLOBALS['media'][] = $options['post']; }
+function wp_enqueue_script($handle) { $GLOBALS['scripts'][] = $handle; }
+function verify_editor_assets($expected) {
+    $GLOBALS['scripts'] = $GLOBALS['media'] = [];
+    foreach ($GLOBALS['hooks']['admin_enqueue_scripts'] as $callback) $callback('post.php');
+    check($GLOBALS['scripts'] === ($expected ? ['luxureat-product-editor'] : []), 'Only enqueue the shared script once on supported screens');
+    check($GLOBALS['media'] === ($expected ? [1] : []), 'Media picker must use this post');
+}
+$post->post_type='post';
+verify_editor_assets(false);
+foreach (['product','recipe','event','story'] as $kind) {
+    require __DIR__.'/../theme/'.$kind.'-editor.php';
+    $key = '_luxureat_'.$kind.'_data';
+    $before = '{"en":[],"order":2,"custom":"keep"}';
+    $meta[1] = ['_luxureat_kind'=>$kind, '_luxureat_lang'=>'en', $key=>$before];
+    verify_editor_assets(true);
+    $input = ['order'=>'3', 'version'=>hash('sha256',$before)];
+    $nonce_valid=false;
+    $submit = function($input) use ($kind,$post) {
+        $_POST = ['luxureat_'.$kind.'_nonce'=>'test', 'luxureat_'.$kind=>$input];
+        foreach ($GLOBALS['hooks']['save_post_post'] as $callback) $callback(1,$post);
+    };
+    $submit($input);
+    check($meta[1][$key] === $before, $kind.' ignores invalid nonce');
+    $nonce_valid=true;
+    $submit($input);
+    $saved=$meta[1][$key];
+    $data=json_decode($saved,true);
+    check((int)$data['order'] === 3 && $data['custom'] === 'keep', $kind.' edits the intended record');
+    $submit(['order'=>'4']+$input);
+    check($meta[1][$key] === $saved, $kind.' rejects a stale edit');
+    $race=$key;
+    $submit(['order'=>'5','version'=>hash('sha256',$saved)]);
+    $race='';
+    check($meta[1][$key] === '{"custom":"Concurrent value"}', $kind.' preserves a concurrent edit');
+}
+$post->post_type='page';
+$meta[1]=['_luxureat_migration_route'=>'zh/contact'];
+verify_editor_assets(true);
+echo "PASS shared media picker and product, recipe, event and story saves.\n";

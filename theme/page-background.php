@@ -109,14 +109,6 @@ add_action('add_meta_boxes_page', function ($post) {
     }, 'page', 'normal');
 });
 
-add_action('admin_enqueue_scripts', function ($hook) {
-    if (!in_array($hook, array('post.php', 'post-new.php'), true)) return;
-    $post = get_post();
-    if (!$post || $post->post_type !== 'page' || !luxureat_page_background_roles(get_post_meta($post->ID, '_luxureat_migration_route', true))) return;
-    wp_enqueue_media(array('post'=>$post->ID));
-    wp_enqueue_script('luxureat-product-editor', get_template_directory_uri() . '/assets/js/product-editor.js', array('media-editor'), filemtime(__DIR__ . '/assets/js/product-editor.js'), true);
-});
-
 function luxureat_page_background_editor_data($post, $input) {
     if (!is_array($input)) return new WP_Error('luxureat_background_fields', 'Invalid background fields.');
     $roles = luxureat_page_background_roles(get_post_meta($post->ID, '_luxureat_migration_route', true));
