@@ -44,6 +44,13 @@ function get_the_modified_date($format,$post) { return '2026-01-0'.$post->ID; }
 function esc_xml($s) { return htmlspecialchars($s); }
 function get_the_post_thumbnail_url($id,$type) { return 'https://example.test/cover.jpg'; }
 function luxureat_origin_upload_images($s) { return $s; }
+class WP_HTML_Tag_Processor {
+    function __construct(private $html) {}
+    function next_tag($name) { return stripos($this->html, '<'.$name.' ') === 0; }
+    function get_attribute($name) {
+        return preg_match('/ '.preg_quote($name,'/').'="([^"]*)"/', $this->html, $match) ? $match[1] : null;
+    }
+}
 require __DIR__.'/../theme/content-runtime.php';
 require __DIR__.'/../theme/display-copy.php';
 require __DIR__.'/../theme/native-seo.php';
@@ -86,6 +93,25 @@ $en_html = luxureat_category_content($posts[2]->post_content, 'en', 'en/caviar')
 check(strpos($en_html, '<span class="block lux-category-intro">Selection of 1 &amp; details.</span>')!==false, 'English intro uses the same plain text styling');
 check(luxureat_route_seo_text('en/caviar')['description']==='Selection of 1 & details.', 'English previews use the matching introduction');
 check(luxureat_route_seo_text('olive-oil')['description']==='Sample description.', 'Other collections retain their original summaries');
+$posts[9993] = (object) ['ID'=>9993,'post_type'=>'attachment','post_status'=>'inherit','post_password'=>'','post_mime_type'=>'image/webp'];
+$posts[9994] = (object) ['ID'=>9994,'post_type'=>'attachment','post_status'=>'inherit','post_password'=>'','post_mime_type'=>'image/jpeg'];
+$hero = '<div class="lux-dark-photo-bg" style="background-image:url(parent.jpg)"></div>';
+$page = $hero . $posts[1]->post_content;
+$custom = str_replace(['data-caviar-filter="caviar"', 'data-caviar-filter="olive-oil"'],
+    ['data-caviar-filter="caviar" data-lux-cover-id="9993"', 'data-caviar-filter="olive-oil" data-lux-cover-id="9994"'], $page);
+check(str_starts_with(luxureat_category_content($custom, 'zh', 'zh/product'), $hero), 'Keep the catalogue cover');
+check(str_starts_with(luxureat_category_content($page, 'zh', 'caviar'), $hero), 'An unconfigured collection retains its existing treatment');
+foreach (['caviar'=>9993, 'en/caviar'=>9993, 'olive-oil'=>9994] as $route=>$id) {
+    $result = luxureat_category_content($custom, $c[$route]['lang'], $route);
+    check(str_contains($result, 'background-image:url(&quot;https://example.test/'.$id.'&quot;)') && !str_contains($result, 'parent.jpg'), 'Resolve just the selected cover: '.$route);
+}
+foreach (['', 'not-an-id', '0', '9999'] as $removed) {
+    $result = luxureat_category_content(str_replace('9993', $removed, $custom), 'zh', 'caviar');
+    check(!str_contains($result, 'background-image'), 'Cleared or invalid covers do not restore other images');
+}
+$posts[9993]->post_status = 'trash';
+check(!str_contains(luxureat_category_content($custom, 'zh', 'caviar'), 'background-image'), 'Do not render withdrawn media');
+unset($posts[9993], $posts[9994]);
 $display = array('current'=>array(array('key'=>'collection-caviar-intro','zh'=>'示例 {count} & A','en'=>'')));
 $short = luxureat_category_content($posts[1]->post_content, 'zh', 'caviar');
 check(str_contains($short, '>示例 1 &amp; A</span>'), 'Use the current count and escape the localized hero');
