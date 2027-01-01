@@ -1179,7 +1179,7 @@ function luxProductModelButton(stage, gallery, lang, lightbox, index) {
       };
       const [{openModel}, {profile}] = await Promise.all([asset("product-3d"), asset("product-model-" + kind)]);
       if (signal.aborted) return;
-      current.expand = await openModel({viewer, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect});
+      current.expand = await openModel({viewer, tools, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect});
       if (!signal.aborted && button.matches(":focus-visible")) viewer.querySelector("canvas")?.focus({preventScroll:true});
     } catch { fallback(); }
   });

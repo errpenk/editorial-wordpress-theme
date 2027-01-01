@@ -286,7 +286,7 @@
     .lux-recipe-library-controls button, .lux-academy-topics button,
     .lux-product-filter-toggle, .lux-recipe-jump-nav button,
     .lux-gallery-close, .lux-gallery-arrow,
-    .lux-image-lightbox-frame button, .lux-product-image-lightbox button,
+    .lux-image-lightbox-frame button, .lux-product-image-lightbox button:where(:not(.lux-3d-reset)),
     .lux-cert-media-nav button,
     .lux-event-carousel-controls button, .lux-gift-nav button,
     .lux-product-recent-nav button, .lux-chef-side-nav, .lux-map-reset, .lux-map-popover button,

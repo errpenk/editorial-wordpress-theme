@@ -182,7 +182,7 @@ function currentModel(kind, id, page, profile, formatSelect) {
   return model;
 }
 
-export async function openModel({viewer, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect}) {
+export async function openModel({viewer, tools, lightbox, signal, kind, id, page, profile, copy, fallback, formatSelect}) {
   if (signal.aborted) return;
   const model = currentModel(kind, id, page, profile, formatSelect);
   if (!model) return fallback();
@@ -196,14 +196,15 @@ export async function openModel({viewer, lightbox, signal, kind, id, page, profi
   const panel = document.createElement('div');
   panel.className = 'lux-3d-panel';
   panel.dataset.model = kind;
-  panel.innerHTML = '<div class="lux-3d-display"><div class="lux-3d-shade" aria-hidden="true"></div></div>' +
-    '<button type="button" class="lux-3d-reset" data-lux-reset>' +
-      '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M3 3v5h5M3 8a7 7 0 1 1 .6 5"/></svg><span></span></button>';
+  panel.innerHTML = '<div class="lux-3d-display"><div class="lux-3d-shade" aria-hidden="true"></div></div>';
   const host = panel.querySelector('.lux-3d-display');
-  const reset = panel.querySelector('[data-lux-reset]');
-  reset.querySelector('span').textContent = copy('重置','Reset');
-  reset.title = copy('恢复初始视角','Reset view');
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'lux-3d-reset';
+  reset.setAttribute('data-lux-reset', '');
+  reset.setAttribute('aria-label', copy('重置视角','Reset view'));
+  reset.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7"/></svg>';
   const description = copy('拖动旋转，或用方向键调整角度','Drag to rotate or use the arrow keys');
   let renderer;
   canvas.tabIndex = 0;
@@ -211,13 +212,17 @@ export async function openModel({viewer, lightbox, signal, kind, id, page, profi
   const frames = viewer.parentElement;
   function restore() {
     lightbox.classList.remove('is-model', 'is-gallery');
-    if (!signal.aborted) frames.append(viewer);
+    if (!signal.aborted) {
+      frames.append(viewer);
+      tools.append(reset);
+    }
   }
   signal.addEventListener('abort', () => {
     if (lightbox.classList.contains('is-model')) {
       lightbox.close();
       restore();
     }
+    reset.remove();
     renderer?.dispose();
     if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
   }, {once:true});
@@ -252,10 +257,13 @@ export async function openModel({viewer, lightbox, signal, kind, id, page, profi
       module.makeTin || module.makeJar || module.makePasta);
     if (gl.getError() !== gl.NO_ERROR) return fallback();
     reset.onclick = () => renderer.reset();
+    tools.append(reset);
     // Only the explicit fullscreen control reuses the gallery lightbox.
     // Moving the live canvas keeps the rotation and the same GPU resources.
     return () => {
       lightbox.classList.add('is-model', 'is-gallery');
+      // Only the lightbox is interactive in fullscreen. Take the same button along.
+      viewer.append(reset);
       lightbox.append(viewer);
       lightbox.addEventListener('close', restore, {once:true,signal});
       lightbox.showModal();
