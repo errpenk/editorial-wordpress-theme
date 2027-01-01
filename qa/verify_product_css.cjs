@@ -73,3 +73,15 @@ assert(render('unknown-page').integration === full, 'Unknown pages need the comp
 assert(read('assets/css/product-compare.css').includes('.lux-compare-toggle'));
 assert(read('assets/css/reader-share.css').includes('.lux-reader-share'));
 console.log('PASS page and reader styles, shared controls, cascade, asset paths and CSS budgets.');
+
+// Run the two possible cached helper versions in independent PHP processes.
+const {execFileSync} = require('node:child_process');
+const boot = read('functions.php');
+assert(boot.indexOf("'/page-styles.php'") < boot.indexOf("'/style-compat.php'"));
+for (const helper of ['luxureat_inline_style', 'luxureat_style_tag']) {
+  const script = `define('ABSPATH', __DIR__);
+    function ${helper}($name) { return '[' . $name . ']'; }
+    require 'style-compat.php';
+    echo luxureat_inline_style('integration'), luxureat_style_tag('buttons');`;
+  assert.equal(execFileSync('php', ['-r', script], {cwd: dir, encoding: 'utf8'}), '[integration][buttons]');
+}
