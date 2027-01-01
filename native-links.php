@@ -22,15 +22,15 @@ function luxureat_header_logo($lang) {
 // Menu order follows the page layout. All labels, sections and links come
 // from published WordPress pages, the catalogue or an explicit editor choice.
 function luxureat_page_navigation($lang, $footer = false) {
-    $items = array('', '/about-us', '/our-vision', '/product', '/new', '/recipe', '/brand', '/gallery', '/blog',
-        '/certification', '/china-market-insights', '/import-export-services', '/cooperation', '/contact');
     $links = '';
     $current = luxureat_current_route();
-    $settings = get_option('luxureat_navigation', array())['current']['pages'] ?? array();
-    foreach ($items as $path) {
-        if (!$footer && $path === '/new') continue;
-        $route = $lang . $path;
-        $links .= luxureat_page_navigation_link($route, $settings[$route] ?? array(), $footer, $current);
+    // Use the editor's page order. Only unconfigured sites use the base page table.
+    $settings = get_option('luxureat_navigation', array())['current']['pages'] ?? null;
+    if ($settings === null) $settings = array_fill_keys(array_keys(require __DIR__ . '/routes.php'), array());
+    foreach ($settings as $route => $item) {
+        if (!preg_match('~^' . preg_quote($lang, '~') . '(?:/[a-z0-9-]+)?$~D', $route)) continue;
+        if (!$footer && $route === $lang . '/new') continue;
+        $links .= luxureat_page_navigation_link($route, $item, $footer, $current);
     }
     return $links;
 }

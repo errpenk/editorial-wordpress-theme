@@ -12,7 +12,6 @@
 <!-- lux:fonts:end -->
 <?php echo luxureat_inline_style('tailwind-site'); ?>
 
-
 <?php echo luxureat_inline_style('newsletter'); ?>
 <?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('zh')); ?>"><?php endif; ?>
 <link rel="ard" href="<?php echo esc_url(home_url('/.well-known/ard.json')); ?>">
@@ -20,39 +19,13 @@
 </head>
 <body class="lux-academy-page">
 <!-- lux:header:start -->
-<header class="lux-header">
-  <?php echo luxureat_header_logo('zh'); ?>
-  <nav class="lux-nav" aria-label="navigation"><?php echo luxureat_page_navigation('zh'); ?></nav>
-  <div class="lux-actions">
-    <button class="lux-icon-action lux-global-search-trigger" type="button" data-global-search-open aria-label="全站搜索" aria-haspopup="dialog"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
-    <?php if (($lux_zh_url = luxureat_language_url('zh')) && ($lux_en_url = luxureat_language_url('en'))) : ?>
-    <span class="lux-lang"><a class="active" href="<?php echo esc_url($lux_zh_url); ?>">ZH</a><span>/</span><a href="<?php echo esc_url($lux_en_url); ?>">EN</a></span>
-    <?php endif; ?>
-    <button class="lux-menu" type="button" data-open="关闭" data-closed="菜单" aria-expanded="false">菜单</button>
-  </div>
-</header>
+<?php luxureat_site_header('zh'); ?>
 <!-- lux:header:end -->
 
 <!-- lux:footer:start -->
-<?php echo luxureat_shared_html('newsletter', 'zh'); ?>
-<footer class="lux-footer">
-  <div class="lux-footer-grid">
-    <div class="lux-footer-brand"><?php echo luxureat_shared_html('footer-brand', 'zh'); ?><?php echo luxureat_footer_policies('zh'); ?></div>
-    <nav><?php echo luxureat_page_navigation('zh', true); ?></nav>
-    <?php echo luxureat_shared_html('footer-social', 'zh'); ?>
-    <?php echo luxureat_shared_html('footer-contact', 'zh'); ?>
-  </div>
-  <?php echo luxureat_shared_html('footer-bottom', 'zh'); ?>
-</footer>
+<?php luxureat_site_footer('zh'); ?>
 <!-- lux:footer:end -->
 <!-- lux:scripts:start -->
-
-
-
-
-
-
-
 
 <!-- lux:scripts:end -->
 <?php wp_footer(); ?>

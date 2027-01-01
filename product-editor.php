@@ -30,7 +30,7 @@ function luxureat_product_editor_groups() {
         'showcaseVideoUrls' => array('独立展示视频', array('src' => '视频', 'ratio' => '宽高比')),
         'formats' => array('包装规格', array('id' => 'ID', 'label' => '显示名称', 'details' => '规格说明')),
         'relatedLinks' => array('详情页相关阅读', array('label' => '链接文字', 'href' => '链接地址')),
-        'relatedGuideLinks' => array('弹层相关阅读', array('label' => '链接文字', 'href' => '链接地址')),
+        'relatedGuideLinks' => array('食谱与知识链接', array('label' => '链接文字', 'href' => '链接地址')),
     );
 }
 
@@ -69,12 +69,15 @@ add_action('add_meta_boxes_post', function ($post) {
         wp_nonce_field('luxureat-product-editor', 'luxureat_product_nonce');
         echo '<div id="luxureat-product-editor"><input type="hidden" name="luxureat_product[version]" value="' . esc_attr(hash('sha256', $raw)) . '"><p>标题、摘要、正文、特色图片和 Yoast 使用原有编辑栏。相册、手机图、缩略图、视频封面和 PDF 分别选择；此处 ALT 只影响当前产品的这一处图片。</p>';
         foreach (luxureat_product_editor_fields() as $key => $label) {
+            if ($key === 'cardDesc') {
+                echo '<p><label><input type="checkbox" name="luxureat_product[hideCardDesc]" value="1"' . checked(!empty($data['hideCardDesc']), true, false) . '>隐藏商品卡片摘要</label>（未勾选时，独立摘要留空将使用 WordPress 摘要）</p>';
+            }
             $value = $key === 'categories' ? implode(', ', $data[$key] ?? array()) : ($data[$key] ?? '');
             echo '<p><label>' . esc_html($label) . '<br><textarea class="widefat" rows="' . (in_array($key, array('cardDesc', 'mainIngredients', 'videoNotes', 'storageNotes'), true) ? 3 : 1) . '" name="luxureat_product[' . esc_attr($key) . ']">' . esc_textarea((string) $value) . '</textarea></label></p>';
         }
         echo '<p><label><input type="checkbox" name="luxureat_product[catalogOnly]" value="1"' . checked(!empty($data['catalogOnly']), true, false) . '>仅展示目录 / 询价</label></p>';
         echo '<p><label><input type="checkbox" name="luxureat_product[catalogAutoLinks]" value="1"' . checked(!empty($data['catalogAutoLinks']), true, false) . '>正文首次提及品牌或产品小标题时，自动链接到对应产品目录</label></p>';
-        echo '<p><label>弹层相关阅读标题<br><input class="widefat" name="luxureat_product[relatedGuideTitle]" value="' . esc_attr($data['relatedContent']['title'] ?? '') . '"></label></p>';
+        echo '<p><label>食谱与知识链接标题<br><input class="widefat" name="luxureat_product[relatedGuideTitle]" value="' . esc_attr($data['relatedContent']['title'] ?? '') . '"></label></p>';
         echo '<p><label><input type="checkbox" name="luxureat_product[followCover]" value="1"' . checked(!isset($data['galleryIds']) && isset($data['gallery'][0]) && $data['gallery'][0] === ($data['image'] ?? ''), true, false) . '>相册第一张跟随特色图片</label></p>';
         foreach (luxureat_product_editor_groups() as $group => [$label, $fields]) {
             $rows = $group === 'relatedGuideLinks' ? array_map(function ($link) { return array('label' => $link[0], 'href' => $link[1]); }, $data['relatedContent']['links'] ?? array()) : ($data[$group] ?? array());
@@ -124,6 +127,7 @@ function luxureat_product_editor_data($post, $input) {
         $data[$key] = $value;
     }
     if (array_key_exists('version', $input)) {
+        $data['hideCardDesc'] = !empty($input['hideCardDesc']);
         $data['catalogOnly'] = !empty($input['catalogOnly']);
         $data['catalogAutoLinks'] = !empty($input['catalogAutoLinks']);
     }

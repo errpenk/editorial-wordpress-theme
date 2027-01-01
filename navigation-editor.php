@@ -52,6 +52,7 @@ add_action('admin_menu', function () {
 function luxureat_navigation_admin() {
     if (!current_user_can('manage_options')) return;
     $option = 'luxureat_navigation';
+    echo '<p>页眉和页脚按 pages 中同语言页面的顺序显示。调序请移动整个页面项。空数组沿用页面标题，移除整项则隐藏。新品仅在产品子菜单和页脚单列。</p>';
     $state = get_option($option, array());
     $version = static function ($value) { return 'luxureat-navigation-' . hash('sha256', wp_json_encode($value)); };
     if (isset($_POST['navigation_action'])) {

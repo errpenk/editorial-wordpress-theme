@@ -103,7 +103,7 @@ function luxureat_shell_header($lang) {
 
 function luxureat_public_display($lang) {
     $copy = array_filter(luxureat_display_text($lang), static function ($key) {
-        return substr($key, -3) !== '-id';
+        return substr($key, -3) !== '-id' && !str_starts_with($key, 'inquiry-');
     }, ARRAY_FILTER_USE_KEY);
     $pages = array();
     foreach (array('product', 'brand', 'blog', 'recipe', 'gallery', 'about-us', 'contact', 'cooperation') as $slug) {

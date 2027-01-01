@@ -85,7 +85,8 @@ function luxureat_render_product_detail($id, $lang) {
     $product = $response->data['product'];
     $copy = function ($zh, $en) use ($lang) { return $lang === 'zh' ? $zh : $en; };
     $labels = luxureat_display_text($lang);
-    $price = (!empty($product['catalogOnly']) || !empty($product['formats'])) ? ($labels['product-price-request'] ?? '') : '';
+    $inquiry = !empty($product['catalogOnly']) || !empty($product['formats']);
+    $price = $inquiry ? ($labels['product-price-request'] ?? '') : ($product['priceText'] ?? '');
     $available = ($product['available'] ?? true) !== false;
     $buy = $labels[$available ? 'product-buy' : 'product-unavailable'] ?? '';
     $quote = $available && !empty($product['quoteUrl']) ? ($labels['product-quote'] ?? '') : '';
@@ -187,7 +188,7 @@ function luxureat_render_product_detail($id, $lang) {
     <div class="lux-product-summary">
     <?php if ($meta): ?><span><?php echo esc_html(implode(' · ', $meta)); ?></span><?php endif; ?>
     <h1 id="lux-product-title"><?php echo preg_replace('~\d+(?:[.,]\d+)?[\s\x{a0}]*(?:kg|g|ml)\b~iu', '<span class="lux-quantity">$0</span>', esc_html($product['title'])); ?></h1>
-    <?php if ($price !== ''): ?><strong class="lux-product-price is-inquiry"><?php echo esc_html($price); ?></strong><?php endif; ?>
+    <?php if ($price !== ''): ?><strong class="lux-product-price<?php if ($inquiry) echo ' is-inquiry'; ?>"><?php echo esc_html($price); ?></strong><?php endif; ?>
     <?php if (!empty($product['formats'])): ?><div class="lux-product-formats" data-product-formats><label><?php echo esc_html($labels['product-format'] ?? ''); ?><select data-product-format<?php if (empty($labels['product-format'])): ?> aria-label="<?php echo esc_attr($copy('选择包装规格', 'Choose a packaging format')); ?>"<?php endif; ?>><?php foreach ($product['formats'] as $format): ?><option value="<?php echo esc_attr($format['id']); ?>" data-details="<?php echo esc_attr($format['details']); ?>"<?php echo selected($format['id'], $product['defaultFormat'], false); ?>><?php echo esc_html($format['label']); ?></option><?php endforeach; ?></select></label><p data-format-details><?php foreach ($product['formats'] as $format) if ($format['id'] === $product['defaultFormat']) echo esc_html($format['details']); ?></p>
         <?php if ($format_overview): ?><div class="lux-product-jumps lux-format-overview"><?php echo $format_overview; ?></div><?php endif; ?>
     </div><?php endif; ?>
