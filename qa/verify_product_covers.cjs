@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync('theme/assets/js/product-covers.js', 'utf8');
-assert.doesNotMatch(source, /clip-path|clipPath|createElementNS|\.(?:png|webp|jpe?g)["']|\bfetch\(/i);
+assert.doesNotMatch(source, /clip-path|clipPath|\.(?:png|webp|jpe?g)["']|\bfetch\(|\.src\s*=[^=]/i);
 const base = '/wp-content/uploads/2031/02/';
 const frames = {
   [base + 'fixture.webp']: [600,800,10,20,70,80,72,64,0],
@@ -57,9 +57,9 @@ class MutationObserver {
     assert(options.subtree && options.childList && options.attributeFilter.includes('src'));
   }
 }
-function boot(data) {
-  vm.runInNewContext(source,{URL, document, MutationObserver, HTMLImageElement:Image,
-    CSS:{supports:() => true}, window:{LUXUREAT_COVER_FRAMES:data}});
+function boot(data, sides) {
+  vm.runInNewContext(source,{URL, document, MutationObserver, HTMLImageElement:Image, btoa,
+    CSS:{supports:() => true}, window:{LUXUREAT_COVER_FRAMES:data, LUXUREAT_COVER_SIDES:sides}});
 }
 boot(undefined);
 boot({});
@@ -143,4 +143,51 @@ assert(lazy.classList.contains('lux-subject'));
 Object.assign(lazy, {complete:true, currentSrc:base + 'fixture-150x150.webp', naturalWidth:150, naturalHeight:150});
 load({target:lazy});
 assert.equal(lazy.style.size,0);
+// Only reviewed attachments receive a shared filter. Verify both styles
+// of image reuse, including a zero-angle, white-background photograph.
+const definitions = [];
+document.createElementNS = (ns, name) => {
+  assert.equal(ns,'http://www.w3.org/2000/svg');
+  assert.equal(name,'svg');
+  return {style:{},setAttribute(){},querySelector(){return {addEventListener(){}};}};
+};
+document.body.append = svg => definitions.push(svg.innerHTML);
+const sideRows = [[20,0,0],[35,.8,-.4],[80,0,0]];
+const studioPath = base + 'studio.webp';
+const fixture = base + 'fixture.webp';
+for (const bad of [false,[],[[1,0,0]],[[1,0,0],[2,5,0],[3,0,0]],
+  [[1,0,0],[0,0,0]],[[2,0,0],[3,NaN,0]],[[0,0,0],[1,1,1]],
+  [[0,0,0],[5,'x',0],[90,0,0]]]) {
+  boot(frames,{[fixture]:bad});
+  const invalid = new Image(fixture);
+  update(invalid);
+  assert(!invalid.style.has('--frame-filter'));
+}
+assert.equal(definitions.length,0);
+boot(frames,{[studioPath]:sideRows});
+const profiled = new Image(base + 'studio-300x400.webp');
+update(profiled);
+assert.equal(definitions.length,1);
+assert.match(definitions[0],/feDisplacementMap/);
+assert(definitions[0].includes('feFuncR type="linear" slope="' + (255 / 246) + '"'));
+assert.equal(profiled.style.get('--frame-filter'),'url(#lux-side-0)');
+assert.equal(profiled.style.get('--frame-blend'),'multiply');
+profiled.preview = true;
+update(profiled);
+assert.equal(definitions.length,1);
+assert.equal(profiled.style.get('--frame-filter'),'url(#lux-side-0)');
+assert.equal(profiled.style.get('--frame-ratio'),'0.75');
+assert.equal(profiled.style.get('--frame-turn'),'0deg');
+assert(profiled.classList.has('lux-sided'));
+profiled.src = base + 'scene.webp';
+update(profiled);
+assert.equal(profiled.style.size,0);
+assert(!profiled.classList.has('lux-sided'));
+profiled.preview = false;
+profiled.src = studioPath;
+update(profiled);
+profiled.src = fixture;
+update(profiled);
+assert(!profiled.style.has('--frame-filter'));
+assert.equal(definitions.length,1);
 console.log('PASS attachment framing, CDN retries, responsive and lazy images, dynamic tiles, node reuse and cropped or unavailable media.');

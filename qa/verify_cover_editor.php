@@ -119,3 +119,61 @@ $options['luxureat_cover_frames'][$other]=$expected[$other];
 check(luxureat_apply_cover_plan(luxureat_cover_plan($batch))===1 && $options['luxureat_cover_frames']===$expected);
 check($fields===$untouched);
 echo "PASS angle-only edits, unchanged white points, translations, replay, conflicts, failed writes and restore.\n";
+
+// Version 3 edits a separate display option using the already corrected frame.
+$profile=[[0,0.0,0],[35.75,-4,4],[100,0,0]];
+$prior=[[5,0,0],[48,-1.25,1.5],[95,0,0]];
+$full=array_map(fn($i)=>[$i,0,0],range(1,96));
+check(luxureat_valid_cover_sides([[1,0,0],[99,0,0]]) && luxureat_valid_cover_sides($full));
+foreach ([null, [], [[0,0,0]], array_merge($full,[[100,0,0]]), [1=>[0,0,0],2=>[90,0,0]],
+          [[-0.1,0,0],[100,0,0]], [[0,0,0],[100.1,0,0]], [[1,1,0],[2,0,0]], [[1,0,0],[2,0,-0.1]],
+          [[0,0,0],[50,0,0],[49,0,0]]] as $invalid) {
+    check(!luxureat_valid_cover_sides($invalid));
+}
+foreach ([[0,0,0],[100,0,0],[50,4.01,0],[50,0,-4.01],[50,'1',0],[50,0,false],[50,0,INF],[NAN,0,0],
+          [50,0],[50,0,0,0],['y'=>50,'left'=>1,'right'=>0],'<script>'] as $invalid) {
+    check(!luxureat_valid_cover_sides([[0,0,0],$invalid,[100,0,0]]));
+}
+$sideBatch=['version'=>3,'covers'=>[]];
+foreach ($batch['covers'] as $item) {
+    $item['frame'][8]=$item['angle'];
+    unset($item['angle']);
+    $sideBatch['covers'][]=$item+['sides'=>$profile];
+}
+$one=$sideBatch['covers'][0];
+foreach ([['sides'=>[]],['sides'=>null],['previousSides'=>null],['previousSides'=>[[0,0,1],[1,0,0]]],
+          ['before'=>2],['whitePoint'=>245],['frame'=>$first['frame']],['sha256'=>'wrong']] as $bad) {
+    check(luxureat_cover_plan(['version'=>3,'covers'=>[$bad+$one]]) instanceof WP_Error);
+}
+check(luxureat_cover_plan(['version'=>3,'covers'=>[
+    ['products'=>[$one['products'][0]]]+$one, ['products'=>[$one['products'][1]]]+$one
+]]) instanceof WP_Error);
+$fields[4]['_luxureat_product_data']='{}';
+check(luxureat_cover_plan($sideBatch) instanceof WP_Error && luxureat_cover_plan($sideBatch,true) instanceof WP_Error);
+$fields=$untouched;
+$sideKey='luxureat_cover_sides';
+$original=[$other=>$prior,'/unrelated.webp'=>$full];
+$options[$sideKey]=$original;
+check(luxureat_cover_plan($sideBatch) instanceof WP_Error); // The prior profile must be explicit.
+$sideBatch['covers'][1]['previousSides']=$prior;
+$plan=luxureat_cover_plan($sideBatch);
+$after=[$other=>$profile,'/unrelated.webp'=>$full,$path=>$profile];
+check($plan['sideCount']===2 && $plan['sides']===$after && $plan['posts']===[] && $plan['alts']===[]);
+check($plan['frames']===$expected && $options[$sideKey]===$original);
+$options['luxureat_cover_frames'][$path][8]=1.0;
+check(luxureat_apply_cover_plan($plan) instanceof WP_Error && $options[$sideKey]===$original);
+$options['luxureat_cover_frames']=$expected;
+$options[$sideKey]['/unrelated.webp']=$prior;
+check(luxureat_apply_cover_plan($plan) instanceof WP_Error && $options[$sideKey]['/unrelated.webp']===$prior);
+$options[$sideKey]=$original;
+$fail_save=true;
+check(luxureat_apply_cover_plan($plan) instanceof WP_Error && $options[$sideKey]===$original);
+$fail_save=false;
+check(luxureat_apply_cover_plan($plan)===2 && $options[$sideKey]===$after);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($sideBatch))===0);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($sideBatch,true))===2 && $options[$sideKey]===$original);
+check(luxureat_apply_cover_plan(luxureat_cover_plan($sideBatch,true))===0);
+$options[$sideKey][$other]=$profile;
+check(luxureat_apply_cover_plan(luxureat_cover_plan($sideBatch))===1 && $options[$sideKey]===$after);
+check($options['luxureat_cover_frames']===$expected && $fields===$untouched);
+echo "PASS side profile limits, existing angle, independent storage, replay, conflicts and exact restoration.\n";

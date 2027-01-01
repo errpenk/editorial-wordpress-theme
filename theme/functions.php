@@ -1371,6 +1371,11 @@ function luxureat_static_assets() {
             $frames = get_option('luxureat_cover_frames', array());
             if ($frames) wp_add_inline_script('luxureat-core', 'window.LUXUREAT_COVER_FRAMES = ' .
                 wp_json_encode($frames, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) . ';', 'before');
+            $sides = get_option('luxureat_cover_sides', array());
+            if ($sides && is_array($sides) && is_array($frames)) {
+                wp_add_inline_script('luxureat-core', 'window.LUXUREAT_COVER_SIDES = ' .
+                    wp_json_encode(array_intersect_key($sides, $frames), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) . ';', 'before');
+            }
             wp_add_inline_script('luxureat-core', 'window.LUXUREAT_CATEGORY_PATHS = ' . wp_json_encode($paths, JSON_HEX_TAG) . ';', 'before');
             wp_localize_script('luxureat-core', 'LuxureatNewsletter', array(
                 'ajaxUrl' => admin_url('admin-ajax.php'),

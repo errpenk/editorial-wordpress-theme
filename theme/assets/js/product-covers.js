@@ -1,5 +1,5 @@
-// WordPress supplies the layout bounds, angle and optional studio white
-// point. Never substitute image sources or trim the product silhouette.
+// WordPress supplies the layout bounds, angle, optional studio white point
+// and side measurements. Keep the original media and full silhouette.
 (() => {
   const frames = window.LUXUREAT_COVER_FRAMES;
   if (!frames || !Object.keys(frames).length || !CSS.supports("width: 1cqw")) return;
@@ -14,6 +14,77 @@
     ".lux-product-recent-media img", ".lux-compare-product-image img",
     ".lux-search-result.has-image figure img"
   ].join(",");
+
+  // Each row gives the height and the two horizontal offsets in percent
+  // of the photo. Never interpolate markup or URLs from product records.
+  const profiles = new WeakMap();
+  for (const [path, rows] of Object.entries(window.LUXUREAT_COVER_SIDES || {})) {
+    if (!Array.isArray(frames[path]) || !Array.isArray(rows) || rows.length < 2 || rows.length > 96) continue;
+    if (rows.every((row, i) => Array.isArray(row) && row.length === 3 && row.every(Number.isFinite) &&
+        row[0] >= 0 && row[0] <= 100 && (!i || row[0] > rows[i-1][0]) &&
+        Math.max(Math.abs(row[1]), Math.abs(row[2])) <= (i && i < rows.length - 1 ? 4 : 0))) {
+      profiles.set(frames[path], rows);
+    }
+  }
+
+  // Use one resolution-independent filter per displayed attachment. Only
+  // the sides move. The neutral middle keeps print and logos in place.
+  const filters = new Map();
+  function sideFilter(frame) {
+    const rows = profiles.get(frame);
+    if (!rows) return "";
+    if (filters.has(frame)) return filters.get(frame);
+    const [, , l, , r] = frame;
+    const span = r - l;
+    // Displacement is integer-sampled on some engines. Average two
+    // nearby samples on the edges, leaving the vertical channel neutral.
+    const sample = .065 / (window.devicePixelRatio || 1);
+    const amplitude = Math.max(...rows.map(([,a,b]) => Math.max(Math.abs(a), Math.abs(b))));
+    if (!amplitude) return "";
+    const range = 2 * (amplitude + sample);
+    const stops = index => rows.map(row => {
+      const delta = row[index];
+      const color = bias => delta === 0 ? 128 : Math.round(255 * (.5 - (delta+bias) / range));
+      return '<stop offset="'+row[0]+'%" stop-color="rgb('+color(-sample)+',128,'+color(sample)+')"/>';
+    }).join("");
+    const middle = (l+r)/2;
+    const map = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="1024" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <linearGradient id="l" x2="0%" y2="100%">${stops(1)}</linearGradient>
+      <linearGradient id="r" x2="0%" y2="100%">${stops(2)}</linearGradient>
+      <linearGradient id="fade">
+        <stop offset="${l+span*.07}%" stop-color="#808080" stop-opacity="0"/>
+        <stop offset="${l+span*.30}%" stop-color="#808080"/>
+        <stop offset="${r-span*.30}%" stop-color="#808080"/>
+        <stop offset="${r-span*.07}%" stop-color="#808080" stop-opacity="0"/>
+      </linearGradient>
+      <rect width="100" height="100" fill="url(#l)"/>
+      <rect x="${middle}" width="100" height="100" fill="url(#r)"/>
+      <rect width="100" height="100" fill="url(#fade)"/>
+    </svg>`;
+    const id = "lux-side-" + filters.size;
+    const url = "url(#"+id+")";
+    // Keep the studio white point inside the same filter. WebKit can
+    // drop the displacement when a second CSS brightness filter follows it.
+    const white = frame[9];
+    const light = white && white < 255 ? '<feComponentTransfer>' +
+      ["R","G","B"].map(ch => '<feFunc'+ch+' type="linear" slope="'+(255/white)+'"/>').join("") +
+      '</feComponentTransfer>' : "";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;pointer-events:none";
+    svg.innerHTML = `<defs><filter id="${id}" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"
+      x="0" y="0" width="100%" height="100%">
+      <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/svg+xml;base64,${btoa(map)}" result="sides"/>
+      <feDisplacementMap in="SourceGraphic" in2="sides" scale="${range/100}" xChannelSelector="R" yChannelSelector="G" result="lo"/>
+      <feDisplacementMap in="SourceGraphic" in2="sides" scale="${range/100}" xChannelSelector="B" yChannelSelector="G"/>
+      <feComposite in2="lo" operator="arithmetic" k2=".5" k3=".5"/>
+      ${light}
+    </filter></defs>`;
+    svg.querySelector("feImage").addEventListener("error", () => svg.remove(), {once:true});
+    document.body.append(svg);
+    filters.set(frame, url);
+    return url;
+  }
 
   function frameFor(image) {
     // Use the selected rendition after decode. While a new request is pending,
@@ -67,16 +138,25 @@
     }
     if (old?.simple) {
       image.classList.remove("lux-leveled");
+      image.classList.remove("lux-sided");
       style.removeProperty("--frame-turn");
       style.removeProperty("--frame-fit");
+      style.removeProperty("--frame-filter");
+      style.removeProperty("--frame-ratio");
     }
     if (!frame) return;
     const [w,h,l,t,r,b,mw,mh,angle,white] = frame;
     // Keep near-vertical products at their original size. The diagonal
     // compositions have a separate height cap (see luxureat_product_image_sizes).
     const diagonal = Math.abs(angle) > 3;
+    const sides = diagonal ? "" : sideFilter(frame);
     if (simple) {
-      if (!angle || diagonal) return;
+      if ((!angle && !sides) || diagonal) return;
+      if (sides) {
+        image.classList.add("lux-sided");
+        style.setProperty("--frame-ratio", String(w/h));
+        style.setProperty("--frame-filter", sides);
+      }
       const radians = Math.abs(angle) * Math.PI / 180;
       const fit = 1 / (Math.cos(radians) + Math.max(w/h,h/w) * Math.sin(radians));
       style.setProperty("--frame-turn", angle + "deg");
@@ -99,13 +179,11 @@
     style.setProperty("--frame-center", -(l+r)/2+"% "+-(t+b)/2+"%");
     style.setProperty("--frame-origin", (l+r)/2+"% "+(t+b)/2+"%");
     style.setProperty("--frame-turn", angle + "deg");
-    if (white) {
-      style.setProperty("--frame-blend", "multiply");
-      style.setProperty("--frame-filter", "brightness(" + (255 / white) + ")");
-    } else {
-      style.removeProperty("--frame-blend");
-      style.removeProperty("--frame-filter");
-    }
+    if (white) style.setProperty("--frame-blend", "multiply");
+    else style.removeProperty("--frame-blend");
+    const filter = sides || (white && "brightness(" + (255 / white) + ")");
+    if (filter) style.setProperty("--frame-filter", filter);
+    else style.removeProperty("--frame-filter");
     box.classList.add("lux-still");
     image.classList.add("lux-subject");
     applied.set(image, {box, frame, simple});
@@ -137,7 +215,21 @@
       html body img.lux-leveled {
         object-fit:contain !important; transform-origin:center !important;
         rotate:var(--frame-turn) !important; scale:var(--frame-fit) !important;
+        filter:var(--frame-filter,none);
       }
+      /* Align the filter to the photo instead of its letterboxed viewport. */
+      html body :is(.lux-product-image-lightbox.is-gallery,.lux-product-stage > .lux-product-image,.lux-product-thumb):has(> img.lux-sided) {
+        container-type:size;
+        & > img.lux-sided {
+          width:min(100cqw,calc(100cqh * var(--frame-ratio))) !important;
+          height:auto !important;
+          max-height:100% !important;
+          margin:auto !important;
+          position:absolute !important;
+          inset:0 !important;
+        }
+      }
+      html body .lux-product-thumb:has(> img.lux-sided) { position:relative; }
       @media(hover:hover) and (prefers-reduced-motion:no-preference) {
         :is([data-caviar-item],.lux-search-result,.lux-product-recent-card):hover .lux-still img.lux-subject { scale:1.04 !important; }
       }
