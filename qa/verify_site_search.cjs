@@ -124,12 +124,15 @@ const packVariants = [
   record('product', '果汁', '', '包装规格：30、50、100 毫升。另配 10 克盐。'),
   record('product', 'Juice', '', 'Pack sizes: 30, 50 and 100 ml. Serve 35 g.'),
   record('product', 'Family', '', 'Pack sizes: 1, 2 and 3 kg.'),
+  record('product', 'Bulk', '', 'Pack sizes: 150 grams, 0,75 kilograms.'),
 ];
 const variantNames = query => Array.from(api.matches(packVariants, query.split(' ')), item=>item.title).sort();
 assert.deepEqual(variantNames('30 ml'), ['Juice','Oil','果汁']);
 assert.deepEqual(variantNames('50毫升'), ['Juice','果汁']);
 assert.deepEqual(variantNames('500 克'), ['Oil']);
 assert.deepEqual(variantNames('2kg'), ['Family']);
+assert.deepEqual(variantNames('150 g'), ['Bulk']);
+assert.deepEqual(variantNames('750 g'), ['Bulk']);
 for (const query of ['10g', '15g', '30g', '35g', '50g']) assert.deepEqual(variantNames(query), []);
 console.log('PASS bilingual pack sizes, precise units and kilogram equivalents.');
 

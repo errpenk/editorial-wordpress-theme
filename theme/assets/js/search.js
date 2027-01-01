@@ -18,7 +18,7 @@ const luxSearchExcerpt = (summary, zh) => {
 };
 
 // Fold only the comparison strings. Never change WordPress titles or excerpts.
-const luxSearchFold = value => String(value || "").normalize("NFKC").toLowerCase()
+const luxSearchFold = (value, keepKg = false) => String(value || "").normalize("NFKC").toLowerCase()
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .replace(/鱼籽酱/g, "鱼子酱").replace(/奥赛特拉/g, "奥西特拉").replace(/贝鲁加/g, "贝鲁迦")
   .replace(/\b(?:oscietra|osetra)\b/g, "oscetra").replace(/\bbaeri\b/g, "baerii")
@@ -27,26 +27,27 @@ const luxSearchFold = value => String(value || "").normalize("NFKC").toLowerCase
   .replace(/(\d+(?:[.,]\d+)?)\s*(毫升|千克|公斤|克|ml\b|kg\b|kilograms?\b|grams?\b|gr?\b)/g,
     (_, number, unit) => {
       const value = Number(number.replace(",", "."));
-      if (/^(千克|公斤|k)/.test(unit)) return Number((value * 1000).toFixed(3)) + "g";
+      if (/^(千克|公斤|k)/.test(unit)) return keepKg ? value + "kg" : Number((value * 1000).toFixed(3)) + "g";
       return value + (unit === "ml" || unit === "毫升" ? "ml" : "g");
     })
   .replace(/\s+/g, " ").trim();
 
 // Prefer labels from the WordPress format selector. Older products sometimes
 // put sizes in an explicitly labelled list rather than in the unit field.
-const luxProductSizes = item => {
+const luxProductSizes = (item, title) => {
   const amounts = /\d+(?:\.\d+)?(?:g|ml)\b/g;
   const labels = (item.formatLabels || []).flatMap(label => luxSearchFold(label).match(amounts) || []);
   if (labels.length) return new Set(labels);
-  const explicit = luxSearchFold(item.unit).match(amounts) || luxSearchFold(item.title).match(amounts);
+  const explicit = luxSearchFold(item.unit).match(amounts) || title.match(amounts);
   if (explicit) return new Set(explicit);
 
-  const text = String(item.searchText || item.text || "").normalize("NFKC").toLowerCase();
-  const list = text.match(/(?:包装规格|pack sizes?)\s*:?\s*(?:常规罐|standard metal tins of)?\s*((?:\d+(?:\.\d+)?\s*(?:g|kg|ml|克|千克|公斤|毫升)?\s*(?:、|,|\band\b|和)\s*)*\d+(?:[.,]\d+)?\s*(?:g\b|kg\b|ml\b|克|千克|公斤|毫升))/);
+  // Keep the original kilogram suffix until every number in a list has a unit.
+  const text = luxSearchFold(item.searchText || item.text, true);
+  const list = text.match(/(?:包装规格|pack sizes?)\s*:?\s*(?:常规罐|standard metal tins of)?\s*((?:\d+(?:\.\d+)?\s*(?:g|kg|ml)?\s*(?:、|,|\band\b|和)\s*)*\d+(?:\.\d+)?(?:g|kg|ml)\b)/);
   const sizes = new Set();
   // In "30、50、100 毫升", each bare number inherits the unit to its right.
   let suffix = "";
-  for (const [, number, unit] of [...(list?.[1] || "").matchAll(/(\d+(?:\.\d+)?)\s*(g|kg|ml|克|千克|公斤|毫升)?/g)].reverse()) {
+  for (const [, number, unit] of [...(list?.[1] || "").matchAll(/(\d+(?:\.\d+)?)\s*(g|kg|ml)?/g)].reverse()) {
     suffix = unit || suffix;
     if (suffix) sizes.add(luxSearchFold(number + suffix));
   }
@@ -68,7 +69,7 @@ const luxSearchIndex = item => {
     luxSearchFields.set(item, {
       title, name, sku: luxSearchFold(item.sku), text: name + " " + text,
       term: item.type === "product" && title ? luxSearchFold(luxProductSearchTerm(item)) : "",
-      sizes: item.type === "product" ? luxProductSizes(item) : new Set(),
+      sizes: item.type === "product" ? luxProductSizes(item, title) : new Set(),
     });
   }
   return luxSearchFields.get(item);
