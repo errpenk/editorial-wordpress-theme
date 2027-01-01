@@ -798,6 +798,83 @@
       --campaign-reserve: calc(var(--lux-cookie-height, 0px) + var(--lux-corner-size, 44px) + 38px);
     }
   }
+
+  /* On short phones fit the photo and caption above the measured banner.
+     Keep the floating chat control beside the links instead of lifting both. */
+  @media (max-width: 640px) and (max-height: 760px) and (orientation: portrait) {
+    @media (max-height: 480px) {
+      .lux-home-hero:has(.lux-hero-photo) { --campaign-height: 82svh; }
+    }
+    body.lux-home-page:has(> .lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero:has(.lux-hero-photo) {
+      --campaign-height: min(76svh, 148vw, 100svh - var(--lux-cookie-height, 0px) - 16px);
+      --hero-actions: 70px;
+      & .lux-home-hero-actions { padding-top: 10px; }
+      @media (max-width: 480px) {
+        & .lux-home-hero-actions {
+          --home-pair-width: min(164px, 50vw - 48px);
+          padding-left: 56px;
+          flex-wrap: nowrap !important;
+        }
+      }
+      @media (max-height: 540px) {
+        --hero-actions: 58px;
+        --lux-text-title: var(--lux-text-subhead);
+        & .lux-home-hero-actions { padding-top: 4px; }
+      }
+    }
+  }
+}
+
+/* A shallow landscape viewport has room for the title beside the meal. */
+@media (max-width: 1024px) and (max-height: 640px) and (orientation: landscape) {
+  body.lux-home-page:has(> .lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero:has(.lux-hero-photo) {
+    --campaign-height: min(90svh, 100svh - var(--lux-cookie-height, 0px) - 24px);
+    --hero-actions: max(66px, var(--campaign-height) * .5 - 50px);
+    & > .absolute { background: #271e16; }
+    & .lux-hero-photo {
+      width: 56%;
+      mask-image: linear-gradient(to right, #000 73%, transparent);
+    }
+    & .lux-hero-photo img { min-height: 0; object-position: 44% 38%; }
+    & .lux-home-hero-content h1, & .lux-home-hero-actions {
+      width: 49%;
+      justify-self: end;
+    }
+    @media (max-width: 560px) {
+      --lux-text-title: var(--lux-text-subhead);
+    }
+    & .lux-home-hero-actions {
+      --home-pair-width: min(164px, 23vw - 5px);
+      padding-top: 10px;
+      flex-wrap: nowrap !important;
+      /* Keep the introduction below the banner until the visitor scrolls. */
+      margin-bottom: var(--lux-cookie-height, 0px);
+    }
+  }
+}
+
+/* Keep both consent choices in reach, including while the phone is rotated. */
+@media (max-width: 640px) and (max-height: 600px) and (orientation: portrait) {
+  body.lux-home-page:has(.lux-hero-photo) > .lux-cookie-banner {
+    padding: 8px 10px;
+    gap: 6px;
+    & .lux-cookie-actions button { padding-inline: 4px; }
+    @media (max-height: 540px) {
+      padding: 6px 8px;
+      gap: 4px;
+      --lux-text-description: 400 .8125rem/1.125rem var(--lux-sans);
+      & p { margin-bottom: 0; }
+    }
+  }
+}
+@media (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+  body.lux-home-page:has(.lux-hero-photo) > .lux-cookie-banner {
+    grid-template-columns: minmax(0, 1fr) clamp(154px, 29vw, 220px);
+    padding: 10px 14px;
+    gap: 12px;
+    & .lux-cookie-actions { grid-column: auto; grid-template-columns: 1fr; gap: 6px; }
+    & .lux-cookie-actions button { padding-inline: 4px; }
+  }
 }
 
 
