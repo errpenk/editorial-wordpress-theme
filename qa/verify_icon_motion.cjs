@@ -1,7 +1,7 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const vm = require("node:vm");
-const core = fs.readFileSync("theme/assets/js/core.js", "utf8");
+const core = readScript('core');
 const source = core.slice(core.indexOf("const initLuxIconMotion ="), core.indexOf("const initLuxScrollReveal ="));
 const icon = (floating = false) => ({
   nodeType: 1, dataset: {}, isConnected: true, matches: () => true, querySelectorAll: () => [],

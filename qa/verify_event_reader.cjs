@@ -1,10 +1,11 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = fs.readFileSync('theme/assets/js/journal.js', 'utf8');
+const source = readScript('journal');
 const start = source.indexOf('  const renderEvent = async');
-const renderer = source.slice(start, source.indexOf('  const renderBrandNews =', start));
-const destinations = source.slice(source.indexOf('  const nativeHref ='), source.indexOf('  const renderRecipeLibrary ='));
+const renderer = source.slice(source.indexOf('function createLuxBrandViews('), source.indexOf('async function initLuxReader')) + source.slice(start, source.indexOf('  const renderBrandNews =', start));
+const destinations = source.slice(source.indexOf('  const nativeHref ='), source.indexOf('  renderLuxRecipeLibrary({'));
 const record = {source: 'event-one', lang: 'en', kind: 'event', cmsHtml: '<section><h3>Current WP heading</h3><p>Current prose</p></section><blockquote>Current quote</blockquote>', event: {id: 'event-one', previewImage: 'cover.webp', en: {articleTitle: 'Current WP title', subtitle: 'Event subtitle', intro: 'Event intro'}}};
 async function run({value = record, ok = true, cancel = false, missingIndex = false, galleryUrl = '/en/photos/'} = {}) {
   const context = {enterView() {}, showReaderLoading: () => {}, readerRequest: 0, events: missingIndex ? [] : [{id: 'event-one', en: {sections: [['Forbidden old heading', 'Old prose']], quote: 'Forbidden old quote'}}], window: {LUXUREAT_WP_CONTENT: '/wp-json/luxureat/v1/content/'}, lang: 'en', body: {innerHTML: ''}, labels: () => ({}), escapeHtml: s => s, shown: 0, showReader: () => {context.shown++;}, fetch: async (url, options) => {context.call = {url, options}; if (cancel) context.readerRequest++; return {ok, json: async () => value};}};
@@ -19,7 +20,7 @@ async function run({value = record, ok = true, cancel = false, missingIndex = fa
   });
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('theme/assets/js/event-utils.js', 'utf8'), context);
-  vm.runInContext(destinations + renderer + '\nglobalThis.render = renderEvent;', context);
+  vm.runInContext(destinations + renderer + '\nconst {eventView} = createLuxBrandViews({...globalThis, eventHref, newsHref, detailHref}); globalThis.render = renderEvent;', context);
   await context.render('event-one');
   return context;
 }

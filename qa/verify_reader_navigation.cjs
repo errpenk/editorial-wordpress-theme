@@ -1,8 +1,8 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 
-const journal = fs.readFileSync('theme/assets/js/journal.js', 'utf8');
+const journal = readScript('journal');
 const enterView = journal.slice(journal.indexOf('  const enterView ='), journal.indexOf('  const setReaderHash ='));
 function reader(state) {
   const context = { window: {luxReaderPosition: panel => ({top: panel.scrollTop})}, history: { state }, body: { scrollTop: 0 }, stack: [], currentId: '', restoringEntry: true };
@@ -25,7 +25,7 @@ fresh.enter('unrelated', false);
 assert.equal(fresh.stack.length, 0, 'Another text must not inherit stale Back steps');
 console.log('PASS nested reader position, reload, retry and fresh entry.');
 
-const links = fs.readFileSync('theme/assets/js/content-links.js', 'utf8');
+const links = readScript('content-links');
 const controls = links.slice(links.indexOf('  window.luxUpdateReaderBack ='), links.indexOf('  let closing ='));
 function checkBack(arrival, kind, localSteps, depth, hidden) {
   const panel = { dataset: {} };

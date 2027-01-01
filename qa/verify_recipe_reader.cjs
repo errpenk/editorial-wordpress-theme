@@ -1,7 +1,8 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = fs.readFileSync('theme/assets/js/journal.js', 'utf8');
+const source = readScript('journal');
 const prefix = source.slice(source.indexOf('  const render = async (id, push)'), source.indexOf('    setReaderHash(', source.indexOf('  const render = async (id, push)')));
 const article = {source: 'en-recipe-current', lang: 'en', type: 'recipe', title: 'Current WP title', bodySlots: {ingredients: [], steps: [], nutrition: [], extraHtml: ''}};
 async function run({record = {source: article.source, lang: 'en', kind: 'recipe', recipeArticle: article}, ok = true, cancel = false} = {}) {

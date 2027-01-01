@@ -1,7 +1,8 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const source=fs.readFileSync('theme/assets/js/core.js','utf8');
+const source=readScript('core');
 const block=source.slice(source.indexOf('const luxFirstVisitDialog ='),source.indexOf('const luxContentTriggerSelector ='))
   +source.slice(source.indexOf('const loadLuxVideoPoster ='),source.indexOf('const luxAutoplaySelector ='));
 function setup(mobile=true, document={readyState:'complete'}){

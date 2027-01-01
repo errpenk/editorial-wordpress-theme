@@ -1,7 +1,8 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const source = readScript('core');
 const block = source.slice(source.indexOf('const luxNativeLazyImages ='), source.indexOf('window.luxReaderLoadError ='));
 let intersect, resize, mutate, options;
 const image = (width, srcset='small.webp 300w, full.webp 1600w') => ({loading:'lazy', sizes:'auto, 100vw', srcset, closest:()=>null, getBoundingClientRect:()=>({width}), querySelectorAll:()=>[], matches:()=>true});

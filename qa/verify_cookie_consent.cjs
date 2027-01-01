@@ -1,8 +1,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = fs.readFileSync('theme/assets/js/core.js', 'utf8');
-const code = source.slice(source.indexOf('const luxCookieConsentKey ='), source.indexOf('let luxAnalyticsLoaded ='));
+const code = fs.readFileSync('theme/assets/js/core/02-consent.js', 'utf8');
 const lifetime = 180 * 24 * 60 * 60 * 1000;
 function browser({local = null, cookie = '', disabled = false, now = 1000000000} = {}) {
   const state = {local, cookie, now, writes: []};

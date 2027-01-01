@@ -110,6 +110,7 @@ function combineStyles(file, folder) {
 }
 
 export async function buildHomeAssets(dir, source) {
+  const script = file => fs.readFileSync(path.join(source, 'assets/js', file), 'utf8');
   const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
   const write = (file, content) => fs.writeFileSync(path.join(dir, file), content);
   const integration = combineStyles(path.join(source, 'integration.css'), 'styles');
@@ -133,23 +134,16 @@ export async function buildHomeAssets(dir, source) {
 
   // The photo caption depends on the consent banner height. Mount it before
   // the first layout without waiting for core.js or starting any analytics.
-  const core = read('assets/js/core.js');
-  const start = core.indexOf('const luxCookieConsentKey =');
-  const stop = core.indexOf('let luxAnalyticsLoaded =');
-  if (start < 0 || stop <= start) throw Error('Missing consent bootstrap');
   const consent = await minify(`(() => {
     if (document.documentElement.classList.contains("lux-welcome-pending")) return;
-    ${core.slice(start, stop)}
+    ${script('core/02-consent.js')}
     luxMountConsentBanner(true);
   })();`, {format: {inline_script: true}});
   write('assets/js/home-consent.js', consent.code);
 
   // The hero contains inline links only. Defer article references and navigation.
-  const links = read('assets/js/content-links.js');
-  const end = links.indexOf('\nstyleLuxEditorialLinks();');
-  if (end < 0) throw Error('Missing editorial link initializer');
   const hero = await minify(`(() => {
-    ${links.slice(0, end)}
+    ${script('content-links/01-editorial.js')}
     const root = document.querySelector('.lux-academy-page .lux-page-hero-content');
     if (root) styleLuxInlineLinks(root.querySelectorAll(luxEditorialLinkSelector));
   })();`, {format: {inline_script: true}});

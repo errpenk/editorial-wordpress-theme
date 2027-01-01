@@ -1,3 +1,4 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -69,7 +70,7 @@ async function run(record, ok = true) {
 
 // Use a mixed-language index to test membership and restoration across views.
 {
-  const js = fs.readFileSync('theme/assets/js/journal.js', 'utf8');
+  const js = readScript('journal');
   const scope = {};
   vm.runInNewContext(js.slice(js.indexOf('const luxBlogDraws'), js.indexOf('async function initLuxReader')), scope);
   const draw = scope.luxBlogRecommendations;

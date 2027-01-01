@@ -1,14 +1,14 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync('theme/assets/js/journal.js', 'utf8');
+const source = readScript('journal');
 const renderer = source.slice(source.indexOf('const luxBlogDraws'), source.indexOf('async function initLuxReader')) + source.slice(source.indexOf('  const renderBrandNews ='), source.indexOf('\n  const open ='));
 async function run(record, {ok = true, cancel = false} = {}) {
   const calls = [], navigations = [];
   const context = {
     window: {LUXUREAT_WP_CONTENT: '/wp-json/luxureat/v1/content/'},
     brandNews: [{id: 'news-test', en: {title: 'Index title', opening: ['Forbidden theme body'], sections: []}}],
-    returnPosition: null, lang: 'en', events: [], enterView() {}, showReaderLoading: () => {}, readerRequest: 0, currentId: '', stack: [], archiveOrigin: false,
+    returnPosition: null, lang: 'en', events: [], enterView() {}, showReaderLoading: () => {}, readerRequest: 0, currentId: '', stack: [],
     labels: () => ({}), newsHref: id => '/en/news/' + id + '/',
     editorial: key => key === 'recommended-reading' ? 'Other articles' : '',
     escapeHtml: value => String(value ?? ''), formatTitle: value => value,
@@ -25,7 +25,7 @@ async function run(record, {ok = true, cancel = false} = {}) {
   context.brandNews.push({id: 'foreign', zh: {title: 'Other language'}});
   for (const id of ['one', 'two', 'three', 'four', 'four']) context.brandNews.push({id, en: {title: id}});
   vm.createContext(context);
-  vm.runInContext(renderer + '\nglobalThis.render = renderBrandNews;', context);
+  vm.runInContext(renderer + '\nconst {newsView} = createLuxBrandViews(globalThis); globalThis.render = renderBrandNews;', context);
   await context.render('news-test');
   return {context, calls, navigations};
 }
@@ -72,7 +72,7 @@ async function run(record, {ok = true, cancel = false} = {}) {
   const cancelled = await run(record, {cancel: true});
   assert.equal(cancelled.context.shown, undefined, 'Late news request must not replace another reader or reopen a closed reader');
   assert.deepEqual(cancelled.navigations, []);
-  const linkSource = fs.readFileSync('theme/assets/js/content-links.js', 'utf8');
+  const linkSource = readScript('content-links');
   const paragraphStyling = linkSource.slice(linkSource.indexOf('const styleLuxReference ='), linkSource.indexOf('  const links =')) + '}; styleLuxEditorialLinks();';
   const paragraph = (textContent, links = [], options = {}) => {
     const classes = new Set();
@@ -117,7 +117,7 @@ async function run(record, {ok = true, cancel = false} = {}) {
 {
   const c={window:{LUXUREAT_PAGE_PANELS:{news:{title:'Published',kicker:'Published caption'}}},
     eventMount:null, newsMount:{dataset:{kicker:''}}, localized:(_,en)=>en};
-  const fields = source.slice(source.indexOf('  const panelFields ='),source.indexOf('  const loadStoryArticle ='));
+  const fields = source.slice(source.indexOf('  const panelFields ='),source.indexOf('  const loadLeaflet ='));
   const published=vm.runInNewContext(fields+'\nnewsLabels',c);
   assert.equal(published.title,'Published');
   assert.equal(published.kicker,'', 'A blank field on the actual page overrides a configured caption.');

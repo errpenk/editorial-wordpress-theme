@@ -174,7 +174,6 @@ if (!window.luxTextPageHref) document.addEventListener("click", (event) => {
 
 function initCaviarAcademy() {
   const data = window.LUXUREAT_ACADEMY_DATA;
-  window.luxResponsiveData?.(data);
   const list = document.querySelector("[data-academy-list]");
   const latest = document.querySelector("[data-academy-latest]");
   const search = document.querySelector("[data-academy-search]");
@@ -204,7 +203,7 @@ function initCaviarAcademy() {
     const sizes = thumbnail ? "84px" : "(max-width: 767px) calc(100vw - 48px), max(380px, 33vw)";
     const responsive = article.imageSrcset ? `srcset="${escapeHtml(article.imageSrcset)}" sizes="${sizes}"` : "";
     const alt = thumbnail ? "" : escapeHtml(article.imageAlt || article.title);
-    return `<img ${first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${responsive} src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${alt}">`;
+    return `<img ${first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${responsive} src="${escapeHtml(article.image)}" alt="${alt}">`;
   };
   list.innerHTML = articles.map(article => `
     <article class="lux-academy-card lux-reader-card${article.wideCover ? " is-wide-cover" : ""}" data-academy-item data-academy-topic="${escapeHtml(article.topic || "")}" data-academy-search-text="${escapeHtml(`${article.title} ${article.intro} ${article.topicLabel || ""}`.toLowerCase())}">

@@ -1,8 +1,9 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const core = fs.readFileSync('theme/assets/js/core.js', 'utf8');
-const analytics = core.slice(core.indexOf('const luxDelayedAnalytics ='), core.indexOf('if (luxDelayedAnalytics.length) {'));
+const core = readScript('core');
+const analytics = core.slice(core.indexOf('const luxCookieConsentKey ='), core.indexOf('if (luxDelayedAnalytics.length) {'));
 function browser(consent = 'analytics', inline = '', {store,path,search,referrer,agent}={}) {
   const listeners = {}, appended = [], queue = [];
   const loader = {src: 'https://www.googletagmanager.com/gtag/js?id=G-TEST123', attributes: [{name:'src', value:'https://www.googletagmanager.com/gtag/js?id=G-TEST123'}], textContent:''};

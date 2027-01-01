@@ -98,6 +98,44 @@ $clear = luxureat_recipe_editor_data($GLOBALS['post'], array('video' => array(ar
 check(!isset($clear['video']) && $clear['extraVideoIds'] === array() && $clear['relatedKnowledge'] === array());
 echo "PASS recipe editor current-language notes/order/categories, separate video/poster roles, repeat ordering/removal and preservation of unknown manual fields.\n";
 
+function get_option($name, $default = array()) {
+    if ($name !== 'luxureat_navigation') return $default;
+    return array('current' => array('labels' => array(
+        'en' => array('regions' => array('italy' => 'Italy', 'local' => 'Local & fresh'), 'ingredients' => array('egg' => 'Egg', 'custom' => 'Custom', 'empty' => '')),
+        'zh' => array('regions' => array('other' => '其他')),
+    )));
+}
+function checked($value, $expected, $echo) { return $value === $expected ? ' checked="checked"' : ''; }
+check($index['en-recipe-current']['recipe']['regionIds'] === array('italy'));
+check($index['en-recipe-current']['recipe']['ingredientIds'] === array('egg'));
+check(luxureat_recipe_ingredient_ids('Fresh eggplants and 茄子') === array('vegetable'));
+check(luxureat_recipe_ingredient_ids('Eggs 鸡蛋') === array('egg'));
+check(luxureat_recipe_region_ids('') === array() && luxureat_recipe_region_ids('Unknown') === array());
+check(luxureat_recipe_region_ids('Liguria, Italy') === array('liguria') && luxureat_recipe_region_ids('意大利南部') === array('south'));
+check(!array_key_exists('regionIds', $edited['recipe']) && !array_key_exists('ingredientIds', $edited['recipe']));
+ob_start();
+luxureat_recipe_filter_controls($GLOBALS['post'], $edited['recipe']);
+$controls = ob_get_clean();
+check(str_contains($controls, 'Local &amp; fresh') && !str_contains($controls, 'value="other"') && !str_contains($controls, 'type="hidden"'));
+$fields = array('regionIds' => array('local', 'local'), 'ingredientIds' => array('custom', 'egg'));
+$manual = luxureat_recipe_editor_data($GLOBALS['post'], array('filters' => $fields));
+check($manual['recipe']['regionIds'] === array('local') && $manual['recipe']['ingredientIds'] === array('custom', 'egg'));
+foreach (array(array('regionIds' => 'bad'), array('ingredientIds' => array('empty')), array('regionIds' => array('other')), array('unknown' => array()), array('ingredientIds' => array(array()))) as $bad) {
+    check(is_wp_error(luxureat_recipe_editor_data($GLOBALS['post'], array('filters' => $bad))));
+}
+$prior = $GLOBALS['meta'][1]['_luxureat_recipe_data'];
+$GLOBALS['meta'][1]['_luxureat_recipe_data'] = json_encode($manual);
+ob_start();
+luxureat_recipe_filter_controls($GLOBALS['post'], $manual['recipe']);
+$controls = ob_get_clean();
+check(substr_count($controls, 'checked="checked"') === 3 && substr_count($controls, 'type="hidden"') === 2);
+$cleared = luxureat_recipe_editor_data($GLOBALS['post'], array('filters' => array('ingredientIds' => array(''))));
+$GLOBALS['meta'][1]['_luxureat_recipe_data'] = json_encode($cleared);
+$filters = ((array) luxureat_recipe_data('en')['articles'])['en-recipe-current']['recipe'];
+check($filters['regionIds'] === array('local') && $filters['ingredientIds'] === array());
+$GLOBALS['meta'][1]['_luxureat_recipe_data'] = $prior;
+echo "PASS localized recipe filter controls, legacy suggestions, explicit clears, independent edits and current index fields.\n";
+
 $seo = luxureat_recipe_seo($article);
 check($seo['ingredients'] === array('Keep fresh eggs') && $seo['instructions'] === array('Cook gently') && $seo['totalTime'] === 'PT10M');
 $article['bodySlots']['time'] = '1小时30分钟'; check(luxureat_recipe_seo($article)['totalTime'] === 'PT1H30M');

@@ -1,6 +1,7 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const source = require('node:fs').readFileSync('theme/assets/js/core.js', 'utf8');
+const source = readScript('core');
 const start = source.indexOf('function luxArrangeFooter()');
 const code = source.slice(start, source.indexOf('if (document.readyState', start));
 for (const alt of ['Current WordPress mark', '']) {

@@ -1,7 +1,8 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const source = readScript('core');
 const block = source.slice(source.indexOf('const initLuxScrollReveal ='), source.indexOf('document.querySelectorAll("[data-cert-quote-carousel]")'));
 function node({parent = null, reader = false, protectedUI = false, protectedChild = false, controlChild = false, height = 100, top = 100, width = 300, tag = "div", position = "static", backgroundAttachment = "scroll", protectedSelector = ""} = {}) {
   const classes = new Set();

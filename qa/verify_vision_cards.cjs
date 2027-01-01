@@ -1,7 +1,7 @@
-const fs = require('node:fs');
+const {readScript} = require('../scripts/js-sources.cjs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const source = readScript('core');
 const code = source.slice(source.indexOf('function initLuxVisionCards('), source.indexOf('function initLuxHomeServiceCards()'));
 let mobile = true, frames = [];
 const listeners = {}, viewportListeners = {};

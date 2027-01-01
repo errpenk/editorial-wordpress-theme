@@ -1,5 +1,6 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync('theme/assets/js/core.js','utf8');
+const source=readScript('core');
 const code=source.slice(source.indexOf('const initLuxMobileParallax ='),source.indexOf('const initLuxScrollReveal ='));
 function run({mobile=true,reduced=false,empty=false}={}) {
  const events={},queries=[],frames=new Map();let sequence=0;

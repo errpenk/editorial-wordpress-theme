@@ -1,7 +1,7 @@
+const {readScript} = require('../scripts/js-sources.cjs');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync('theme/assets/js/core.js', 'utf8');
+const source = readScript('core');
 const start = source.indexOf('  const pageItems = Array.from(');
 const build = source.slice(start, source.indexOf('  const narrowMenu =', start));
 function items(language, links) {

@@ -5,6 +5,35 @@ function luxureat_recipe_editor_fields() {
     return array('region' => '参考产区', 'oil' => '推荐用油', 'professionalTip' => '专业提示', 'foodSafety' => '食品安全', 'allergens' => '过敏原提示', 'substitutions' => '可替换食材', 'products' => '相关产品文字', 'nutritionNote' => '独立营养说明');
 }
 
+function luxureat_recipe_filter_fields($post) {
+    $lang = get_post_meta($post->ID, '_luxureat_lang', true);
+    $labels = get_option('luxureat_navigation', array())['current']['labels'][$lang] ?? array();
+    return array(
+        'regionIds' => array('筛选地区', array_filter($labels['regions'] ?? array(), 'strlen')),
+        'ingredientIds' => array('核心原料', array_filter($labels['ingredients'] ?? array(), 'strlen')),
+    );
+}
+
+function luxureat_recipe_filter_controls($post, $recipe) {
+    foreach (luxureat_recipe_filter_fields($post) as $key => [$title, $choices]) {
+        if (!$choices) continue;
+        $name = 'luxureat_recipe[filters][' . $key . '][]';
+        $selected = $recipe[$key] ?? null;
+        echo '<fieldset><legend><strong>' . esc_html($title) . '</strong></legend>';
+        if ($selected === null) {
+            echo '<p class="description">尚未手动分类。未勾选时保留自动识别，选择任一分类后以手动选择为准。</p>';
+            echo '<label><input type="checkbox" name="' . esc_attr($name) . '" value="">关闭自动识别</label>　';
+        } else {
+            echo '<input type="hidden" name="' . esc_attr($name) . '" value=""><p class="description">取消全部勾选并保存即可清空。</p>';
+        }
+        foreach ($choices as $id => $label) {
+            echo '<label><input type="checkbox" name="' . esc_attr($name) . '" value="' . esc_attr($id) . '"' .
+                checked(in_array($id, (array) $selected, true), true, false) . '>' . esc_html($label) . '</label>　';
+        }
+        echo '</fieldset><br>';
+    }
+}
+
 add_action('add_meta_boxes_post', function ($post) {
     if (get_post_meta($post->ID, '_luxureat_kind', true) !== 'recipe') return;
     add_meta_box('luxureat-recipe-presentation', 'LuxurEat 食谱与媒体', function ($post) {
@@ -16,6 +45,7 @@ add_action('add_meta_boxes_post', function ($post) {
             $value = $key === 'productCategories' ? implode(', ', $data[$key] ?? array()) : ($data[$key] ?? '');
             echo '<p><label>' . esc_html($label) . '<br><input class="widefat" name="luxureat_recipe[' . esc_attr($key) . ']" value="' . esc_attr($value) . '"></label></p>';
         }
+        luxureat_recipe_filter_controls($post, $data['recipe'] ?? array());
         foreach (luxureat_recipe_editor_fields() as $key => $label) echo '<p><label>' . esc_html($label) . '<br><textarea class="widefat" rows="3" name="luxureat_recipe[recipe][' . esc_attr($key) . ']">' . esc_textarea($data['recipe'][$key] ?? '') . '</textarea></label></p>';
         echo '<details><summary><strong>主视频与封面</strong></summary>';
         luxureat_product_editor_row('video', 0, array_merge($data['video'] ?? array(), array('_mime' => 'video', 'src' => $data['video']['attachmentId'] ?? '', 'poster' => $data['video']['posterAttachmentId'] ?? '')), array('src' => '主视频（清空则移除）', 'poster' => '独立视频封面（清空则跟随特色图片）', 'description' => '视频图注', 'creator' => '创作者署名', 'source' => '原始来源链接'), 'luxureat_recipe');
@@ -64,6 +94,20 @@ function luxureat_recipe_editor_data($post, $input) {
         foreach (luxureat_recipe_editor_fields() as $key => $unused) if (array_key_exists($key, $input['recipe'])) {
             if (!is_string($input['recipe'][$key])) return new WP_Error('luxureat_recipe_fields', 'Invalid recipe note.');
             $data['recipe'][$key] = sanitize_textarea_field($input['recipe'][$key]);
+        }
+    }
+    if (isset($input['filters'])) {
+        if (!is_array($input['filters'])) return new WP_Error('luxureat_recipe_fields', 'Invalid recipe filters.');
+        $fields = luxureat_recipe_filter_fields($post);
+        foreach ($input['filters'] as $key => $values) {
+            if (!isset($fields[$key]) || !is_array($values)) return new WP_Error('luxureat_recipe_fields', 'Invalid recipe filter.');
+            $ids = array();
+            foreach ($values as $id) {
+                if ($id === '') continue;
+                if (!is_string($id) || !isset($fields[$key][1][$id])) return new WP_Error('luxureat_recipe_fields', 'Unknown recipe filter.');
+                $ids[$id] = true;
+            }
+            $data['recipe'][$key] = array_keys($ids);
         }
     }
     if (isset($input['video'])) {
