@@ -391,13 +391,11 @@ input[type="search"]::-webkit-search-decoration {
   }
   & header strong, & h3 {
     font: 700 12px/1.3 var(--lux-page-heading);
-    letter-spacing: .12em;
     text-transform: uppercase;
   }
   & header button {
     padding: 0;
     border: 0;
-    color: var(--lux-tiffany);
     font: 500 11px/1.3 var(--lux-page-heading);
   }
   & section { padding-top: 24px; }
@@ -422,9 +420,6 @@ input[type="search"]::-webkit-search-decoration {
     height: 18px;
     border: 1px solid var(--lux-line);
     background: var(--lux-raised);
-  }
-  & :is(button[aria-pressed="true"],a[aria-current="page"]) {
-    color: var(--lux-tiffany);
   }
 }
 .lux-product-browser .lux-product-catalog {

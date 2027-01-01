@@ -291,7 +291,6 @@
   & article > span {
     display: block;
     margin-bottom: 22px;
-    color: var(--lux-tiffany);
     font: 700 11px/1.4 var(--lux-page-heading);
     letter-spacing: .16em;
   }
@@ -524,7 +523,6 @@
     padding: 7px 12px;
     border: 1px solid var(--lux-tiffany);
     color: var(--lux-ink);
-    font-size: 12px;
   }
   & button:hover, & button:focus-visible {
     border-color: var(--lux-aqua);

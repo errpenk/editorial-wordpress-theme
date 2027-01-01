@@ -356,7 +356,6 @@ section[data-recipe-panel] {
       #fff;
     cursor: zoom-in;
   }
-  & > figure > a { padding: 0; }
 }
 .lux-cert-award-dialog {
   width: min(880px, calc(100vw - 32px));
@@ -385,7 +384,6 @@ section[data-recipe-panel] {
     border-radius: 50%;
     background: #fff;
     color: #111;
-    font-size: 28px;
   }
 }
 .lux-cert-award-stack img {

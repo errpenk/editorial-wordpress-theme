@@ -1188,12 +1188,8 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
   & #sourcing-export.is-muted {
     background: var(--lux-panel);
   }
-  & :is(#sourcing-export, #market-entry) :is(.lux-ms-heading h2, .lux-ms-heading > div:last-child > h3, .lux-ms-card h3) {
-    color: #f4f1eb !important;
-  }
   & :is(#sourcing-export, #market-entry) :is(.lux-ms-lead, .lux-ms-card p, .lux-ms-card li, .lux-ms-notice p) { color: var(--lux-muted); }
   & #sourcing-export .lux-ms-card { border: 0; background: transparent; }
-  & #sourcing-export .lux-ms-shell .lux-ms-card-grid .lux-ms-card h3 { color: var(--lux-gold) !important; }
   & #market-entry > .lux-ms-shell > .lux-ms-card {
     position: relative;
     min-height: 430px;
@@ -1286,7 +1282,6 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
 }
 .lux-import-export-page {
   & #brand-digital .lux-service-card-icon { stroke: var(--lux-tiffany); }
-  & #sourcing-export .lux-ms-card h3 { color: var(--lux-gold) !important; }
   & #brand-digital .lux-ms-card h3 { color: var(--lux-gold) !important; }
   & :is(#sourcing-export, #brand-digital) .lux-ms-card::after {
     content: "";
@@ -1395,7 +1390,6 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
 }
 .lux-import-export-page {
   & #why-luxureat-china .lux-ms-heading { margin-bottom: clamp(26px, 3vw, 40px); }
-  & #why-luxureat-china .lux-ms-heading h2 { color: #f4f1eb; }
   & #why-luxureat-china .lux-ms-card-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
@@ -1434,8 +1428,6 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
   & #why-luxureat-china .lux-ms-card:nth-child(2)::before { transform: rotate(90deg); }
   & #why-luxureat-china .lux-ms-card:nth-child(3)::before { transform: rotate(180deg); }
   & #why-luxureat-china .lux-ms-card:nth-child(4)::before { transform: rotate(270deg); }
-  & #why-luxureat-china .lux-ms-card h3 { color: #f4f1eb; }
-  & #why-luxureat-china .lux-ms-card p { color: var(--lux-muted); }
   & #why-luxureat-china .lux-ms-card {
     transition: transform .3s ease, background-color .3s ease;
   }
@@ -1921,7 +1913,6 @@ html[lang] body.lux-import-export-page .lux-ms-card h3[lang="en"] { font-family:
       max-width: 36em;
       text-wrap: balance;
       color: #505050 !important;
-      line-height: 1.65 !important;
     }
     & .lux-ms-card { border: 0 !important; background: white !important; box-shadow: none !important; transform: none !important; }
     & .lux-ms-card li { padding-left: 0 !important; }

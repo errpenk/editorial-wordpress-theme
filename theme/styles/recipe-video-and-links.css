@@ -193,7 +193,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
   display: grid;
   grid-template-columns: repeat(var(--lux-storage-count, 4), minmax(0, 1fr));
   gap: 12px;
-  & button { display: block; min-width: 0; aspect-ratio: 1; overflow: hidden; padding: 0; border: 2px solid transparent; border-radius: 0; background: transparent; cursor: pointer; line-height: 0; }
+  & button { display: block; min-width: 0; aspect-ratio: 1; overflow: hidden; padding: 0; border: 2px solid transparent; border-radius: 0; background: transparent; cursor: pointer; }
   & button[aria-pressed="true"] { border-color: var(--lux-aqua); }
   & button:focus-visible { outline: 2px solid var(--lux-tiffany); outline-offset: 3px; }
   & button img { height: 100%; aspect-ratio: 1; object-fit: cover; }

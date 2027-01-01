@@ -65,7 +65,7 @@ html[lang^="zh"] .lux-academy-reader .lux-reader-copy figure figcaption {
   & > div { position: relative; display: grid; justify-items: center; gap: 14px; width: min(360px,100%); padding: 30px; background: var(--lux-panel); color: var(--lux-tiffany); text-align: center; }
   & [data-share-qr-close] { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: inherit; font-size: 28px; cursor: pointer; }
   & [data-share-qr-image] svg { width: min(240px,65vw); height: auto; }
-  & p { margin: 0; font-size: 14px; }
+  & p { margin: 0; }
 }
 @media (max-width: 640px) {
   .lux-reader-header-share .lux-reader-share { gap: 4px; }
@@ -657,8 +657,6 @@ html[lang] body .lux-reader-table-wrap th .lux-content-link-arrow { display: non
     display: block;
     margin-block: 18px;
     padding: 10px;
-    font-size: 16px;
-    line-height: 1.6;
     background: #f6f6f6;
     color: #111;
     border: none;

@@ -267,7 +267,6 @@ html::-webkit-scrollbar { display: none; }
     border: 0;
     background: transparent;
     font: inherit;
-    line-height: 1.45;
     text-align: left;
     cursor: pointer;
     transition: color .18s ease, transform .18s ease;

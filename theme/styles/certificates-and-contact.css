@@ -184,7 +184,6 @@
   & select option[value=""] { color: var(--lux-muted); }
   & .relative:focus-within > label {
     color: var(--lux-ink) !important;
-    font-weight: 700;
   }
 }
 .lux-required-icon {

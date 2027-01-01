@@ -563,9 +563,6 @@
     letter-spacing: 0;
     transition: color .18s ease;
   }
-  &:hover strong, &:focus-visible strong {
-    color: var(--lux-ink);
-  }
 }
 @media (max-width: 840px) {
   .lux-reader {

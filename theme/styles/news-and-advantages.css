@@ -30,9 +30,6 @@
   & .lux-news-card .lux-event-card-copy {
     padding: 24px 0 0;
   }
-  & .lux-news-card .lux-event-card-copy strong {
-    font-size: clamp(24px, 2.5vw, 36px);
-  }
 }
 @media (max-width: 1050px) {
   .lux-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

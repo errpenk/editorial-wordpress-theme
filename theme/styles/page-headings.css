@@ -99,9 +99,6 @@
     background: var(--lux-aqua);
     color: var(--lux-ui-black) !important;
   }
-  & figure .lux-cert-quote-nav span {
-    color: #fff;
-  }
 }
 @media (max-width: 640px) {
   .lux-cert-network-story figure .lux-cert-quote-nav {
