@@ -1,0 +1,169 @@
+/* The two softer accent tints are for fills. The darker tones are for type on white. */
+:root {
+  color-scheme: light;
+  --lux-paper: #fff;
+  --lux-panel: #f6f6f6;
+  --lux-raised: #eee;
+  --lux-ink: #111;
+  --lux-muted: #555;
+  --lux-tiffany: #005e59;
+  --lux-gold: #845f1e;
+  --lux-line: #dedede;
+  --lux-aqua: #81d8d0;
+  --lux-champagne: #dfc18d;
+  /* Shared distances. Image gutters are independent of text insets. */
+  --lux-section-space: 64px;
+  --lux-media-space: 40px;
+  --lux-title-gap: 24px;
+  --lux-action-gap: 24px;
+  --lux-picture-gap: 20px;
+  --lux-caption-gap: 12px;
+  --lux-image-edge: 20px;
+  --lux-copy-edge: 20px;
+}
+/* On narrow screens WebKit's pretty wrapping can shorten every line of Chinese prose. */
+@media (max-width: 767px) {
+  :root {
+    --lux-section-space: 40px;
+    --lux-media-space: 32px;
+    --lux-title-gap: 20px;
+    --lux-action-gap: 20px;
+    --lux-picture-gap: 16px;
+    --lux-image-edge: 10px;
+  }
+  :root:lang(zh) { --lux-prose-wrap: wrap; }
+}
+@font-face {
+  font-family: "Material Symbols Outlined";
+  src: url("../assets/fonts/MaterialSymbolsOutlined-subset.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+/* WordPress uses the same utility classes on page shells and in native blocks. */
+.bg-background, .bg-surface, [class~="bg-[#131313]"] { background-color: var(--lux-paper); }
+.bg-surface-container, .bg-surface-container-low { background-color: var(--lux-panel); }
+.bg-primary { background-color: var(--lux-aqua); }
+.bg-secondary { background-color: var(--lux-champagne); }
+.text-on-background, .text-on-surface { color: var(--lux-ink); }
+.text-on-surface-variant { color: var(--lux-muted); }
+.text-primary { color: var(--lux-tiffany); }
+.text-secondary { color: var(--lux-gold); }
+.border-primary { border-color: var(--lux-aqua); }
+.lux-page-top-hero h1 { color: var(--lux-gold); }
+.lux-page-top-hero h1 .text-primary { color: var(--lux-tiffany); }
+.lux-page-top-hero h1 .text-secondary { color: var(--lux-ink); }
+input, textarea, select { caret-color: var(--lux-tiffany); accent-color: var(--lux-tiffany); }
+option { background-color: var(--lux-panel); color: var(--lux-ink); }
+:root { --lux-home-heading-size: clamp(46px, 5.5vw, 76px); }
+.lux-cms-prose > :is(h2,h3){margin:2rem 0 .8rem}
+.lux-cms-prose > :is(ul,ol){padding-left:1.5rem;margin:0 0 1.5rem;line-height:1.8}
+.lux-cms-prose li+li{margin-top:.35rem}
+.lux-cms-prose figure{margin:2rem 0}
+.lux-cms-prose :is(img,video){display:block;max-width:100%;height:auto}
+.lux-cms-prose blockquote{margin:2rem 0;padding-left:1.25rem;border-left:3px solid var(--lux-tiffany)}
+.material-symbols-outlined {
+  font-weight: 300;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+}
+.material-symbols-outlined:not(:has(> .lux-symbol))::before {
+  content: attr(data-icon);
+}
+.lux-symbol { display: block; overflow: visible; pointer-events: none; }
+.lux-symbol :is(path,circle,rect,ellipse) { vector-effect: non-scaling-stroke; }
+:is(.lux-corner-action, .lux-home-field-controls) svg,
+.lux-lucide { stroke-linecap: round; stroke-linejoin: round; }
+/* The surrounding label is also a target. Motion stays inside the icon,
+   retaining button positions and the direction of rotated controls. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lux-draw-line {
+    from { stroke-dasharray: 2 34; opacity: .46; }
+    to { stroke-dasharray: 36 0; }
+  }
+  @keyframes lux-icon-pose {
+    from { transform: none; }
+    45%, 55% { transform: var(--pose); }
+  }
+  @keyframes lux-icon-lift {
+    from { translate: 0 0; }
+    45% { translate: 0 -3px; }
+  }
+  .lux-symbol > [style] {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform .42s cubic-bezier(.22,.61,.36,1);
+  }
+  /* Always start entry motion at rest, including while touch hover or
+     keyboard focus holds the underlying pose. Keep actual hover independent. */
+  .lux-symbol.is-icon-playing > [style] {
+    transition: none;
+    animation: lux-icon-pose 1s cubic-bezier(.22,.61,.36,1);
+  }
+  .lux-symbol.is-icon-playing .lux-ink,
+  [data-icon="train"] .lux-symbol.is-icon-playing > :is(rect,path:first-of-type) {
+    animation: lux-draw-line .9s ease-in-out;
+  }
+  :is(.lux-market-feature,.lux-home-partnership-manufacturing-advantages > div,
+    .lux-home-why-benefits article,.lux-partnership-cases-grid article,.lux-card-photo,
+    .lux-contact-services .glass-panel,button,a,li,[data-icon]):is(:hover,:focus-visible) .lux-symbol {
+    & > [style] { transform: var(--pose); }
+    & .lux-ink { animation: lux-draw-line .85s ease-in; }
+  }
+  /* Trace the full drawing. Many information icons end in a single dot. */
+  svg.is-icon-playing:not(.lux-symbol,.lux-city-symbol,.lux-share-brand,.lux-gallery-play svg,.lux-home-field-controls svg,.lux-back-to-top svg)
+    > :is(path,circle,rect,line,polyline,polygon,ellipse) {
+    animation: lux-draw-line .88s ease-in-out;
+  }
+  .lux-new-filmstrip .lux-filmstrip-icon.is-icon-playing > :is(path,circle) { animation-delay: .4s; }
+  .lux-share-brand.is-icon-playing,
+  .lux-gallery-play svg.is-icon-playing, .lux-back-to-top svg.is-icon-playing path:last-child {
+    animation: lux-icon-lift .8s ease-in-out;
+  }
+  .lux-down-hover > span.is-icon-playing { --pose: rotate(90deg); }
+  :is(.lux-brand-news-event-link,.lux-brand-news-links > a) > span.is-icon-playing { --pose: translateX(6px); }
+  :is(.lux-down-hover,.lux-brand-news-event-link,.lux-brand-news-links > a) > span.is-icon-playing {
+    animation: lux-icon-pose .85s ease-in-out;
+  }
+  @keyframes lux-map-pulse { 50% { scale: 1.12; } }
+  .lux-osm-marker.is-icon-playing { animation: lux-map-pulse .75s ease-in-out; }
+  :is(.lux-brand-promise-card,.lux-cert-network-marks > span,.lux-cert-capability-grid article,
+    .lux-cert-partnership-notes article,.lux-channel-service-grid article,.lux-ms-card,
+    .lux-footprint-card,.lux-market-metric,.lux-why-image-strip > span,.lux-flip-orbit,
+    .lux-section-flip,.card-copy):is(:hover,:focus-within) :is(.tc-icon,.lux-brand-promise-icon,.lux-lucide),
+  li:hover > .tc-check, figure:is(:hover,:focus-visible) .lux-filmstrip-icon,
+  :is(button,a):is(:hover,:focus-visible) > .lux-lucide,
+  :is(button,a):is(:hover,:focus-visible) > svg[aria-hidden=true][stroke=currentColor]:not(.lux-home-field-controls svg),
+  :is(.lux-event-card,.lux-content-link):is(:hover,:focus-visible) :is(.lux-narrative-link svg,.lux-content-link-arrow),
+  :is(.lux-lucide,.lux-filmstrip-icon,.tc-icon,.lux-brand-promise-icon):hover {
+    & > path:last-of-type { animation: lux-draw-line .85s ease-in; }
+  }
+  /* Reset a persistent touch hover or keyboard focus while the icon is offscreen. */
+  svg.is-icon-away :is(.lux-ink,path:last-of-type) { animation: none !important; }
+  svg.lux-symbol.is-icon-away > [style],
+  :is(.lux-global-search-trigger,.lux-event-meta,.lux-search-field,.lux-caviar-search,.lux-faq-search) > svg.is-icon-away circle,
+  :is(.lux-view-icon,.lux-gallery-layout button) svg.is-icon-away rect,
+  .lux-core-shop svg.is-icon-away path:last-child {
+    transition: none !important;
+    transform: none !important;
+  }
+  :is(.lux-global-search-trigger,.lux-event-meta,.lux-search-field,.lux-caviar-search,.lux-faq-search) > svg circle,
+  :is(.lux-view-icon,.lux-gallery-layout button) svg rect, .lux-back-to-top svg path:last-child {
+    transition: transform .3s ease;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  :is(.lux-global-search-trigger,.lux-event-meta,.lux-search-field,.lux-caviar-search,.lux-faq-search):is(:hover,:focus-within,:has(> .is-icon-playing)) > svg circle { transform: scale(1.16); }
+  :is(.lux-view-icon,.lux-gallery-layout button):is(:hover,:focus-visible,:has(> .is-icon-playing)) svg rect:not(:only-of-type) { transform: scale(.74); }
+  .lux-core-shop:is(:hover,:focus-visible,:has(> .is-icon-playing)) svg path:last-child { transform: translateY(-2px); }
+  .lux-core-shop svg path:last-child { transition: transform .32s ease; }
+  .lux-chat-trigger:is(:hover,:focus-visible) svg path:last-child { animation: lux-draw-line .85s ease-in; }
+  .lux-back-to-top:is(:hover,:focus-visible) svg path:last-child { transform: translateY(-2px); }
+}

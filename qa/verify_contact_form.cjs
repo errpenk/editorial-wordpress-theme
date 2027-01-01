@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const runtime = read("theme/assets/js/brand.js");
-const css = read("theme/integration.css");
+const css = read(".deploy/luxureat-static/integration.css");
 const themeBuilder = read("theme/contact.php");
 
 assert.ok(runtime.includes('window.LuxureatContact'));
@@ -25,18 +25,19 @@ for (const [hash, expected] of [["#product=%E6%9D%BE%E9%9C%B2%E9%85%B1", "松露
   assert.equal(input.value, expected);
   assert.equal(scrolled, true);
 }
-assert.ok(runtime.includes('option?.dataset.mailSubject') && !runtime.includes('const inquiryLabels'));
+assert.ok(runtime.includes('"酒店餐饮与专业供应": "Fornitura per hotel, ristorazione e professionisti"'));
+assert.ok(runtime.includes('const subject = `${data.get("name")} + ${inquiryLabels[data.get("inquiry_type")]}`'));
 assert.ok(css.includes('.lux-contact-field-error.is-shaking'));
 assert.ok(css.includes('.lux-required-icon'));
 assert.ok(css.includes('.lux-contact-services li:hover'));
-assert.ok(css.includes('font-size: 16px'));
+assert.ok(css.includes('font-size:16px'));
 assert.ok(css.includes('.lux-contact-main'));
 assert.ok(css.includes('.lux-contact-left'));
-assert.ok(css.includes('--lux-footprint-detail-size: var(--lux-type-body-sm, 13px)'));
-assert.ok(css.includes('.lux-footprint-card > p:not(.lux-footprint-role)'));
+assert.ok(css.includes('--lux-footprint-detail-size:var(--lux-type-body-sm, 13px)'));
+assert.ok(css.includes('.lux-footprint-card>p:not(.lux-footprint-role)'));
 assert.ok(themeBuilder.includes("$recipient = get_option('admin_email');"));
 assert.ok(themeBuilder.includes("wp_mail($recipient, $subject, $body, $headers)"));
-assert.ok(themeBuilder.includes("$subject = $name . ' + ' . $topic['subject']"));
+assert.ok(themeBuilder.includes("$subject = $name . ' + ' . $inquiry_labels[$inquiry_type]"));
 for (const label of ["Nome: ", "Azienda: ", "Prodotto / Settore: ", "Telefono / WeChat: ", "E-mail: ", "Messaggio:", "Non fornito"]) assert.ok(themeBuilder.includes(label));
 assert.ok(themeBuilder.includes("$_POST['website']"));
 assert.ok(themeBuilder.includes("($raw_email === '' && $phone === '')") && themeBuilder.includes("($raw_email !== '' && !is_email($email))"));

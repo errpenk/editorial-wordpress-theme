@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync('theme/assets/js/product-compare.js', 'utf8');
 const compareCss = fs.readFileSync('theme/assets/css/product-compare.css', 'utf8');
-const sharedCss = fs.readFileSync('theme/integration.css', 'utf8');
+const sharedCss = fs.readFileSync('.deploy/luxureat-static/integration.css', 'utf8');
 const readerLayer = Number(sharedCss.match(/\.lux-reader\s*\{[^}]*z-index:\s*(\d+)/)[1]);
 const phoneLayer = Number(compareCss.match(/@media \(max-width: 640px\)\s*\{[^}]*\.lux-product-detail\.lux-reader[^}]*\.lux-compare-tray\s*\{[^}]*z-index:\s*(\d+)/)[1]);
 assert(phoneLayer > readerLayer, 'The product reader must not intercept taps intended for the phone tray');

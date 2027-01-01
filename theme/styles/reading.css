@@ -1,0 +1,326 @@
+/* A standalone article index uses a heading and lead without a hero wrapper. */
+@layer lux-reading {
+  .lux-article-page .lux-academy-intro h1 { width: 100%; text-align: center !important; }
+  .lux-article-page .lux-academy-intro p { text-align: left !important; }
+  .lux-article-page:not([data-text-kind]) > h1 {
+    margin: 40px auto !important; max-width: 800px !important;
+    font: 700 24px/1.2 var(--lux-sans) !important;
+    text-align: center !important;
+  }
+  .lux-article-page:not([data-text-kind]) > h1 + p {
+    max-width: 760px !important; margin: 0 auto 64px !important; color: black !important;
+    font: 400 14px/18px var(--lux-sans) !important; text-align: left !important;
+  }
+  @media (max-width:767px) {
+    .lux-article-page:not([data-text-kind]) > h1 { margin: 40px 6px 20px !important; font-size: 20px !important; }
+    .lux-article-page:not([data-text-kind]) > h1 + p { margin: 0 6px 40px !important; }
+  }
+}
+
+/* Pradasphere editorial */
+@layer lux-reading {
+  body.lux-academy-page > main:not([data-text-kind]),
+  body.lux-news-page > main:not([data-text-kind]),
+  body.lux-gallery-page > main:not([data-text-kind]),
+  body.lux-recipe-page > main:not([data-text-kind]) {
+    --lux-paper: #fff;
+    --lux-panel: #fff;
+    --lux-ink: #111;
+    --lux-line: #ddd;
+    --lux-muted: #555;
+    --editorial-gap: 20px;
+    --editorial-title: 600 18px/1.4 var(--lux-sans);
+    color-scheme: light;
+    color: #111 !important;
+    background: white !important;
+    padding: var(--lux-bar) var(--editorial-gap) var(--editorial-gap) !important;
+    &:has(> .lux-breadcrumb:last-child) { padding-bottom: 0 !important; }
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr);
+    & > .lux-page-top-hero { display: contents !important; }
+    & .lux-page-hero-content {
+      order: -1;
+      width: 100% !important;
+    }
+    /* Share the page cover between the initial server render and the listing. */
+    & .lux-page-top-hero > .absolute {
+      order: -2;
+      grid-area: auto !important;
+      position: relative !important;
+      inset: auto !important;
+      height: clamp(240px,min(72vw,54svh),660px) !important;
+      overflow: hidden;
+      margin: 0;
+    }
+    & .lux-promo-banner { order: 4; }
+    & > .lux-gallery-hero {
+      display: grid !important;
+      grid-template-columns: minmax(0,1fr);
+      gap: 0;
+      padding: 0 !important;
+      margin-inline: calc(-1 * var(--editorial-gap));
+      min-height: 0 !important;
+      height: auto !important;
+      background: white !important;
+      &::after { display: none !important; }
+      & > .lux-gallery-hero-images {
+        position: relative !important;
+        inset: auto !important;
+        grid-row: 1;
+        width: 100%;
+        height: auto !important;
+        max-height: 56svh;
+        aspect-ratio: 1400/660;
+      }
+    }
+    & > .lux-page-top-hero + section:not(.lux-promo-banner) {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+    /* Match the certification cover. A rule closes the introduction before
+       the next title or the gallery filters, even without share controls. */
+    &:is(.lux-news-page > main,.lux-gallery-page > main) {
+      & .lux-page-top-hero > .bg-cover {
+        width: calc(100% + 2 * var(--editorial-gap)) !important;
+        margin-inline: calc(-1 * var(--editorial-gap));
+        height: min(76vw,56svh) !important;
+      }
+      & :is(.lux-page-hero-content,.lux-gallery-hero-copy) {
+        border-bottom: 1px solid var(--lux-line) !important;
+      }
+      & > :is(#recent-events,.lux-gallery-archive) {
+        margin-top: 0 !important;
+        padding-top: clamp(24px, 3.5vw, 52px) !important;
+      }
+    }
+    & > section:not(.lux-page-top-hero,.lux-promo-banner,.lux-gallery-hero) {
+      margin: var(--editorial-gap) auto 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+      padding: 40px 0 !important;
+      background: white !important;
+      color: #111 !important;
+    }
+    & :is(.lux-recent-events-inner,.lux-gallery-archive,.lux-academy-shell,.lux-olive-recipe-stories,.lux-recipe-theme-grid) {
+      max-width: none !important;
+      width: 100% !important;
+      padding-inline: 0 !important;
+    }
+    & :is(.lux-academy-list,.lux-news-grid,.lux-past-events-grid,.lux-gallery-grid,.lux-olive-recipe-stories,.lux-recipe-theme-grid) {
+      gap: var(--editorial-gap) !important;
+    }
+    & :is(.lux-academy-card,.lux-event-card,.lux-recipe-theme-card,.lux-olive-recipe-stories article) {
+      background: var(--lux-paper) !important;
+      padding: 10px !important;
+      border: 0 !important;
+      color: #111 !important;
+      align-content: start;
+    }
+    & :is(.lux-academy-card-copy h2,.lux-event-card-copy strong,.lux-recipe-theme-card h3,.lux-olive-recipe-stories h3) { font: var(--editorial-title) !important; }
+    & :is(.lux-event-card-copy small,.lux-recipe-theme-card div > span,.lux-olive-recipe-stories article div > span) { font: 400 12px/16px var(--lux-sans) !important; color: #555 !important; }
+    & :is(.lux-academy-card-copy,.lux-event-card-copy,.lux-olive-recipe-stories article > div,.lux-recipe-theme-card > div) {
+      padding: 4px 10px 12px !important;
+    }
+    & .lux-news-grid .lux-news-card {
+      grid-template-rows: auto 1fr;
+      & .lux-event-card-copy {
+        align-self: stretch;
+        grid-template-rows: auto auto 1fr auto;
+        padding: clamp(20px, 2vw, 28px) 10px 18px !important;
+        gap: clamp(12px, 1.1vw, 16px) !important;
+        & > strong { text-align: left !important; line-height: 1.4 !important; }
+        & .lux-narrative-link { margin-top: 6px; }
+      }
+    }
+    & :is(h2,h3,.lux-event-card-copy strong,.lux-academy-topics button,.lux-reader-card,.lux-academy-card-copy a,.lux-narrative-link,.lux-gallery-filter-more summary) {
+      color: #111 !important;
+    }
+    & :is(.lux-academy-shell,.lux-exhibition-map-head,.lux-gallery-archive,.lux-olive-recipe-editorial,.lux-recipe-theme,.lux-event-card-copy,.py-section-gap,.bg-surface-container-low) :is(p,label,.lux-event-card-copy > span:not(.lux-narrative-link)) {
+      color: #555 !important;
+    }
+    & .lux-academy-search .lux-academy-count { font: 400 12px/1.5 var(--lux-sans) !important; }
+    & :is(.lux-gallery-filters,.lux-academy-search,.lux-academy-search input,.lux-gallery-filters input,.lux-gallery-filters select,.lux-pagination,.lux-blog-pager) {
+      color: #111 !important;
+      background-color: var(--lux-paper) !important;
+    }
+    & :is(.lux-gallery-reset,.lux-event-carousel-controls button,.lux-olive-recipe-stories article > div a,.lux-recipe-theme-card > div a,a.lux-content-link) {
+      color: #111 !important;
+    }
+    & :is(.lux-gallery-layout,.lux-recipe-jump-nav) button:not(.is-active,[aria-pressed=true],:hover,:focus-visible) {
+      color: #111 !important;
+      border-color: #777 !important;
+    }
+    & .lux-recipe-library-controls label span { font-size: 12px !important; }
+    & .lux-recipe-library-controls button { color: #111 !important; }
+    & .lux-academy-search span { border-color: #111 !important; left: 8px; }
+    & .lux-academy-search span::after { background: black !important; }
+    & .lux-map-popover article {
+      background-color: #222;
+      & :is(small,strong,span) { color: white !important; }
+      & [data-event-open] {
+        justify-self: start;
+        padding: 9px 14px;
+        border: 1px solid #fff !important;
+        background: #fff !important;
+        color: #111 !important;
+        font-weight: 600;
+        text-decoration: none;
+        &:is(:hover,:focus-visible) { background: #111 !important; color: #fff !important; }
+      }
+    }
+    & :is(.lux-map-reset,.lux-amap-canvas.is-unavailable) { background: var(--lux-paper) !important; color: #111 !important; }
+    & .lux-recent-events .lux-recent-events-inner {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) minmax(0,2fr);
+      gap: var(--editorial-gap);
+      & .lux-recent-events-head { grid-column: 1 / -1; }
+      & :is(.lux-recent-events-latest,.lux-past-events) { margin: 0 !important; padding: 0 !important; }
+      & .lux-past-events-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+      & .lux-event-card { grid-template-columns: minmax(0,1fr) !important; gap: 0 !important; }
+      & .lux-event-card-copy {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        grid-column: auto !important;
+        gap: 12px !important;
+        padding: clamp(20px, 2vw, 28px) 10px 18px !important;
+        & > strong { order: -1; line-height: 1.4 !important; margin: 0 !important; }
+        & > small { text-align: center !important; margin: 0 !important; }
+        & > span:not(.lux-narrative-link) {
+          width: min(100%, 22em);
+          margin: 10px auto 0;
+          text-align: left;
+          text-wrap: wrap;
+        }
+        & > .lux-narrative-link { margin-top: 10px; padding: 0 !important; }
+      }
+      @media(max-width:767px) {
+        &, & .lux-past-events-grid { grid-template-columns: minmax(0,1fr) !important; }
+      }
+    }
+    & > .lux-academy-shell {
+      display: flex !important;
+      flex-direction: column;
+      margin-top: 0 !important;
+      padding-block: 0 !important;
+      & .lux-academy-topics {
+        justify-content: safe center !important;
+        margin-block: 0 !important;
+        border-block: 1px solid var(--lux-line) !important;
+      }
+      & .lux-academy-intro {
+        grid-template-columns: minmax(0, 1fr) !important;
+        justify-items: center;
+        gap: clamp(16px, 1.8vw, 24px) !important;
+        margin: 0 !important;
+        padding: clamp(32px, 4vw, 56px) var(--editorial-gap) !important;
+        border: 0 !important;
+        & > :is(h2,p) { min-block-size: 0 !important; text-align: center !important; text-wrap: balance; }
+        & > p { max-width: 46em; font: 400 14px/1.65 var(--lux-sans) !important; }
+      }
+    }
+    & > .lux-recent-events { margin-top: 0 !important; padding-top: 10px !important; }
+    & .lux-academy-list .lux-academy-card-media { aspect-ratio: 3/2 !important; }
+    @media(min-width:1200px) {
+      & .lux-academy-list { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+    }
+    /* These captions stay on the original darkened photographs. */
+    & :is(.lux-dark-photo-block.lux-reader-card,#breakfast .glass-panel.lux-reader-card,.lux-promo-banner)
+      :is(h2,h3,h4,p,span,a.lux-content-link,a.lux-context-link) {
+      color: #fff !important;
+    }
+    & .lux-recent-events-head {
+      display: flex !important;
+      align-items: baseline !important;
+      gap: 16px !important;
+      border: 0 !important;
+      padding: 0 !important;
+    }
+    & :is(.lux-olive-recipe-stories article > div,.lux-recipe-theme-card > div) {
+      padding-top: 12px !important;
+      & h3 { margin-block: 6px !important; }
+    }
+    & .lux-recent-events-latest .lux-event-card-copy { align-self: center; }
+    & .lux-event-card .lux-narrative-link {
+      font: 400 14px/20px var(--lux-sans) !important;
+      text-decoration: none !important;
+      & [data-icon="arrow_forward"] { display: none !important; }
+    }
+    /* On narrow screens the filters precede the results, then the latest posts. */
+    @media (max-width: 900px) {
+      & .lux-academy-layout { gap: 14px !important; }
+      & .lux-academy-sidebar { display: contents !important; }
+      & .lux-academy-search { order: -1; margin: 0 0 12px !important; }
+      & .lux-academy-latest { order: 1; }
+    }
+    @media (max-width: 767px) {
+      --editorial-gap: 10px;
+      --editorial-title: 600 18px/1.45 var(--lux-sans);
+      & .lux-academy-topics {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scrollbar-width: none;
+        scroll-padding-inline: 36px;
+        &.can-scroll-left { --fade-left: 36px; }
+        &.can-scroll-right { --fade-right: 36px; }
+        /* Keep the two 1px rules solid while the labels fade at scrollable edges. */
+        &:is(.can-scroll-left,.can-scroll-right) {
+          --topic-mask: linear-gradient(to right, transparent, #000 var(--fade-left, 0px),
+            #000 calc(100% - var(--fade-right, 0px)), transparent),
+            linear-gradient(#000 1px, transparent 1px, transparent calc(100% - 1px), #000 calc(100% - 1px));
+          -webkit-mask-image: var(--topic-mask);
+          mask-image: var(--topic-mask);
+        }
+      }
+      & .lux-academy-topics button { white-space: nowrap; }
+      & .lux-gallery-hero .lux-gallery-hero-images { aspect-ratio: 4/3; }
+      & :is(.lux-academy-card,.lux-event-card,.lux-recipe-theme-card,.lux-olive-recipe-stories article) { padding: 0 !important; }
+    }
+  }
+}
+
+/* Let the headings stand on their own. Keep dates, controls and article navigation. */
+@layer lux-reading {
+  html[lang] body {
+    & :is(.lux-channel-service-grid article > span:has(+ h4),
+      .lux-partnership-cases-grid article > div:has(+ h3),
+      .lux-chef-advice-label,.lux-inquiry-divider,
+      .lux-recipe-theme-card > div > span:has(+ h3),
+      .lux-olive-recipe-stories article > div > span:has(+ h3),
+      #italian-flavor-recipes div:has(> .line-draw)) { display: none !important; }
+    & #italian-flavor-recipes p.border-l { padding-inline-start: 0 !important; border: 0 !important; }
+    & :is(.lux-recent-events-head, .lux-brand-promise-card > div, .lux-brand-promise-copy, .lux-gallery-event-heading,
+          .lux-partnership-cases-grid article, .lux-reader-toc, .lux-reader-related,
+          .lux-product-summary-block,.lux-product-story,.lux-product-specs,.lux-caviar-description > section,
+          .lux-cert-partnership-notes,.lux-cert-partnership-notes article,.lux-cert-system-block,.lux-cert-leadership,
+          .lux-global-footprint,.lux-footprint-role,.lux-home-inline-newsletter,.lux-journal-season-head,
+          .lux-importer-contact,.lux-importer-qr-grid,.lux-reader-media,.lux-reader-related-media,
+          .lux-importer-invite-grid > article,.lux-footprint-card,.lux-contact-service-thumb,
+          .lux-contact-services,.lux-contact-services > .glass-panel,.lux-channel-showcase,
+          #responsible-trade > .order-1,.tc-numbers .year,.cooperation-banner-inner .year,.lux-card-photo,
+          .lux-event-card > img,.lux-academy-count,
+          main:has(#core-services) .group > .border-t) { border: 0 !important; }
+    & :is(.lux-recent-events-head,.lux-journal-season-head)::before,
+    & :is(.lux-brand-promise-card > div,.lux-brand-promise-copy)::after { content: none !important; }
+    & .lux-journal-season-card > [class~="h-[1px]"] { display: none !important; }
+    & .lux-cert-principle > .flex-shrink-0 { border: 0 !important; }
+    & .lux-recent-events-head { justify-content: center !important; }
+    & .lux-recent-events-head h2 { font: 700 24px/1.2 var(--lux-sans) !important; margin: 0 !important; text-align: center !important; }
+    & .lux-recent-events-head > span { display: none !important; }
+    & :is(.lux-event-card-copy > strong,.lux-academy-card-copy h2,.lux-academy-intro h2,
+          .lux-exhibition-map-head h2) {
+      display: block !important;
+      width: 100% !important;
+      text-align: center !important;
+      text-wrap: balance;
+    }
+    & :is(.lux-event-card-copy,.lux-academy-card-copy,.lux-academy-intro)
+        > :is(p,small,span:not(.lux-narrative-link)) { text-align: left !important; }
+    & .lux-exhibition-map-head > p { text-align: center !important; }
+    @media (max-width:767px) {
+      & .lux-exhibition-map-head > p { text-align: left !important; }
+      & .lux-academy-card-copy h2 { text-align: left !important; }
+      & .lux-recent-events-head h2 { font-size: 20px !important; }
+    }
+  }
+}

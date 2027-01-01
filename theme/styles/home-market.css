@@ -1,0 +1,780 @@
+.lux-home-market-system {
+  scroll-margin-top: 78px;
+  padding: clamp(76px, 8vw, 124px) clamp(28px, 5vw, 84px);
+  background: var(--lux-paper);
+}
+.lux-home-market-system > header,
+.lux-home-market-system-layout {
+  width: min(100%, 1600px);
+  margin-inline: auto;
+}
+.lux-home-market-system > header {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(260px, .72fr) minmax(420px, 1.28fr);
+  gap: 14px clamp(36px, 6vw, 96px);
+  align-items: start;
+  max-width: none;
+  margin: 0 auto clamp(38px, 5vw, 64px);
+  padding: 18px 0 22px;
+  border-top: 1px solid var(--lux-line);
+  border-bottom: 1px solid var(--lux-line);
+  text-align: left;
+}
+.lux-home-market-system > header > span:first-child {
+  display: block;
+  grid-column: 1;
+  color: var(--lux-tiffany);
+  font: 700 11px/1.4 var(--lux-page-heading);
+  letter-spacing: .22em;
+}
+.lux-home-market-system > header h2 {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  max-width: 620px;
+  margin: 0;
+  color: var(--lux-ink);
+  font: 500 clamp(34px, 3.8vw, 58px)/1.03 var(--lux-page-heading);
+}
+.lux-home-market-system > header h2 em {
+  color: var(--lux-gold);
+  font-style: normal;
+}
+.lux-home-market-system > header p {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  max-width: 780px;
+  margin: 0;
+  padding-top: 2px;
+  color: var(--lux-muted);
+  font: 400 15px/1.78 var(--lux-page-heading);
+}
+.lux-home-market-system-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(34px, 4vw, 68px);
+  align-items: stretch;
+}
+.lux-home-market-system > .lux-home-maison-reach {
+  width: min(100%, 1600px);
+  margin: clamp(38px, 5vw, 64px) auto 0;
+}
+.lux-home-market-system .lux-home-maison-reach > span {
+  color: var(--lux-gold);
+  font-size: 18px;
+  line-height: 1.75;
+  letter-spacing: normal;
+}
+.lux-home-market-system .lux-home-maison-reach > a {
+  color: var(--lux-gold);
+  font: 600 18px/1.75 var(--lux-page-heading);
+  letter-spacing: normal;
+}
+.lux-home-market-system .lux-home-market-collage > .lux-home-market-stat { border: 0; }
+.lux-home-market-system .lux-market-card-back,
+.lux-home-market-system .lux-market-card-front > span {
+  border: 1px solid rgba(255, 255, 255, .8);
+}
+.lux-home-market-collage {
+  display: grid;
+  grid-template-columns: minmax(180px, .72fr) minmax(0, 1.28fr);
+  grid-template-rows: repeat(2, minmax(220px, 1fr));
+  gap: 18px;
+  min-height: 560px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--lux-line);
+}
+.lux-home-market-collage > figure,
+.lux-home-market-collage > button,
+.lux-home-market-collage > a {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--lux-panel);
+  color: inherit;
+}
+.lux-home-market-collage > button {
+  cursor: pointer;
+}
+.lux-home-market-collage-main {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.lux-home-market-collage-secondary {
+  grid-column: 1;
+  grid-row: 2;
+}
+.lux-home-market-collage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter .45s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+}
+.lux-home-market-collage > figure:hover img {
+  filter: brightness(1.13);
+  transform: scale(1.045);
+}
+.lux-home-market-collage > button:focus-visible {
+  outline: 2px solid var(--lux-tiffany);
+  outline-offset: -4px;
+}
+.lux-home-market-watermark {
+  position: absolute;
+  z-index: 0;
+  top: 36px;
+  right: 0;
+  width: 56%;
+  color: rgba(255,255,255,.12);
+  font: 700 clamp(96px, 8.2vw, 144px)/.82 var(--lux-page-heading);
+  letter-spacing: -.1em;
+  white-space: normal;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+.lux-home-market-collage > .lux-home-market-stat {
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  border-top: 1px solid var(--lux-line);
+  border-bottom: 1px solid var(--lux-line);
+  text-decoration: none;
+  transition: background-color .3s ease, color .3s ease;
+}
+.lux-home-market-stat strong {
+  font: 500 clamp(30px, 2.6vw, 42px)/1.05 var(--lux-page-heading);
+}
+.lux-home-market-stat span {
+  margin-top: 14px;
+  color: var(--lux-muted);
+  font: 500 12px/1.5 var(--lux-page-heading);
+  letter-spacing: .06em;
+}
+.lux-home-market-stat .lux-home-market-learn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  padding-bottom: 3px;
+  border-bottom: 1px solid currentColor;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  transition: gap .2s ease, letter-spacing .2s ease;
+}
+.lux-home-market-stat .lux-home-market-learn:hover,
+.lux-home-market-stat:hover .lux-home-market-learn,
+.lux-home-market-stat:focus-visible .lux-home-market-learn {
+  gap: 14px;
+  letter-spacing: .26em;
+}
+.lux-home-market-stat .lux-home-market-learn i {
+  font-style: normal;
+  transition: transform .2s ease;
+}
+.lux-home-market-stat .lux-home-market-learn:hover i,
+.lux-home-market-stat:hover .lux-home-market-learn i,
+.lux-home-market-stat:focus-visible .lux-home-market-learn i {
+  transform: translateX(4px);
+}
+.lux-home-market-features {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-bottom: 1px solid var(--lux-line);
+}
+.lux-market-feature {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 11vw, 172px);
+  gap: clamp(20px, 3vw, 44px);
+  min-height: 140px;
+  padding: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--lux-line);
+  background: transparent;
+  color: var(--lux-ink);
+}
+.lux-market-feature:hover {
+  z-index: 2;
+}
+.lux-market-feature:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--lux-tiffany);
+  outline-offset: 3px;
+}
+.lux-market-card-front,
+.lux-market-card-back {
+  position: relative;
+  overflow: hidden;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.lux-market-card-front {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 0;
+  background: transparent;
+}
+.lux-market-card-back {
+  min-height: 112px;
+  transition: filter .3s ease, transform .45s cubic-bezier(.2,.7,.2,1);
+}
+.lux-market-feature:hover .lux-market-card-back,
+.lux-market-feature:focus-visible .lux-market-card-back {
+  filter: brightness(1.06);
+  transform: scale(1.025);
+}
+.lux-market-card-front > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 14px;
+  place-items: center;
+  border-radius: 0;
+  font-size: 19px;
+}
+.lux-home-market-features h3 {
+  margin: 0 0 7px;
+  font: 500 clamp(19px, 1.7vw, 25px)/1.15 var(--lux-page-heading);
+}
+.lux-home-market-features p {
+  max-width: 38ch;
+  margin: 0;
+  color: var(--lux-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.lux-home-market-features small {
+  margin-top: 10px;
+  padding-top: 0;
+  color: var(--lux-tiffany);
+  font: 600 9px/1.4 var(--lux-page-heading);
+  letter-spacing: .16em;
+}
+.lux-home-services {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(88px, 8vw, 132px) 0;
+  background: var(--lux-paper);
+  color: var(--lux-ink);
+}
+.lux-home-services::before,
+.lux-home-selected-products-watermark {
+  position: absolute;
+  z-index: 0;
+  top: clamp(44px, 4.5vw, 72px);
+  right: clamp(-46px, 1vw, 18px);
+  font: 700 clamp(112px, 13vw, 220px)/.8 var(--lux-page-heading);
+  letter-spacing: -.065em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lux-home-services::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(circle at 84% 17%, transparent 0 76px, rgba(129, 216, 208, 0.14) 77px 78px, transparent 79px),
+    radial-gradient(circle at 91% 19%, transparent 0 126px, rgba(223, 193, 141, 0.13) 127px 128px, transparent 129px),
+    linear-gradient(90deg, transparent, rgba(223, 193, 141, 0.26), transparent) 87% 208px / 300px 1px no-repeat;
+  pointer-events: none;
+}
+.lux-home-selected-products {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.lux-home-selected-products-watermark {
+  color: rgba(255,255,255,.10);
+}
+.lux-home-selected-products > :not(.lux-home-selected-products-watermark) {
+  position: relative;
+  z-index: 1;
+}
+.lux-home-services-inner {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding-inline: 80px;
+}
+.lux-home-services-inner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: -174px;
+  left: -118px;
+  width: 250px;
+  height: 250px;
+  border: 1px solid rgba(223, 193, 141, 0.32);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 36px rgba(8,127,120,.055),
+    0 0 0 37px rgba(8,127,120,.18);
+  pointer-events: none;
+}
+.lux-home-services-inner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 38px;
+  left: -18px;
+  width: 150px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(223, 193, 141, 0.6));
+  pointer-events: none;
+}
+.lux-home-services header {
+  margin-bottom: clamp(44px, 5vw, 72px);
+}
+.lux-home-services header > span {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--lux-tiffany);
+  font: 600 11px/1.2 var(--lux-page-heading);
+  letter-spacing: .3em;
+}
+.lux-home-services h2 {
+  margin: 0;
+  font: 500 56px/1.08 var(--lux-page-heading);
+  letter-spacing: -.035em;
+}
+.lux-home-services h2 em {
+  color: var(--lux-gold);
+  font-style: normal;
+}
+.lux-home-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.2vw, 32px);
+}
+.lux-home-service-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: clamp(220px, 20vw, 300px) auto;
+  overflow: hidden;
+  border: 1px solid var(--lux-line);
+  border-radius: 0;
+  background: var(--lux-panel);
+  color: inherit;
+  text-decoration: none;
+}
+.lux-home-service-card::before {
+  content: "01";
+  position: absolute;
+  z-index: 3;
+  top: 24px;
+  right: 24px;
+  color: rgba(255,255,255,.86);
+  font: 600 11px/1 var(--lux-page-heading);
+  letter-spacing: .24em;
+}
+.lux-home-service-card:nth-child(2)::before {
+  content: "02";
+}
+.lux-home-service-card:nth-child(3)::before {
+  content: "03";
+}
+.lux-home-service-card::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 28px;
+  height: 28px;
+  border-right: 1px solid rgba(223, 193, 141, 0.5);
+  border-bottom: 1px solid rgba(223, 193, 141, 0.5);
+  pointer-events: none;
+}
+.lux-home-service-card figure {
+  position: relative;
+  min-height: 230px;
+  margin: 0;
+  overflow: hidden;
+}
+.lux-home-service-card figure::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--lux-line);
+  pointer-events: none;
+}
+.lux-home-service-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .45s ease;
+}
+.lux-home-service-card > div {
+  position: relative;
+  min-height: 220px;
+  padding: 48px 34px 28px;
+}
+.lux-home-service-card .material-symbols-outlined {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 5px solid var(--lux-line);
+  border-radius: 50%;
+  background: var(--lux-panel);
+  color: var(--lux-ink);
+  font-size: 25px;
+  transform: translate(-50%, -50%);
+}
+.lux-home-service-card h3 {
+  margin: 0 0 14px;
+  font: 500 23px/1.25 var(--lux-page-heading);
+}
+.lux-home-service-card p {
+  min-height: 3.3em;
+  margin: 0;
+  color: var(--lux-muted);
+  line-height: 1.65;
+}
+.lux-home-service-card b {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 24px;
+  color: var(--lux-tiffany);
+  font-size: 16px;
+  font-weight: 600;
+  transform-origin: left center;
+  transition: color .22s ease, transform .22s ease;
+}
+.lux-home-service-card b i {
+  font-style: normal;
+  transition: transform .2s ease;
+}
+.lux-home-service-card:hover img {
+  transform: scale(1.035);
+}
+.lux-home-service-card:hover b i {
+  transform: translateX(4px);
+}
+.lux-home-service-card:hover b,
+.lux-home-service-card:focus-visible b {
+  color: var(--lux-gold);
+  transform: scale(1.045);
+}
+.lux-home-service-card:focus-visible {
+  outline: 3px solid var(--lux-tiffany);
+  outline-offset: 3px;
+}
+.lux-home-global-reach {
+  padding: 20px clamp(28px, 5vw, 84px);
+  border-top: 1px solid var(--lux-line);
+  border-bottom: 1px solid var(--lux-line);
+  background: var(--lux-paper);
+  color: var(--lux-ink);
+}
+.lux-home-global-reach > div {
+  display: flex;
+  box-sizing: border-box;
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+}
+.lux-home-global-reach p {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.lux-home-global-reach ul {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lux-home-global-reach li {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-left: -7px;
+  overflow: hidden;
+  border: 2px solid var(--lux-line);
+  border-radius: 50%;
+  background: var(--lux-panel);
+  box-shadow:
+    0 0 0 1px rgba(26,31,30,.34),
+    0 4px 12px rgba(26,31,30,.1);
+  transition: transform .2s ease;
+}
+.lux-home-global-reach li:hover {
+  z-index: 2;
+  transform: scale(1.1);
+}
+.lux-home-global-reach li img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lux-about-vr {
+  margin: clamp(54px, 7vw, 96px) 0;
+  border: 1px solid var(--lux-line);
+  background: var(--lux-panel);
+}
+.lux-about-vr iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.lux-about-vr figcaption {
+  display: flex;
+  padding: 16px 20px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--lux-panel);
+  color: var(--lux-ink);
+  font-size: 13px;
+}
+.lux-about-vr figcaption a {
+  flex: 0 0 auto;
+  color: var(--lux-tiffany);
+  font-weight: 600;
+  text-decoration: none;
+}
+.lux-about-vr figcaption a:hover,
+.lux-about-vr figcaption a:focus-visible {
+  color: var(--lux-gold);
+}
+@media (max-width: 900px) {
+  .lux-home-timeline-visual {
+    height: clamp(260px, 36vh, 380px);
+    min-height: 0;
+  }
+  .lux-home-market-system-layout {
+    grid-template-columns: 1fr;
+  }
+  .lux-home-market-system > header {
+    grid-template-columns: 1fr;
+  }
+  .lux-home-market-system > header > span:first-child {
+    grid-column: auto;
+  }
+  .lux-home-market-system > header h2,
+  .lux-home-market-system > header p {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .lux-home-market-collage {
+    min-height: 560px;
+  }
+  .lux-home-services-grid {
+    grid-template-columns: 1fr;
+  }
+  .lux-home-service-card {
+    grid-template-columns: minmax(220px, .8fr) 1fr;
+    grid-template-rows: none;
+  }
+  .lux-home-service-card > div {
+    min-height: 220px;
+    padding-top: 36px;
+  }
+  .lux-home-service-card .material-symbols-outlined {
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+  }
+  .lux-home-global-reach > div {
+    align-items: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .lux-home-gifting-title {
+    z-index: 30;
+    margin-bottom: -42px;
+    pointer-events: none;
+  }
+  .lux-home-gifting-image {
+    min-height: clamp(620px, 170vw, 760px);
+    aspect-ratio: auto;
+    z-index: 10;
+  }
+  .lux-home-gifting-image img:nth-child(1) {
+    width: 94%;
+    top: 0;
+    left: 3%;
+  }
+  .lux-home-gifting-image img:nth-child(2) {
+    width: 82%;
+    top: 31%;
+    left: -3%;
+  }
+  .lux-home-gifting-image img:nth-child(3) {
+    width: 72%;
+    right: -3%;
+    bottom: 2%;
+  }
+}
+@media (max-width: 767px) {
+  .lux-product-filter-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 15px 18px;
+    border: 1px solid rgba(129, 216, 208, 0.5);
+    color: var(--lux-tiffany);
+    font: 600 12px/1.3 var(--lux-page-heading);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .lux-home-market-system {
+    padding: 72px 20px;
+  }
+  .lux-home-market-system > header h2 {
+    font-size: 40px;
+  }
+  .lux-home-market-collage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 330px 150px;
+    gap: 12px;
+    min-height: 0;
+  }
+  .lux-home-market-collage > .lux-home-market-stat {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .lux-home-market-collage-main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .lux-home-market-collage-secondary {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .lux-home-market-stat .lux-home-market-learn {
+    margin-top: 24px;
+  }
+  .lux-home-market-features {
+    grid-template-columns: 1fr;
+  }
+  .lux-market-feature {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 18px;
+    min-height: 150px;
+    padding-block: 16px;
+  }
+  .lux-market-card-back {
+    min-height: 116px;
+  }
+  .lux-home-market-watermark {
+    top: 92px;
+    right: 0;
+    width: 100%;
+    font-size: clamp(58px, 16vw, 72px);
+    white-space: normal;
+  }
+  .lux-home-services {
+    padding: 72px 0;
+  }
+  .lux-home-services::before,
+  .lux-home-selected-products-watermark {
+    top: 68px;
+    right: -28px;
+    font-size: 76px;
+    opacity: .7;
+  }
+  .lux-home-services::after {
+    opacity: .55;
+    background:
+      radial-gradient(circle at 90% 12%, transparent 0 48px, rgba(129, 216, 208, 0.14) 49px 50px, transparent 51px),
+      radial-gradient(circle at 102% 15%, transparent 0 86px, rgba(223, 193, 141, 0.13) 87px 88px, transparent 89px);
+  }
+  .lux-home-services-inner {
+    padding-inline: 24px;
+  }
+  .lux-home-services-inner::before {
+    bottom: -132px;
+    left: -112px;
+    width: 190px;
+    height: 190px;
+  }
+  .lux-home-services-inner::after {
+    bottom: 24px;
+    left: -24px;
+    width: 92px;
+  }
+  .lux-home-services header {
+    margin-bottom: 38px;
+  }
+  .lux-home-services h2 {
+    font-size: 36px;
+  }
+  .lux-home-service-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 230px auto;
+  }
+  .lux-home-service-card::before {
+    top: 20px;
+    right: 20px;
+  }
+  .lux-home-service-card > div {
+    min-height: 220px;
+    padding: 50px 26px 28px;
+  }
+  .lux-home-service-card .material-symbols-outlined {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .lux-home-global-reach {
+    padding: 22px 24px;
+  }
+  .lux-home-global-reach ul {
+    flex-wrap: wrap;
+    padding-left: 0;
+  }
+  .lux-about-vr {
+    margin-block: 42px;
+  }
+  .lux-about-vr iframe {
+    aspect-ratio: 4 / 5;
+  }
+  .lux-about-vr figcaption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lux-home-market-collage img {
+    transition: none;
+  }
+  .lux-market-feature {
+    transition: none;
+  }
+  .lux-home-service-card img,
+  .lux-home-service-card b i {
+    transition: none;
+  }
+}

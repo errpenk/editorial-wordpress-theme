@@ -7,12 +7,14 @@ A bilingual WordPress theme for product catalogs, articles and recipes. PHP read
 | Feature | Start here | What to look for |
 | --- | --- | --- |
 | Bilingual pages | [Routes](theme/routes.php) · [Page templates](theme/pages/) · [Reading layouts](theme/layouts/) | How English and Chinese pages share a layout while keeping their own navigation and copy |
-| Responsive design | [Shared CSS](theme/integration.css) · [Component styles](theme/assets/css/) | Separate spacing rules for images, captions, text and buttons, with system fonts for Chinese |
+| Responsive design | [Cascade order](theme/integration.css) · [Shared modules](theme/styles/) · [Component styles](theme/assets/css/) | Separate spacing rules for images, captions, text and buttons, with system fonts for Chinese |
 | Product galleries | [Product view](theme/product-detail.php) · [Scripts](theme/assets/js/) · [Gallery tests](qa/verify_product_gallery.cjs) | How the theme presents product images and handles interaction |
 | Content updates | [Content runtime](theme/content-runtime.php) · [Shared blocks](theme/shared-content.php) | How edits and deletions invalidate cached content |
 | Releases | [Build scripts](scripts/) · [Offline tests](qa/) · [GitHub Actions workflow](.github/workflows/publish-theme.yml) | How a source commit becomes an installable theme |
 
-For a small example, open the [English](theme/pages/en/new.php) and [Chinese](theme/pages/zh/new.php) new arrivals templates side by side. Follow the shared spacing rules in [integration.css](theme/integration.css) to see how the image margins and button spacing change on phones.
+For a small example, open the [English](theme/pages/en/new.php) and [Chinese](theme/pages/zh/new.php) new arrivals templates side by side. Follow the shared spacing rules in [spacing.css](theme/styles/spacing.css) to see how the image margins and button spacing change on phones.
+
+Edit [shared styles](theme/styles/) or [homepage styles](theme/assets/css/home/) and list each module once in [integration.css](theme/integration.css) or [home-editorial.css](theme/assets/css/home-editorial.css), respectively. The source theme uses native CSS imports. The build combines the files in that order and generates page-specific stylesheets while keeping shared dialogs and WordPress block styles.
 
 ## Build and test locally
 

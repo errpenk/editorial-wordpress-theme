@@ -22,5 +22,5 @@ r.events.resize();assert.equal(r.frames.size,1);r.queries[1].matches=true;r.quer
 r.queries[1].matches=false;r.queries[1].change();assert.equal(r.target.children.length,1);
 r.queries[0].matches=false;r.queries[0].change();assert.equal(r.target.children.length,0,'Desktop keeps native fixed backgrounds');
 for(const options of [{mobile:false},{reduced:true},{empty:true}])assert.equal(run(options).target.children.length,0);
-const css=fs.readFileSync('theme/integration.css','utf8');assert(css.includes('background-image: inherit;')&&css.includes('inset: -80px 0;'),'Lazy WordPress backgrounds flow into the cropped layer without copying business media URLs');
+const css=fs.readFileSync('.deploy/luxureat-static/integration.css','utf8');assert(css.includes('background-image:inherit')&&css.includes('inset:-80px 0'),'Lazy WordPress backgrounds flow into the cropped layer without copying business media URLs');
 console.log('PASS mobile parallax movement, bounded overscan, frame coalescing, lazy backgrounds, offscreen skipping, desktop and reduced-motion cleanup.');

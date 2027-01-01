@@ -1,0 +1,351 @@
+/* The welcome and its automatic guide lock scrolling. Defer the covered
+   sections in the first layer so later !important grid rules cannot pull
+   a distant campaign into view when the sections above it are hidden. */
+@layer lux-reading {
+  @media screen and (max-width: 720px) {
+    :is(.lux-welcome-pending .lux-home-page, .lux-home-page:has(> dialog.lux-welcome[data-at-top], > #purchase-tab[data-auto-at-top]))
+      > .lux-home-hero ~ :is(section, aside, .lux-partnership-parallax, .lux-home-partnership-continuum, footer) {
+      display: none !important;
+    }
+  }
+  /* The desktop backdrop can show the first exhibition strip. */
+  @media screen and (min-width: 721px) and (max-height: 2400px) {
+    :is(.lux-welcome-pending .lux-home-page, .lux-home-page:has(> dialog.lux-welcome[data-at-top], > #purchase-tab[data-auto-at-top]))
+      > .lux-home-exhibitions:has(.lux-home-exhibition-card) ~ :is(section, aside, .lux-partnership-parallax, .lux-home-partnership-continuum, footer) {
+      display: none !important;
+    }
+  }
+}
+
+/* A full-bleed campaign with the bilingual introduction below the image. */
+@layer lux-campaign {
+  .lux-home-hero {
+    --campaign-height: max(440px, 90svh);
+    --hero-lift: clamp(80px, 10.5svh, 100px);
+    /* Share the extra space with the consent banner when it is visible. */
+    --hero-actions: calc(80px + max(var(--hero-lift), var(--campaign-reserve, 0px)));
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: var(--lux-paper);
+    overflow: hidden !important;
+  }
+  body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: 82px; }
+  @media (max-width: 960px) {
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: min(42svh, 198px); }
+  }
+  .lux-home-hero > .absolute {
+    inset: 0 0 auto !important;
+    height: var(--campaign-height) !important;
+  }
+  .lux-home-hero .lux-hero-video {
+    object-position: center center !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .lux-home-hero-content {
+    display: grid !important;
+    grid-template-rows: 1fr auto auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    top: 0 !important;
+    margin: 0 auto !important;
+    padding: 0 var(--lux-edge) !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .lux-home-hero-mark { display: none !important; }
+  .lux-home-hero-content h1 {
+    grid-area: 1 / 1 / 3;
+    align-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: end;
+    gap: 0 .2em;
+    min-height: calc(var(--campaign-height) - var(--hero-actions));
+    margin: 0 !important;
+    padding: 0 !important;
+    font: 500 36px/1.2 var(--lux-sans) !important;
+    letter-spacing: .018em !important;
+    color: #fff !important;
+    text-shadow: 0 1px 5px #0004;
+  }
+  html[lang^="zh"] .lux-home-hero-content h1 { letter-spacing: .035em !important; }
+  .lux-home-hero-content h1 br { display: none; }
+  .lux-home-hero-content h1 .lux-hero-brand-name {
+    position:absolute !important; width:1px !important; height:1px !important;
+    overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+  }
+  .lux-home-hero-content h1 .text-secondary {
+    font: inherit !important;
+    letter-spacing: inherit !important;
+    color: #fff !important;
+  }
+  .lux-home-hero-actions {
+    grid-area: 3 / 1;
+    display: flex !important;
+    height: var(--hero-actions);
+    align-items: flex-start !important;
+    justify-content: center;
+    padding-top: 22px;
+    gap: 16px !important;
+  }
+  .lux-home-hero-content > .lux-page-intro { grid-area: 4 / 1; }
+  .lux-home-hero-content .lux-hero-support {
+    grid-area: 4 / 1;
+    margin: 0 auto !important;
+    padding: 50px 0 14px !important;
+    max-width: 760px !important;
+    font: 400 15px/1.8 var(--lux-sans) !important;
+    color: var(--lux-muted) !important;
+    text-wrap: balance;
+  }
+  .lux-home-page .lux-home-exhibitions {
+    margin: 0 !important;
+    padding: 42px 0 !important;
+    background: var(--lux-paper) !important;
+  }
+  .lux-home-exhibitions-set { gap: 2px !important; padding-right: 2px !important; }
+  .lux-home-exhibition-card { width: clamp(240px, 25vw, 470px) !important; background: transparent !important; }
+  .lux-home-exhibition-card img { aspect-ratio: 1.25 !important; }
+  .lux-home-exhibition-card > span {
+    display: grid; align-content: start; gap: 6px !important;
+    min-height: 0 !important; text-align: left !important;
+    padding: 16px max(24px, var(--lux-edge)) !important;
+  }
+  .lux-home-exhibition-card strong { font: 500 15px/1.4 var(--lux-sans) !important; }
+  .lux-home-exhibition-card time { font: 400 12px/1.4 var(--lux-sans) !important; }
+  .lux-home-services, #selected-products {
+    padding: clamp(60px, 6vw, 104px) 0 !important;
+    max-width: none !important; width: 100% !important;
+    background: var(--lux-paper) !important;
+  }
+  .lux-home-services-inner { max-width: none !important; width: 100% !important; padding: 0 !important; }
+  .lux-home-services header, #selected-products > div:first-of-type {
+    margin: 0 auto 36px !important; padding: 0 20px !important;
+  }
+  .lux-home-page :is(.lux-home-services h2, #selected-products h2, .lux-home-topic-preview h2) {
+    font: 500 var(--lux-section-size,24px)/1.25 var(--lux-sans) !important;
+    letter-spacing: 0 !important;
+  }
+  .lux-home-services-grid, #selected-products > .grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+  }
+  .lux-home-service-card {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: auto 1fr !important;
+    min-width: 0 !important;
+    border: 0 !important;
+  }
+  .lux-home-service-card .material-symbols-outlined { display: none !important; }
+  .lux-home-service-card figure {
+    aspect-ratio: 9 / 10 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .lux-home-service-card > div { padding: 22px 18px !important; }
+  .lux-home-service-card h3 { font: 500 18px/1.3 var(--lux-sans) !important; margin: 0 0 8px !important; }
+  .lux-home-service-card p { font: 400 14px/1.6 var(--lux-sans) !important; margin: 0 auto !important; }
+  .lux-home-why-copy p { font: 400 15px/1.7 var(--lux-sans) !important; }
+  #selected-products::before, #selected-products::after,
+  #selected-products > .grid > .group::before { content: none !important; }
+  #selected-products > .grid > .group {
+    aspect-ratio: 4/5 !important; overflow: hidden !important;
+  }
+  #selected-products > .grid > .group > img,
+  #selected-products > .grid > .group > div:first-of-type {
+    clip-path: none !important; opacity: 1 !important;
+  }
+  #selected-products > .grid > .group > div:first-of-type {
+    background: linear-gradient(to top, #000d, #0009 34%, transparent 76%) !important;
+  }
+  #selected-products > .grid > .group > div:last-child > h3 { font-size: var(--lux-sub-size,20px) !important; }
+  #selected-products > .grid > .group > div:last-child > p { font-size: 14px !important; }
+  #selected-products .lux-core-shop {
+    clip-path: none !important; right: 18px !important; bottom: 18px !important;
+    width: 44px !important; height: 44px !important;
+    background: transparent !important; color: var(--lux-aqua) !important;
+    border: 0 !important;
+  }
+  #selected-products .lux-core-shop svg {
+    width: 24px !important; height: 24px !important; top: 50% !important; left: 50% !important;
+  }
+  .lux-home-brand-logos img { max-height: 52px !important; }
+  .lux-topic-preview-card figure { border-radius: 0 !important; }
+  @media (max-aspect-ratio: 4/3) {
+    .lux-home-hero .lux-hero-video { object-position: 85% center !important; }
+  }
+  @media (max-width: 767px) {
+    .lux-home-hero { --campaign-height: clamp(390px, min(76svh, 148vw), 620px); --hero-lift: clamp(32px, 6svh, 56px); }
+    .lux-home-hero-content h1 { font-size: clamp(19px, 5.8vw, 24px) !important; line-height: 1.35 !important; text-wrap: balance; }
+    .lux-home-hero-content h1 .lux-hero-brand-name { font-size: 11px !important; }
+    .lux-home-hero-content .lux-hero-support { padding: 36px 2px 0 !important; font-size: 14px !important; }
+    .lux-home-hero-actions .lux-home-hero-action { font-size: 14px !important; }
+  }
+  /* In landscape the normal minimum film height can exceed the viewport. */
+  @media (max-height: 480px) {
+    .lux-home-hero {
+      --campaign-height: 100svh;
+      --hero-actions: calc(66px + max(var(--hero-lift), var(--campaign-reserve, 0px)));
+    }
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero { --campaign-reserve: min(46svh, 198px); }
+    .lux-home-hero-content h1 { font-size: clamp(21px, 6vw, 28px) !important; }
+    .lux-home-hero-actions { padding-top: 12px; }
+  }
+  .lux-home-hero:has(.lux-hero-photo) {
+    /* Only raise the caption by the part of the banner inside the photo. */
+    --overlap: max(0px, var(--campaign-reserve, 0px) + var(--campaign-height) - 100svh);
+    --hero-actions: max(min(var(--campaign-height) * .18, 168px), 72px + var(--overlap));
+  }
+  @media (max-width: 480px) {
+    /* Use the actual banner height. The chat control's provisional 46svh
+       safety margin would shift the hero twice while consent loads. */
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero:has(.lux-hero-photo) {
+      --campaign-reserve: calc(var(--lux-cookie-height, 0px) + var(--lux-corner-size, 44px) + 38px);
+    }
+  }
+
+  /* On short phones fit the photo and caption above the measured banner.
+     Keep the floating chat control beside the links instead of lifting both. */
+  @media (max-width: 640px) and (max-height: 760px) and (orientation: portrait) {
+    @media (max-height: 480px) {
+      .lux-home-hero:has(.lux-hero-photo) { --campaign-height: 82svh; }
+    }
+    body.lux-home-page:has(> .lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero:has(.lux-hero-photo) {
+      --campaign-height: min(76svh, 148vw, 100svh - var(--lux-cookie-height, 0px) - 16px);
+      --hero-actions: 70px;
+      & .lux-home-hero-actions { padding-top: 10px; }
+      @media (max-width: 480px) {
+        & .lux-home-hero-actions {
+          --home-pair-width: min(164px, 50vw - 48px);
+          padding-left: 56px;
+          flex-wrap: nowrap !important;
+        }
+      }
+      @media (max-height: 540px) {
+        --hero-actions: 58px;
+        --lux-text-title: var(--lux-text-subhead);
+        & .lux-home-hero-actions { padding-top: 4px; }
+      }
+    }
+  }
+}
+
+/* A shallow landscape viewport has room for the title beside the meal. */
+@media (max-width: 1024px) and (max-height: 640px) and (orientation: landscape) {
+  body.lux-home-page:has(> .lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-home-hero:has(.lux-hero-photo) {
+    --campaign-height: min(90svh, 100svh - var(--lux-cookie-height, 0px) - 24px);
+    --hero-actions: max(66px, var(--campaign-height) * .5 - 50px);
+    & > .absolute { background: #271e16; }
+    & .lux-hero-photo {
+      width: 56%;
+      mask-image: linear-gradient(to right, #000 73%, transparent);
+    }
+    & .lux-hero-photo img { min-height: 0; object-position: 44% 38%; }
+    & .lux-home-hero-content h1, & .lux-home-hero-actions {
+      width: 49%;
+      justify-self: end;
+    }
+    @media (max-width: 560px) {
+      --lux-text-title: var(--lux-text-subhead);
+    }
+    & .lux-home-hero-actions {
+      --home-pair-width: min(164px, 23vw - 5px);
+      padding-top: 10px;
+      flex-wrap: nowrap !important;
+      /* Keep the introduction below the banner until the visitor scrolls. */
+      margin-bottom: var(--lux-cookie-height, 0px);
+    }
+  }
+}
+
+/* Keep both consent choices in reach, including while the phone is rotated. */
+@media (max-width: 640px) and (max-height: 600px) and (orientation: portrait) {
+  body.lux-home-page:has(.lux-hero-photo) > .lux-cookie-banner {
+    padding: 8px 10px;
+    gap: 6px;
+    & .lux-cookie-actions button { padding-inline: 4px; }
+    @media (max-height: 540px) {
+      padding: 6px 8px;
+      gap: 4px;
+      --lux-text-description: 400 .8125rem/1.125rem var(--lux-sans);
+      & p { margin-bottom: 0; }
+    }
+  }
+}
+@media (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+  body.lux-home-page:has(.lux-hero-photo) > .lux-cookie-banner {
+    grid-template-columns: minmax(0, 1fr) clamp(154px, 29vw, 220px);
+    padding: 10px 14px;
+    gap: 12px;
+    & .lux-cookie-actions { grid-column: auto; grid-template-columns: 1fr; gap: 6px; }
+    & .lux-cookie-actions button { padding-inline: 4px; }
+  }
+}
+
+
+/* Keep the media frame independent of the copy below it. */
+@layer lux-studio {
+  .lux-home-hero .lux-hero-video-shade { background: linear-gradient(180deg,#0009,transparent 27% 40%,#0008 76%,#000a) !important; }
+  /* Both photo orientations fill the frame. Let the table run to the edges. */
+  .lux-home-hero .lux-hero-photo,
+  .lux-hero-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .lux-hero-photo img {
+    object-fit: cover;
+    object-position: center 60%;
+  }
+  /* Lower the focal point on wide screens and limit extra zoom near square. */
+  @media (orientation: landscape) {
+    .lux-home-hero .lux-hero-photo { overflow: hidden; }
+    .lux-hero-photo img { min-height: min(110%, 66vw); }
+  }
+  /* Keep the food in natural light. Shade only behind the navigation and copy. */
+  .lux-home-hero .lux-hero-photo + .lux-hero-video-shade {
+    background: linear-gradient(to bottom, #0004, transparent 20%,
+      transparent 60%, #0005) !important;
+  }
+  @media (max-height: 640px), (max-width: 480px) and (max-height: 760px), (min-width: 768px) and (max-width: 960px) {
+    body:has(.lux-cookie-banner:not([hidden])):not(:has(> .lux-welcome[open])) .lux-hero-photo + .lux-hero-video-shade {
+      background: linear-gradient(to bottom, #0004, transparent 18%,
+        transparent calc(80% - var(--hero-actions)), #0009 calc(100% - var(--hero-actions) - 12px), #0005) !important;
+    }
+  }
+  .lux-home-hero-content .lux-hero-support { padding-top: 46px !important; max-width: 720px !important; color: #222 !important; }
+  .lux-home-service-card > div { align-items: flex-start !important; text-align: left !important; padding: 22px clamp(20px,2vw,36px) 28px !important; }
+  .lux-home-service-card h3 { color: #111 !important; font-size: 16px !important; }
+  .lux-home-service-card p { margin: 0 !important; text-align: left !important; }
+  .lux-home-service-card:is(:hover,:focus-visible) h3 { color: var(--lux-tiffany) !important; }
+  .lux-home-services-grid, #selected-products > .grid {
+    padding-inline: var(--lux-edge) !important;
+    gap: clamp(12px,1.4vw,24px) !important;
+  }
+  .lux-home-service-card figure { aspect-ratio: 4/5 !important; }
+  .lux-home-service-card > div { padding-inline: 0 !important; }
+  .lux-home-services header,.lux-home-selected-products > div:first-child {
+    text-align: center;
+  }
+  #selected-products .group > div:last-child :is(h3,p) { color: white !important; }
+  .lux-home-maison,.lux-home-market-system,.lux-home-project-banner,.lux-home-partnership-process {
+    --lux-ink: #fff; --lux-muted: #eee; --lux-line: #ffffff55; --lux-gold: var(--lux-champagne); --lux-tiffany: var(--lux-aqua);
+    --lux-action-ink: white; --lux-action-link: white; --lux-action-edge: #fff;
+    background-color: #151515 !important;
+  }
+  .lux-home-partnership-process li b { background: var(--lux-champagne) !important; color: #111 !important; }
+  .lux-home-exhibition-card > span { padding: 16px 18px 0 !important; }
+  .lux-home-testimonial-card, .lux-home-testimonial-card.is-dark { background: #f6f6f6 !important; color: #111 !important; }
+  .lux-home-testimonial-card.is-dark :is(p,strong,small,time) { color: #333 !important; }
+}
+
+@layer lux-studio {
+  .lux-home-service-card > div { padding-left: 8px !important; }
+  .lux-home-timeline .lux-home-timeline-steps article.is-active::after { color: var(--lux-gold) !important; }
+}

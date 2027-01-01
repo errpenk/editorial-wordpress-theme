@@ -1,0 +1,675 @@
+.lux-academy-news-hero {
+  box-sizing: border-box;
+  padding-block: 116px 72px;
+}
+.lux-academy-hero-description {
+  max-width: 720px;
+  margin-inline: auto;
+}
+.lux-academy-hero-description p {
+  margin: 0;
+}
+.lux-academy-hero-description p + p {
+  margin-top: 10px;
+}
+.lux-latest-event-carousel,
+.lux-latest-event-viewport,
+.lux-latest-event-track,
+.lux-latest-event-slide {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.lux-latest-event-viewport {
+  overflow: hidden;
+  clip-path: inset(0);
+  isolation: isolate;
+}
+.lux-latest-event-track {
+  gap: 0;
+}
+.lux-latest-event-slide[aria-hidden="true"] {
+  visibility: hidden;
+}
+@media (max-width: 680px) {
+  .lux-academy-news-hero {
+    min-height: 100svh;
+    padding-block: 128px 64px;
+  }
+  .lux-academy-hero-content {
+    padding-inline: 18px;
+  }
+  .lux-academy-hero-kicker {
+    margin-bottom: 18px;
+    letter-spacing: .16em;
+  }
+  .lux-academy-hero-description {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lux-academy-card .lux-reader-cta,
+  .lux-academy-card-copy > button {
+    transition: none;
+  }
+}
+.lux-cert-system-media {
+  margin: 0;
+}
+@media (min-width: 768px) {
+  #certification-system {
+    align-items: stretch;
+  }
+  #certification-system .lux-cert-system-media {
+    aspect-ratio: auto !important;
+  }
+}
+#certification-system h4 {
+  color: var(--lux-gold);
+}
+.lux-cert-network-story blockquote p,
+.lux-cert-results blockquote p,
+.lux-contact-results-main figcaption p,
+.lux-contact-results-grid blockquote p {
+  font-size: clamp(18px, 1.75vw, 24px) !important;
+  line-height: 1.45 !important;
+  font-style: italic !important;
+}
+.lux-cert-network-story footer,
+.lux-cert-results blockquote footer {
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+.lux-cert-network-story footer span,
+.lux-cert-results blockquote footer span {
+  font-size: 13px !important;
+}
+.lux-cert-network-story figure .lux-cert-quote-nav {
+  position: absolute;
+  z-index: 2;
+  right: 22px;
+  bottom: 22px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(10, 14, 14, .56);
+  backdrop-filter: blur(12px);
+}
+.lux-cert-network-story figure .lux-cert-quote-nav button {
+  width: 46px;
+  height: 46px;
+  border-color: rgba(255,255,255,.6);
+  background: rgba(255,255,255,.12);
+}
+.lux-cert-network-story figure .lux-cert-quote-nav button:hover,
+.lux-cert-network-story figure .lux-cert-quote-nav button:focus-visible {
+  background: var(--lux-aqua);
+  color: var(--lux-ui-black) !important;
+}
+.lux-cert-network-story figure .lux-cert-quote-nav span {
+  color: #fff;
+}
+@media (max-width: 640px) {
+  .lux-cert-network-story figure .lux-cert-quote-nav {
+    right: 12px;
+    bottom: 12px;
+  }
+  .lux-cert-network-story figure .lux-cert-quote-nav button {
+    width: 42px;
+    height: 42px;
+  }
+}
+.lux-academy-intro h2 {
+  color: var(--lux-gold);
+}
+html[lang^="en"] {
+  --lux-page-heading: "Nyght Serif";
+  --lux-en-display: "Nyght Serif";
+  --lux-en-heading: "Nyght Serif";
+  --lux-en-body: "Spectral";
+}
+html.lux-home-root[lang^="en"] {
+  --lux-page-heading: "Nyght Serif";
+  --lux-en-display: "Nyght Serif";
+  --lux-en-heading: "Nyght Serif";
+  --lux-en-body: "Spectral";
+}
+html[lang^="en"] body *:not(.material-symbols-outlined),
+html[lang^="en"] body *:not(.material-symbols-outlined)::before,
+html[lang^="en"] body *:not(.material-symbols-outlined)::after {
+  font-family: var(--lux-en-heading) !important;
+}
+html[lang^="en"] body,
+html[lang^="en"] :is(p, li, blockquote, figcaption, label, small, dt, dd, th, td, button, input, textarea, select, a, span:not(.material-symbols-outlined)) {
+  font-family: var(--lux-en-body) !important;
+}
+html[lang^="en"] :is(p, li, blockquote, figcaption, dt, dd) {
+  font-size: 18px !important;
+  line-height: 1.65 !important;
+}
+html[lang^="en"] body :is(h2, h3, h4, h5, h6, .font-headline, .font-headline-lg, .font-headline-lg-mobile, .font-headline-md, .font-headline-sm),
+html[lang^="en"] body :is(h2, h3, h4, h5, h6, .font-headline, .font-headline-lg, .font-headline-lg-mobile, .font-headline-md, .font-headline-sm) * {
+  font-family: var(--lux-en-heading) !important;
+  font-weight: 400 !important;
+}
+html[lang^="en"] body :is(h1, .font-display, .font-display-lg, .font-display-lg-mobile, #lux-reader-title, .lux-event-reader-intro h2),
+html[lang^="en"] body :is(h1, .font-display, .font-display-lg, .font-display-lg-mobile, #lux-reader-title, .lux-event-reader-intro h2) * {
+  font-family: var(--lux-en-display) !important;
+  font-weight: 400 !important;
+}
+html[lang^="en"] .lux-home-maison blockquote,
+html[lang^="en"] .lux-home-maison blockquote * {
+  font-family: var(--lux-en-heading) !important;
+  font-weight: 400 !important;
+}
+html[lang^="en"] .lux-reader-quote {
+  font-family: var(--lux-en-heading) !important;
+  font-style: italic;
+}
+@media (min-width: 1024px) {
+  .lux-gift-grid > .group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .lux-gift-grid > .group > div:first-child {
+    aspect-ratio: 4 / 5;
+  }
+  .lux-gift-grid > .group > div:last-child {
+    margin-top: auto;
+  }
+}
+.lux-product-recent-media {
+  cursor: pointer;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--lux-raised);
+}
+.lux-product-recent-media > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+}
+.lux-product-recent-media:hover > img,
+.lux-product-recent-card:focus-within .lux-product-recent-media > img {
+  transform: scale(1.025);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lux-product-recent-media > img { transition: none; }
+  .lux-product-recent-media:hover > img,
+  .lux-product-recent-card:focus-within .lux-product-recent-media > img { transform: none; }
+}
+.lux-home-market-system {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--lux-paper);
+  background-image: linear-gradient(rgba(5, 13, 13, .81), rgba(5, 13, 13, .89)), var(--lux-home-bg, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  color: #f7f3ea;
+}
+.lux-home-market-system > header {
+  border: 0;
+}
+.lux-home-market-system > header > span:first-child,
+.lux-home-market-system > header h2,
+.lux-home-market-system > header p,
+.lux-home-market-collage > .lux-home-market-stat,
+.lux-home-market-stat span,
+.lux-market-feature,
+.lux-home-market-features p {
+  color: #f7f3ea;
+}
+.lux-home-market-system > header p,
+.lux-home-market-stat span,
+.lux-home-market-features p {
+  color: rgba(247, 243, 234, .78);
+}
+.lux-home-market-system > header > span:first-child,
+.lux-home-market-features small {
+  color: var(--lux-tiffany);
+}
+.lux-home-market-collage,
+.lux-home-market-collage > .lux-home-market-stat,
+.lux-home-market-features,
+.lux-market-feature {
+  border: 0;
+}
+.lux-market-card-front > span {
+  border: 0;
+  background: rgba(129, 216, 208, 0.14);
+  color: var(--lux-tiffany);
+}
+.lux-market-feature:focus-visible {
+  outline-color: var(--lux-aqua);
+}
+.lux-home-services::after,
+.lux-home-services-inner::before,
+.lux-home-services-inner::after,
+#selected-products::before,
+#selected-products::after {
+  display: none;
+}
+#selected-products {
+  background: var(--lux-paper);
+}
+.lux-home-why {
+  background:
+    radial-gradient(circle at 88% 90%, transparent 0 190px, rgba(129, 216, 208, 0.07) 191px 192px, transparent 193px),
+    linear-gradient(145deg, transparent 0 72%, rgba(223, 193, 141, 0.055) 72.1% 72.25%, transparent 72.35%),
+    var(--lux-panel);
+}
+.lux-home-gifting {
+  background:
+    radial-gradient(circle at 88% 16%, transparent 0 118px, rgba(129, 216, 208, 0.12) 119px 120px, transparent 121px),
+    repeating-linear-gradient(90deg, transparent 0 84px, rgba(223, 193, 141, 0.025) 85px 86px),
+    var(--lux-paper);
+}
+.lux-home-gifting.is-media-ready {
+  background:
+    radial-gradient(circle at 88% 16%, transparent 0 118px, rgba(129, 216, 208, 0.12) 119px 120px, transparent 121px),
+    repeating-linear-gradient(90deg, transparent 0 84px, rgba(223, 193, 141, 0.025) 85px 86px),
+    linear-gradient(rgba(7, 7, 7, .78), rgba(7, 7, 7, .84));
+}
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined" !important;
+}
+html[lang] .material-symbols-outlined {
+  font-family: "Material Symbols Outlined" !important;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+.lux-channel-services header h3 { margin-bottom: 0; }
+.lux-event-detail-link:hover,
+.lux-event-detail-link:focus-visible {
+  color: var(--lux-tiffany) !important;
+  background: transparent !important;
+  border-color: currentColor !important;
+}
+html[lang^="en"] :is(#lux-reader-title, .lux-about-story .lux-reader-hero-copy h2) {
+  font-family: var(--lux-en-display) !important;
+  font-size: clamp(42px, 5vw, 72px) !important;
+  font-weight: 400 !important;
+  line-height: 1.04 !important;
+}
+html[lang^="en"] :is(
+  .lux-home-maison-head > div > span:first-child,
+  .lux-selected-products-kicker,
+  .lux-home-services header > span,
+  .lux-home-editorial-kicker,
+  .lux-home-why-copy > span,
+  .lux-home-gifting .lux-action-copy
+) {
+  font-family: var(--lux-en-body) !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+  letter-spacing: .28em !important;
+}
+html[lang^="en"] #selected-products .lux-selected-products-kicker,
+html[lang^="en"] #gifting-editorial .lux-home-editorial-kicker {
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+html[lang^="en"] #gifting-editorial .lux-action-copy {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px !important;
+  line-height: 27px !important;
+  font-weight: 700 !important;
+  letter-spacing: .3em !important;
+  white-space: nowrap;
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+}
+html[lang^="zh"] {
+  font-synthesis: none;
+}
+html[lang^="zh"] body *:not(.material-symbols-outlined)::before,
+html[lang^="zh"] body *:not(.material-symbols-outlined)::after {
+  font-family: inherit !important;
+}
+.lux-inline-arrow {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -.12em;
+}
+html[lang^="zh"] body,
+html[lang^="zh"] :is(p, li, blockquote, figcaption, label, small, dt, dd, th, td, button, input, textarea, select, a, span:not(.material-symbols-outlined)) {
+  font-family: var(--lux-zh-body) !important;
+}
+html[lang^="zh"] body :is(h1, h2, h3, h4, h5, h6, .zh-display-title, .font-display, .font-headline, .font-display-lg, .font-display-lg-mobile, .font-headline-lg, .font-headline-lg-mobile, .font-headline-md, .font-headline-sm, .lux-reader-related-grid strong),
+html[lang^="zh"] body :is(h1, h2, h3, h4, h5, h6, .zh-display-title, .font-display, .font-headline, .font-display-lg, .font-display-lg-mobile, .font-headline-lg, .font-headline-lg-mobile, .font-headline-md, .font-headline-sm, .lux-reader-related-grid strong) * {
+  font-family: var(--lux-zh-headline) !important;
+  font-weight: 700 !important;
+}
+html[lang^="zh"] .lux-home-maison blockquote,
+html[lang^="zh"] .lux-home-maison blockquote *,
+html[lang^="zh"] .lux-event-card-copy strong {
+  font-family: var(--lux-zh-headline) !important;
+  font-weight: 700 !important;
+}
+html[lang^="zh"] body p.lux-footprint-video-title {
+  font-family: var(--lux-zh-headline) !important;
+}
+html[lang^="en"] body p.lux-footprint-video-title {
+  font-family: var(--lux-en-heading) !important;
+  font-weight: 400 !important;
+}
+html[lang^="zh"] :is(p, li, blockquote, figcaption, dt, dd) {
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+}
+html[lang^="zh"] :is(#lux-reader-title, .lux-about-story .lux-reader-hero-copy h2) {
+  font-family: var(--lux-zh-headline) !important;
+  font-size: clamp(42px, 5vw, 72px) !important;
+  font-weight: 700 !important;
+  line-height: 1.12 !important;
+}
+html[lang] body p.lux-footprint-video-title {
+  font-size: clamp(30px, 5vw, 72px) !important;
+  line-height: 1.08 !important;
+}
+.lux-footprint-video-copy {
+  transform: translateY(-6%);
+}
+#selected-products > .grid > .group[role="link"] {
+  cursor: pointer;
+}
+#selected-products > .grid > .group[role="link"]:focus-visible {
+  outline: 2px solid var(--lux-tiffany);
+  outline-offset: 5px;
+}
+html[lang^="zh"] .lux-about-story .lux-reader-quote {
+  color: var(--lux-tiffany);
+  font-family: var(--lux-zh-headline) !important;
+  font-size: clamp(22px, 2.2vw, 32px) !important;
+  line-height: 1.3 !important;
+}
+html[lang^="en"] .lux-about-story .lux-reader-quote {
+  font-size: clamp(22px, 2.2vw, 32px) !important;
+  line-height: 1.3 !important;
+}
+#consumer-needs .lux-about-program-grid h3,
+#consumer-needs .lux-product-characteristics-note strong {
+  color: var(--lux-gold) !important;
+}
+#mission-objectives .lux-about-program-grid h3 {
+  color: var(--lux-gold) !important;
+}
+.lux-page-top-hero {
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: 100svh !important;
+  padding-block: 0 !important;
+}
+@media (min-width: 681px) {
+  .lux-page-top-hero {
+    height: 100svh !important;
+  }
+}
+.lux-page-hero-content {
+  position: relative;
+  z-index: 20;
+  width: min(100%, 1152px);
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 2.2vw, 32px) !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+  transform: none !important;
+}
+.lux-page-hero-content > .lux-hero-kicker {
+  margin: 0 !important;
+  font-weight: 700 !important;
+}
+.lux-page-hero-content > h1,
+.lux-page-hero-content > .lux-hero-support {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+.lux-page-hero-content > .lux-hero-support {
+  margin-inline: auto !important;
+  text-align: center !important;
+}
+.lux-page-hero-scroll {
+  position: absolute;
+  top: calc(100% + 44px);
+  left: 50%;
+  margin: 0 !important;
+  transform: translateX(-50%);
+}
+.lux-page-hero-meta {
+  position: absolute;
+  right: clamp(20px, 5vw, 80px);
+  bottom: 28px;
+  z-index: 20;
+}
+html[lang] .lux-reader-aside,
+html[lang] .lux-reader-pull p {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+[data-lux-caviar-controls] {
+  z-index: 100 !important;
+  overflow: visible !important;
+}
+.lux-sort-wrap,
+.lux-sort-menu {
+  z-index: 120 !important;
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  [data-lux-caviar-controls] { overflow: visible !important; }
+}
+html[lang] body #luxureat-china .lux-about-program-lead h2 {
+  font-size: clamp(34px, 4vw, 58px) !important;
+  line-height: 1.06 !important;
+}
+html[lang^="zh"] body #luxureat-china .lux-about-program-lead h2 {
+  font-family: var(--lux-zh-headline) !important;
+}
+html[lang^="en"] body #luxureat-china .lux-about-program-lead h2 {
+  font-family: "Nyght Serif" !important;
+  font-weight: 400 !important;
+}
+html[lang] .lux-recent-events-head > span {
+  font-size: 18px !important;
+}
+html[lang^="en"] .lux-recent-events-head > span { line-height: 1.65 !important; }
+html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; }
+@media (max-width: 767px) {
+  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] {
+    grid-template-columns: 112px minmax(0, 1fr);
+    min-height: 0;
+    gap: 0 !important;
+  }
+  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:first-child {
+    min-height: 150px;
+    height: 100%;
+    aspect-ratio: 1;
+  }
+  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:last-child {
+    padding: 12px;
+  }
+  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] h2 {
+    font-size: 18px !important;
+    line-height: 1.15 !important;
+  }
+  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] small.lux-product-registration-line {
+    display: none !important;
+  }
+  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:last-child > div:first-child {
+    flex-direction: column;
+  }
+  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:last-child > .mt-4 {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .lux-product-catalog[data-caviar-grid].is-list [data-caviar-item] > div:last-child > .mt-4 button {
+    min-height: 38px;
+    padding: 7px 8px !important;
+  }
+}
+.lux-standard-hero .lux-hero-support {
+  position: relative;
+  padding-bottom: 32px;
+  color: #fff !important;
+  font-size: 14px !important;
+  line-height: 1.72 !important;
+  text-align: center;
+}
+.lux-standard-hero .lux-hero-support::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 96px;
+  height: 1px;
+  transform: translateX(-50%);
+  background: var(--lux-champagne);
+}
+.lux-hero-tail .lux-page-hero-content {
+  --lux-hero-stem-height: clamp(96px, 12svh, 150px);
+  --lux-hero-stem-gap: 48px;
+  box-sizing: border-box;
+  padding-bottom: calc(var(--lux-hero-stem-gap) + var(--lux-hero-stem-height));
+}
+/* Draw in the reserved space below all hero content, including collection tabs. */
+.lux-hero-tail .lux-page-hero-content::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
+  left: 50%;
+  width: 1px;
+  height: var(--lux-hero-stem-height);
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, var(--lux-tiffany), rgba(129, 216, 208, 0));
+}
+@media (max-width: 680px) {
+  .lux-hero-tail .lux-page-hero-content {
+    --lux-hero-stem-gap: clamp(24px, 5svh, 48px);
+    --lux-hero-stem-height: clamp(60px, 11svh, 96px);
+    /* Keep long introductions below the fixed navigation on short screens. */
+    padding-top: 96px;
+  }
+}
+.lux-journal-season .lux-reader-media[data-reader-open] { cursor: pointer; }
+.lux-product-catalog:not(.is-list),
+.lux-product-catalog.is-list {
+  gap: 18px !important;
+  border: 0 !important;
+}
+.lux-product-catalog [data-caviar-item],
+.lux-product-catalog [data-caviar-item] > div:first-child {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.lux-product-catalog .is-catalog-only > div:last-child > div:last-child {
+  width: 100%;
+}
+.lux-product-registration-line {
+  color: var(--lux-tiffany) !important;
+}
+.lux-product-registration-line strong,
+.lux-product-registration-line b {
+  color: var(--lux-gold);
+}
+.lux-product-registration-line b {
+  margin-inline: .65em;
+}
+.lux-product-registration-line span {
+  color: var(--lux-tiffany);
+}
+.lux-product-card-description { min-height: 0; }
+.lux-product-detail .lux-product-summary > span {
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+}
+.lux-product-detail .lux-product-specs.has-label-details span {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+.lux-product-summary {
+  min-width: 0;
+}
+.lux-product-summary :is(h1, h2),
+.lux-product-summary p,
+.lux-product-summary > .lux-product-price {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.lux-product-summary > .lux-product-price {
+  color: var(--lux-gold) !important;
+}
+html[lang] body .lux-product-price.is-inquiry {
+  color: var(--lux-gold) !important;
+  font: 700 var(--lux-product-title-size, 30px)/1.3 var(--lux-page-heading) !important;
+  letter-spacing: 0;
+  white-space: normal;
+}
+.is-test-price {
+  color: var(--lux-gold) !important;
+}
+.lux-product-recent-card > .is-test-price {
+  font-size: clamp(20px, 1.5vw, 26px) !important;
+  line-height: 1.2 !important;
+  font-weight: 700 !important;
+}
+html[lang] body .lux-cert-network-story footer *,
+html[lang] body .lux-cert-results blockquote footer * {
+  font-family: inherit !important;
+}
+html[lang] body .leaflet-control-attribution,
+html[lang] body .leaflet-control-attribution * {
+  font-family: var(--lux-zh-body, var(--lux-en-body)) !important;
+}
+html[lang] body .lux-hero-kicker {
+  font-size: 14px !important;
+}
+html[lang] body .lux-hero-support {
+  font-size: 18px !important;
+}
+@media (min-width: 768px) {
+  .lux-product-hero {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  }
+}
+@media (min-width: 901px) {
+  .lux-cert-network-story {
+    height: 560px;
+    min-height: 0;
+  }
+  .lux-cert-network-story > blockquote,
+  .lux-cert-network-story > figure {
+    height: 100%;
+    min-height: 0;
+  }
+  .lux-cert-network-story figure [data-cert-quote-image] {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+@media (min-width: 1000px) {
+  html[lang^="zh"] body.lux-academy-page .lux-academy-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 500px);
+    column-gap: 88px;
+  }
+  html[lang^="zh"] body.lux-academy-page .lux-academy-intro h2 {
+    font-size: clamp(52px, 4.6vw, 64px) !important;
+    white-space: nowrap;
+  }
+}

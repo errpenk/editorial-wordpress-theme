@@ -1,0 +1,118 @@
+@layer lux-spacing {
+  .lux-page-hero-subtitle > p + p { padding-top: var(--lux-caption-gap) !important; }
+  .lux-academy-intro, .lux-contact-left { row-gap: var(--lux-title-gap) !important; }
+  .lux-promo-banner > .relative {
+    row-gap: var(--lux-action-gap) !important;
+    & > :is(h2,h3,.lux-page-hero-subtitle,a) { margin-block: 0 !important; }
+  }
+  .lux-promo-banner > .relative > .lux-page-hero-subtitle { width: 100%; text-align: center; }
+  .lux-academy-card { row-gap: var(--lux-picture-gap) !important; }
+  .lux-academy-card-copy { padding-top: 0 !important; }
+  .lux-promo-banner { padding-block: var(--lux-section-space) !important; }
+  .lux-academy-card-copy h2 + p { margin-top: var(--lux-caption-gap) !important; }
+  @media (max-width: 767px) {
+    .lux-academy-card-copy { padding-inline: 0 !important; }
+  }
+}
+
+/* Space normal-flow content only. Covers, controls over artwork, product
+   purchase panels and horizontal rails keep their own geometry. */
+@layer lux-spacing.sections {
+  /* Keep the same centre line from heading through lead to actions. */
+  :is(.lux-about-program-lead, .lux-brand-promise-copy, .lux-olive-recipe-editorial > header,
+      .lux-recipe-theme > header, .lux-gallery-event-heading, .lux-cert-network, .lux-cert-results,
+      .lux-cert-leadership, .lux-cert-partnership-gallery-shell, .lux-partnership-cases-head,
+      .lux-channel-services, .lux-importer-invite-head, .lux-collab-mosaic-lead, .lux-quote-copy,
+      .lux-ms-cta, .lux-new-copy, .lux-new-space, .lux-new-features,
+      #featured, #italian-flavor-recipes, #quality-system, #responsible-trade, #certification-system,
+      #market-consultation, #project-inquiry, #global-footprint, .lux-vision-page) h2:has(+ :is(p,span,div,blockquote)),
+  .lux-channel-services > header h3, .lux-chef-advice-slide h3 {
+    margin-bottom: var(--lux-title-gap) !important;
+    & + :is(p,span,div,blockquote) { margin-top: 0 !important; }
+  }
+  .lux-recipe-page .lux-promo-banner > .relative {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #featured .font-body-md:has(+ a), #private-label p:has(+ a),
+  #market-consultation .lux-ms-shell > p, .lux-vision-page .closing > p {
+    margin-bottom: var(--lux-action-gap) !important;
+    & + a { margin-top: 0 !important; }
+  }
+  .lux-recipe-jump-nav, .lux-recipe-theme-card .lux-reader-cta, .lux-olive-recipe-stories .lux-reader-cta {
+    margin-top: var(--lux-action-gap) !important;
+  }
+
+  /* Card copy shares the photograph's axis, including multi-line titles. */
+  :is(.lux-about-program-grid, .lux-brand-promise-card,
+      .lux-reader-card, .lux-recipe-theme-card, .lux-new-menu, .lux-new-categories, .lux-cert-principle,
+      .lux-cert-capability-grid, .lux-partnership-cases-grid, .lux-channel-service-grid,
+      .lux-gift-grid, .lux-ms-card, .lux-ms-process, .lux-vision-page) :is(h3,h4):has(+ p) {
+    margin-bottom: var(--lux-caption-gap) !important;
+    & + p { margin-top: 0 !important; }
+  }
+  .lux-reader-card > .lux-reader-media:has(+ h3) { margin-bottom: var(--lux-picture-gap) !important; }
+  .lux-news-grid .lux-event-card-copy {
+    padding-top: var(--lux-picture-gap) !important;
+    row-gap: var(--lux-caption-gap) !important;
+    & .lux-narrative-link { margin-top: calc(var(--lux-action-gap) - var(--lux-caption-gap)) !important; }
+  }
+  .lux-brand-promise-copy p + p { margin-top: var(--lux-picture-gap) !important; }
+
+  /* A single section owns the space at a shared boundary. */
+  .lux-partnership-cases, .lux-gift-catalogue-section, .lux-importer-invite, #inquiry,
+  .lux-market-services-page .lux-ms-section, .lux-market-services-page .lux-ms-cta,
+  .lux-vision-page :is(.experience-band,.commitment,.directions,.interview),
+  .lux-new-features, .lux-chef-advice {
+    padding-block: var(--lux-section-space) !important;
+  }
+  .lux-recipe-page main:not([data-text-kind]) > :is(.py-section-gap,.bg-surface-container-low,
+      .lux-olive-recipe-editorial,.lux-recipe-theme):not(.lux-promo-banner) {
+    padding-block: calc(var(--lux-section-space) / 2) !important;
+  }
+  .lux-recipe-page main #italian-flavor-recipes { padding-top: 0 !important; }
+  .lux-recipe-page #italian-flavor-recipes p + p { margin-top: var(--lux-title-gap) !important; }
+
+  .lux-ms-heading > div + .lux-ms-lead {
+    margin-top: var(--lux-title-gap) !important;
+  }
+  .lux-ms-heading > div > h3:has(+ .lux-ms-lead) { margin-bottom: var(--lux-title-gap) !important; }
+  .lux-collab-mosaic-lead > div { text-align: center; min-width: 0; }
+  .lux-gift-grid h4 + p { margin-bottom: var(--lux-action-gap) !important; }
+  #core-services .lux-card-photo { row-gap: var(--lux-caption-gap) !important; }
+  #quality-system { padding-inline: var(--lux-media-space) !important; }
+  #quality-system .lux-card-photo {
+    padding: var(--lux-picture-gap) !important;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #quality-system .lux-card-photo h3 { margin-bottom: var(--lux-caption-gap) !important; }
+  .lux-cert-network > header, .lux-cert-results > header { margin-bottom: var(--lux-media-space) !important; }
+  .lux-vision-page :is(#heritage,#commitment,.closing), #global-footprint { padding-top: var(--lux-section-space) !important; }
+  .lux-vision-page :is(.hero,.principles,#commitment), .lux-new-menu { padding-bottom: var(--lux-section-space) !important; }
+  .lux-cert-leadership, #seasonal-notes, #responsible-trade, #quality-system, #certification-system {
+    margin-bottom: var(--lux-section-space) !important;
+  }
+  #responsible-trade, #certification-system, .lux-cert-capability { row-gap: var(--lux-media-space) !important; }
+  #quality-system, .lux-cert-partnership-gallery { padding-block: var(--lux-media-space) !important; }
+  .lux-cert-partnership-gallery { margin-top: var(--lux-section-space) !important; }
+  .lux-cert-network, .lux-cert-results { padding-top: var(--lux-section-space) !important; }
+  .lux-gallery-archive > section + section { margin-top: var(--lux-section-space) !important; }
+
+  @media (max-width: 767px) {
+    .lux-cert-network, .lux-cert-results, .lux-cert-partnership-gallery, .lux-partnership-cases,
+    .lux-gift-catalogue-section, #featured, #brand-promise, #consumer-needs, .lux-new-editorial-intro,
+    .lux-new-features header, .lux-recipe-page main > :is(.py-section-gap,.bg-surface-container-low):not(.lux-promo-banner) {
+      padding-inline: var(--lux-copy-edge) !important;
+    }
+    .lux-collab-mosaic-lead { flex-direction: column; align-items: center; gap: var(--lux-picture-gap); }
+    .lux-collab-mosaic-lead p { margin-inline: auto; }
+    #quality-system { padding-inline: 0 !important; }
+    #quality-system .lux-card-photo { padding: var(--lux-picture-gap) var(--lux-caption-gap) !important; }
+    .lux-brand-promise-copy, .lux-partnership-cases-head { padding-inline: 0 !important; }
+    .lux-news-grid .lux-event-card-copy { padding-inline: 0 !important; }
+    .lux-vision-page .cooperation-banner { padding-block: var(--lux-section-space) !important; }
+    .lux-contact-left h2 { padding-top: var(--lux-media-space) !important; }
+  }
+}

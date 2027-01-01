@@ -209,7 +209,6 @@ html[lang="en"] .lux-ms-cta p { font-family: var(--lux-en-body); }
 }
 @media (max-width: 640px) {
   .lux-ms-hero { min-height: 680px; }
-  .lux-ms-hero-market .lux-ms-hero-media { background-position: 58% center; }
   .lux-ms-shell,
   .lux-ms-section.is-muted > .lux-ms-shell,
   .lux-ms-section.is-light > .lux-ms-shell { width: min(100% - 32px, 1400px); }

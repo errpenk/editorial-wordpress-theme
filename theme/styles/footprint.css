@@ -1,0 +1,298 @@
+.lux-footprint-card {
+  --lux-footprint-detail-size: var(--lux-type-body-sm, 13px);
+  min-height: 160px;
+  transition: transform .28s ease, border-color .28s ease, background .28s ease;
+  transform-origin: center;
+}
+.lux-footprint-card > p:not(.lux-footprint-role),
+.lux-footprint-card > a {
+  font-size: var(--lux-footprint-detail-size) !important;
+  line-height: 1.5 !important;
+}
+.lux-footprint-card:hover,
+.lux-footprint-card:focus-within {
+  transform: scale(1.025);
+  border-color: rgba(129, 216, 208, 0.34);
+  background: rgba(24, 24, 24, .58);
+}
+.lux-footprint-stage [data-footprint-bg] {
+  opacity: .48;
+  filter: saturate(.72) brightness(.92);
+  transition: opacity .55s ease, filter .55s ease, transform .8s ease;
+}
+.lux-footprint-stage:has(.lux-footprint-card:hover) [data-footprint-bg],
+.lux-footprint-stage:has(.lux-footprint-card:focus-within) [data-footprint-bg] {
+  opacity: .66;
+  filter: saturate(.92) brightness(1.06);
+  transform: scale(1.025);
+}
+#global-footprint {
+  padding-bottom: 0 !important;
+  background: var(--lux-paper) !important;
+}
+.lux-footprint-video-strip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(260px, 38vw, 520px);
+  background: var(--lux-paper);
+}
+.lux-footprint-video-strip .lux-about-program-media {
+  filter: saturate(.86) brightness(.96);
+}
+.lux-footprint-video-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--lux-paper) 0%, rgba(7, 7, 7, .52) 20%, rgba(7, 7, 7, .30) 52%, rgba(7, 7, 7, .54) 80%, var(--lux-paper) 100%);
+}
+.lux-footprint-video-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(18px, 2.4vw, 30px);
+  padding: 28px 24px;
+  text-align: center;
+}
+.lux-footprint-video-logo {
+  width: clamp(76px, 8vw, 116px);
+  height: auto;
+  filter: invert(1) brightness(1.35);
+}
+.lux-footprint-video-title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--lux-page-heading);
+  font-size: clamp(30px, 4.8vw, 72px) !important;
+  font-weight: 700;
+  line-height: 1.08 !important;
+  letter-spacing: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.lux-footprint-heading,
+.lux-footprint-card summary {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.lux-footprint-card summary::-webkit-details-marker { display: none; }
+.lux-footprint-icon { font-size: 34px; }
+.lux-country-icon {
+  width: 34px;
+  height: 34px;
+  color: var(--lux-tiffany);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lux-footprint-heading strong,
+.lux-footprint-card summary strong {
+  color: var(--lux-ink);
+  font: 400 28px/1.15 var(--lux-page-heading);
+}
+.lux-footprint-heading small,
+.lux-footprint-card summary small {
+  color: var(--lux-tiffany);
+  font: 700 11px/1.4 var(--lux-page-heading);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.lux-footprint-card p,
+.lux-footprint-card a {
+  margin: 12px 0 0;
+  display: block;
+  color: var(--lux-muted);
+  font: 400 13px/1.55 var(--lux-page-heading);
+}
+.lux-footprint-card .lux-footprint-role {
+  display: flex;
+  align-items: center;
+  min-height: 62px;
+  margin-top: 16px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(157, 245, 236, .7);
+  color: var(--lux-ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.lux-footprint-card .lux-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lux-footprint-card .lux-inline-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--lux-tiffany);
+}
+.lux-footprint-card a:hover { color: var(--lux-tiffany); }
+.lux-dark-photo-block {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--lux-panel);
+}
+.lux-hero-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  filter: grayscale(.28) contrast(1.06) brightness(.78);
+  transform: scale(1.015);
+}
+.lux-hero-video-shade {
+  background:
+    linear-gradient(to bottom, rgba(19,19,19,.76), rgba(19,19,19,.34) 42%, rgba(19,19,19,.88)),
+    rgba(0,0,0,.26);
+}
+.lux-full-bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+}
+.lux-dark-photo-block > *:not(.lux-dark-photo-bg) {
+  position: relative;
+  z-index: 1;
+}
+.lux-dark-photo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: .32;
+  filter: grayscale(1) contrast(1.06);
+  transform: scale(1.03);
+  transition: opacity .45s ease, transform .7s ease;
+}
+.lux-dark-photo-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(to bottom, var(--lux-paper) 0%, rgba(19,19,19,.42) 18%, rgba(19,19,19,.58) 64%, var(--lux-paper) 100%),
+    rgba(0,0,0,.36);
+}
+.lux-dark-photo-block:hover .lux-dark-photo-bg {
+  opacity: .44;
+  transform: scale(1.06);
+}
+.lux-bright-photo .lux-dark-photo-bg {
+  opacity: .62;
+  filter: grayscale(.75) brightness(1.16) contrast(1.04);
+}
+.lux-bright-photo.lux-photo-fade-bottom::after {
+  background:
+    linear-gradient(to bottom, var(--lux-paper) 0%, rgba(19,19,19,.2) 16%, rgba(19,19,19,.32) 56%, rgba(19,19,19,.78) 86%, var(--lux-paper) 100%),
+    rgba(0,0,0,.2);
+}
+.lux-products-main > .lux-dark-photo-block.lux-photo-fade-bottom::after {
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, rgba(19,19,19,.78) 0%, rgba(19,19,19,.28) 18%, rgba(19,19,19,.5) 58%, var(--lux-paper) 86%, var(--lux-paper) 100%),
+    rgba(0,0,0,.28);
+}
+.lux-products-main > .lux-dark-photo-block > *:not(.lux-dark-photo-bg) {
+  z-index: 2;
+}
+.lux-products-main > .lux-dark-photo-block > .lux-dark-photo-bg,
+.lux-products-main > .lux-dark-photo-block:hover > .lux-dark-photo-bg {
+  transform: none;
+}
+.lux-photo-fade-bottom::after {
+  background:
+    linear-gradient(to bottom, var(--lux-paper) 0%, rgba(19,19,19,.34) 16%, rgba(19,19,19,.48) 56%, rgba(19,19,19,.9) 86%, var(--lux-paper) 100%),
+    rgba(0,0,0,.38);
+}
+.lux-dark-photo-block.lux-photo-fade-bottom {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+.lux-dark-photo-block.lux-photo-fade-bottom + section {
+  border-top-color: transparent !important;
+}
+.lux-hero-fade-both {
+  background: linear-gradient(to bottom, var(--lux-paper) 0%, rgba(19,19,19,.84) 8%, rgba(19,19,19,.34) 24%, rgba(19,19,19,.42) 66%, rgba(19,19,19,.88) 90%, var(--lux-paper) 100%) !important;
+}
+.lux-gifting-hero .lux-hero-fade-both {
+  background: linear-gradient(to bottom, var(--lux-paper) 0%, rgba(19,19,19,.84) 8%, rgba(19,19,19,.34) 24%, rgba(19,19,19,.42) 66%, rgba(0,0,0,.88) 90%, #000 100%) !important;
+}
+section:has(.lux-hero-fade-both),
+header:has(.lux-hero-fade-both) {
+  border-bottom-color: transparent !important;
+}
+.hero-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 72%, transparent 100%) !important;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 72%, transparent 100%) !important;
+}
+.lux-card-photo {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--lux-panel);
+}
+.lux-card-photo > * {
+  position: relative;
+  z-index: 1;
+}
+.lux-card-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--lux-card-bg) center / cover;
+  opacity: .2;
+  filter: grayscale(1) contrast(1.08);
+  transform: scale(1.03);
+  transition: opacity .35s ease, transform .7s ease;
+}
+.lux-card-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0,0,0,.58);
+}
+.lux-card-photo:hover::before {
+  opacity: .34;
+  transform: scale(1.07);
+}
+.lux-card-photo-one { --lux-card-bg: var(--lux-bg-food-safety, none); }
+.lux-card-photo-two { --lux-card-bg: var(--lux-bg-retail-standards, none); }
+.lux-muted-block {
+  background: var(--lux-panel) !important;
+}
+.lux-muted-block .lux-card-photo {
+  background: rgba(32, 31, 29, .22) !important;
+}
+.lux-muted-block .lux-card-photo::after {
+  background: rgba(0, 0, 0, .42);
+}
+.lux-cert-system-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--lux-panel) !important;
+}
+.lux-cert-system-block > div:not(.lux-cert-system-overlay) {
+  position: relative;
+  z-index: 2;
+}
+.lux-cert-system-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(0, 0, 0, .68);
+}

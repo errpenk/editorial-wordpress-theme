@@ -1,0 +1,402 @@
+/* Only the copy moves on first paint. Leave the film, masthead and scroll
+   anchors in place, including the reserved height for cookie consent. */
+@keyframes lux-campaign-enter {
+  from { opacity: .16; translate: 0 14px; }
+  to { opacity: 1; translate: none; }
+}
+@keyframes lux-campaign-leave {
+  from { opacity: 1; translate: none; }
+  to { opacity: .12; translate: 0 -12px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .lux-home-hero-content > h1, .lux-home-hero-actions,
+  :is(.lux-page-top-hero .lux-page-hero-content,.lux-gallery-hero-copy) > :is(h1,.lux-hero-support,.lux-page-hero-subtitle) {
+    --lux-intro-delay: 0s;
+    animation: lux-campaign-enter .62s cubic-bezier(.22,.61,.36,1) var(--lux-intro-delay) backwards;
+  }
+  .lux-home-hero-actions,
+  :is(.lux-page-top-hero .lux-page-hero-content,.lux-gallery-hero-copy) > :is(.lux-hero-support,.lux-page-hero-subtitle) {
+    --lux-intro-delay: .1s;
+  }
+  /* The title's box reserves the entire campaign. Track its last line
+     against the masthead, not the top of the box. No JS scroll handler. */
+  @supports (animation-timeline: scroll(root)) and (animation-range: 1px 2px) {
+    @media (min-height: 540px) {
+      .lux-home-hero-content > h1, .lux-home-hero-actions {
+        --lux-pass: calc(var(--campaign-height) - var(--hero-actions) - var(--lux-bar));
+        animation: lux-campaign-enter .62s cubic-bezier(.22,.61,.36,1) var(--lux-intro-delay) backwards,
+                   lux-campaign-leave auto ease-in forwards;
+        animation-timeline: auto, scroll(root);
+        animation-range: normal, calc(var(--lux-pass) - 96px) var(--lux-pass);
+      }
+      .lux-home-hero-actions {
+        animation-range: normal, calc(var(--lux-pass) - 40px) calc(var(--lux-pass) + 52px);
+      }
+    }
+  }
+  .lux-home-hero-actions:focus-within { animation: none; }
+
+  /* The answer and the next question move together. Leave the native
+     disclosure intact where auto-size transitions are unavailable. */
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    :is(.lux-product-faq,.tc-faq,.lux-ms-faq) details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      block-size: 0;
+      opacity: 0;
+      transition: block-size .22s ease, opacity .15s ease, content-visibility .22s allow-discrete;
+    }
+    :is(.lux-product-faq,.tc-faq,.lux-ms-faq) details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+      transition: block-size .34s cubic-bezier(.22,.61,.36,1), opacity .24s .05s ease-out;
+    }
+  }
+  @supports not ((interpolate-size: allow-keywords) and selector(details::details-content)) {
+    @keyframes lux-answer-enter { from { opacity: 0; translate: 0 5px; } }
+    :is(.lux-product-faq,.tc-faq,.lux-ms-faq) details[open] > :not(summary) {
+      animation: lux-answer-enter .24s ease-out;
+    }
+  }
+
+  /* Keep the same travel on both sides of the visibility threshold. An
+     observer must never push a newly visible card back out of view. */
+  .lux-section-motion {
+    --lux-lift: 10px;
+    --lux-start-alpha: .22;
+    --lux-arrival: .52s;
+    --lux-zoom: none;
+  }
+  .lux-section-motion.is-section-block {
+    --lux-lift: 16px;
+    --lux-arrival: .62s;
+  }
+  .lux-section-motion.is-section-media {
+    --lux-lift: 0px;
+    --lux-start-alpha: .36;
+    --lux-arrival: .68s;
+  }
+  /* Crop the gentle zoom within an existing frame, never at the page edge. */
+  :is(.lux-elixir-intro figure a,.lux-gallery-card-media,.lux-reader-media,.heritage-mosaic figure,.founder-layout figure)
+    > img.lux-section-motion { --lux-zoom: 1.035; }
+  .lux-section-motion:not(.is-section-visible) {
+    opacity: var(--lux-start-alpha);
+    translate: 0 var(--lux-lift);
+    scale: var(--lux-zoom);
+    transition: none;
+  }
+  .lux-section-motion.is-section-above:not(.is-section-visible) {
+    translate: 0 calc(-.6 * var(--lux-lift));
+  }
+  .lux-section-motion.is-section-visible:not(.is-section-restored) {
+    transition: opacity var(--lux-arrival) ease-out var(--lux-reveal-delay,0ms),
+                translate var(--lux-arrival) cubic-bezier(.22,.61,.36,1) var(--lux-reveal-delay,0ms);
+  }
+  .lux-section-motion.is-section-media.is-section-visible:not(.is-section-restored) {
+    transition: opacity .55s ease-out var(--lux-reveal-delay,0ms),
+                scale .8s cubic-bezier(.22,.61,.36,1) var(--lux-reveal-delay,0ms),
+                transform .45s ease, filter .3s ease;
+  }
+  .lux-section-motion.is-section-visible.is-section-leaving {
+    opacity: .58;
+    transition: opacity .22s ease-out;
+  }
+  @media (max-width: 767px) {
+    .lux-section-motion:not(.is-section-media) {
+      --lux-lift: 7px;
+      --lux-start-alpha: .44;
+      --lux-arrival: .44s;
+    }
+  }
+  .lux-section-motion:is(:focus-within,:target),
+  :is(a,button):focus-visible .lux-section-motion {
+    opacity: 1 !important; translate: none !important; scale: none !important; transition: none !important;
+  }
+}
+.lux-product-nutrition small {
+  display: block;
+  margin-top: .4rem;
+  font-size: 12px !important;
+  line-height: 1.55;
+  opacity: .72;
+}
+
+/* Product facts keep short identifiers separate from longer technical information. */
+.lux-product-specs { align-items: start; }
+.lux-product-specs strong { overflow-wrap: anywhere; }
+.lux-product-specs > .lux-product-nutrition { grid-column: 1 / -1; }
+.lux-product-specs.is-elixir { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+.lux-product-specs.is-elixir strong { font: 400 18px/1.65 var(--lux-page-body); }
+.lux-product-summary-table { clear: both; margin-top: 40px; text-align: left; }
+.lux-product-summary-table h2, .lux-product-faq h2 { margin: 0 0 18px; }
+.lux-product-summary-table table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 16px/1.7 var(--lux-page-body); }
+.lux-product-summary-table th, .lux-product-summary-table td { padding: 14px 18px; border: 1px solid var(--lux-line); vertical-align: top; overflow-wrap: anywhere; }
+.lux-product-summary-table thead th { background: var(--lux-panel); color: var(--lux-gold); font-weight: 600; }
+.lux-product-summary-table th:first-child { width: 26%; }
+.lux-product-summary-table tbody th { background: var(--lux-panel); color: var(--lux-ink); font-weight: 600; }
+.lux-product-summary-table tbody td { background: var(--lux-panel); color: var(--lux-ink); }
+.lux-product-summary-table tbody tr:nth-child(even) td { background: var(--lux-raised); }
+.lux-product-summary-table td p { margin: 0 0 8px; font: inherit; }
+.lux-product-summary-table td p:last-child { margin-bottom: 0; }
+.lux-product-summary-table small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.5; }
+@media (max-width: 640px) {
+  .lux-product-specs.is-elixir { grid-template-columns: 1fr; gap: 22px; }
+  .lux-product-specs > .lux-product-nutrition { grid-column: auto; }
+  .lux-product-summary-table th, .lux-product-summary-table td { padding: 11px 10px; }
+  .lux-product-summary-table th:first-child { width: 29%; }
+}
+
+
+/* Table cells keep the same type at every breakpoint and in both reader layouts. */
+html[lang] body .lux-product-summary-table :is(table, th, td, p, span, li, a, strong, em) {
+  font-family: var(--lux-page-body) !important;
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+}
+html[lang] body .lux-product-summary-table small,
+html[lang] body .lux-product-summary-table small * { font-size: 12px !important; }
+.lux-product-summary-table,
+.lux-caviar-description > section.lux-product-summary-table { border-top: 0 !important; padding-top: 0; scroll-margin-top: 110px; }
+.lux-product-summary-table::before,
+.lux-product-summary-table::after,
+.lux-product-summary-table h2::before,
+.lux-product-summary-table h2::after { content: none !important; }
+.lux-product-summary-table h2 { border: 0 !important; }
+.lux-product-downloads { align-items: baseline; }
+.lux-product-downloads:has(> .lux-product-jumps) { width: 100%; }
+.lux-product-downloads > a:only-of-type { grid-column: 1 / -1; justify-self: start; }
+.lux-product-jumps {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: clamp(12px, 4%, 24px);
+  white-space: nowrap;
+  container: product-jumps / inline-size;
+}
+html[lang] body .lux-product-downloads .lux-product-jumps a span { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; }
+.lux-product-jumps a span:last-of-type { display: none; }
+@container product-jumps (width < 305px) {
+  html[lang] body .lux-product-jumps a.lux-content-link .lux-content-link-arrow { display: none !important; }
+}
+@container product-jumps (width < 440px) {
+  .lux-product-jumps a span:first-of-type { display: none; }
+  .lux-product-jumps a span:last-of-type { display: inline; }
+}
+@container product-jumps (width < 590px) {
+  .lux-product-jumps:lang(en) a span:first-of-type { display: none; }
+  .lux-product-jumps:lang(en) a span:last-of-type { display: inline; }
+}
+html[lang] body .lux-product-downloads a { min-width: 0; font-size: 16px !important; line-height: 1.5 !important; }
+/* Keep the availability action together, including its generated arrow. */
+html[lang] body .lux-caviar-empty a {
+  display: inline-block !important; width: max-content; max-width: 100%;
+  white-space: nowrap; color: var(--lux-tiffany) !important; border-color: currentColor;
+  transition: color .2s ease, border-color .2s ease;
+}
+html[lang] body .lux-caviar-empty a * { color: inherit !important; }
+html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: var(--lux-gold) !important; }
+:is(.lux-product-story, .lux-product-summary-block):has(+ .lux-product-summary-block) { padding-bottom: 32px; }
+.lux-product-summary-block { width: min(780px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 clamp(56px, 8vw, 110px); }
+.lux-product-summary-block:has(> .lux-product-summary-table) {
+  width: 100%; box-sizing: border-box; background: var(--lux-panel);
+  padding-inline: max(24px, (100% - 780px) / 2);
+}
+.lux-product-summary-block > .lux-product-summary-table { margin-top: 0; }
+.lux-product-summary-table { scroll-margin-top: 150px; }
+.lux-product-overview { position: relative; }
+@media screen {
+  .lux-product-overview.is-collapsed {
+    max-height: calc(var(--preview-height, 300px) + 88px);
+    overflow: hidden;
+    overflow: clip;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 88px), transparent 100%);
+    mask-image: linear-gradient(#000 calc(100% - 88px), transparent 100%);
+  }
+}
+.lux-product-overview-toggle {
+  display: grid; place-items: center; margin: 14px auto 0; padding: 0;
+  width: 46px; height: 46px; border: 1px solid rgba(129, 216, 208, .5); border-radius: 50%;
+  background: transparent; color: var(--lux-tiffany); cursor: pointer; overflow-anchor: none;
+}
+.lux-product-overview.is-collapsed + .lux-product-overview-toggle { margin-top: 0; }
+.lux-product-overview-toggle .lux-lucide {
+  width: 28px; height: 28px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.lux-product-overview-toggle[aria-expanded="true"] .lux-lucide { transform: rotate(180deg); }
+.lux-product-overview-toggle:is(:hover, :focus-visible) { border-color: currentColor; background: rgba(129, 216, 208, .1); }
+.lux-product-overview-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lux-product-overview-toggle .lux-lucide { transition: transform .18s ease; }
+}
+@media print {
+  .lux-product-overview-toggle { display: none; }
+}
+.lux-product-summary-table > .lux-product-label { margin: 32px 0 0; scroll-margin-top: 150px; }
+.lux-product-summary-block:has(> .lux-product-faq) {
+  --faq-inset: clamp(56px, 6vw, 80px);
+  --faq-row-padding: 16px;
+  width: 100%;
+  /* The last question or answer already contributes one inset and a border. */
+  padding-block: var(--faq-inset) calc(var(--faq-inset) - var(--faq-row-padding) - 1px);
+  background: var(--lux-panel);
+}
+.lux-product-faq {
+  width: min(780px, calc(100% - 48px)); margin-inline: auto;
+  text-align: left; scroll-margin-top: 150px; background: var(--lux-panel);
+}
+.lux-product-faq details { border-top: 1px solid var(--lux-line); }
+.lux-product-faq details:last-child { border-bottom: 1px solid var(--lux-line); }
+.lux-product-faq summary, .lux-product-faq details p { font: 400 16px/1.7 var(--lux-page-body); }
+.lux-product-faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: var(--faq-row-padding) 0; cursor: pointer; list-style: none;
+}
+.lux-product-faq details:not([open]) summary:is(:hover, :focus-visible),
+.lux-product-faq details:not([open]) summary:is(:hover, :focus-visible)::after { color: var(--lux-gold); }
+.lux-product-faq details[open] summary { color: var(--lux-tiffany); }
+.lux-product-faq summary::-webkit-details-marker { display: none; }
+.lux-product-faq summary::after {
+  content: ""; flex: none; width: 14px; height: 14px; color: var(--lux-tiffany);
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+              linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+}
+.lux-product-faq details[open] summary::after { background-size: 100% 1px, 0 0; }
+.lux-product-faq details p { margin: 0 0 var(--faq-row-padding); color: var(--lux-muted); }
+
+.lux-recipe-reader > .lux-cms-prose { padding-inline: calc(clamp(18px, 4vw, 56px) + 24px); text-align: left; }
+.lux-recipe-reader > .lux-cms-prose > :is(h2,h3,h4,p) { text-align: left !important; }
+.lux-recipe-reader > .lux-cms-prose > p { margin: 0 0 24px; }
+html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lux-further-reading { padding-top: 0; }
+@media (max-width: 840px) { .lux-recipe-reader > .lux-cms-prose { padding-inline: 24px; } }
+
+/* Moving an oversized layer also works where mobile fixed backgrounds do not. */
+.lux-mobile-parallax {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden;
+  background-attachment: scroll !important;
+}
+.lux-mobile-parallax > .lux-mobile-parallax-layer {
+  position: absolute;
+  inset: -80px 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: inherit;
+  background-position: inherit;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .lux-mobile-parallax-layer { display: none; }
+}
+
+/* A reading link to ordinary content has an in-flow dismissal at the destination. */
+.lux-content-dismiss {
+  position: fixed;
+  z-index: 9990;
+  top: calc(88px + env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid #fff9eb80;
+  border-radius: 24px;
+  color: var(--lux-ink);
+  background: var(--lux-panel);
+  cursor: pointer;
+}
+.lux-reader-open .lux-content-dismiss { display: none; }
+.lux-reader-header .lux-reader-back[hidden] { display: none !important; }
+
+.lux-academy-sidebar > label[for^="academy-search"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0;
+}
+.lux-academy-list { scroll-margin-block-start: 112px; }
+@media (min-width: 901px) {
+  .lux-academy-layout > :has(> .lux-blog-pager) {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-width: 0;
+  }
+  .lux-blog-pager.lux-pagination {
+    margin-top: auto;
+    padding-bottom: 0;
+  }
+  .lux-academy-sidebar {
+    top: calc(var(--lux-bar) + 32px);
+    position: sticky;
+    align-self: start;
+    max-height: calc(100vh - var(--lux-bar) - 64px);
+    max-height: calc(100dvh - var(--lux-bar) - 64px);
+    display: flex;
+    flex-direction: column;
+  }
+  .lux-academy-sidebar .lux-academy-search { flex: none; }
+  .lux-academy-sidebar .lux-academy-latest:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    margin: clamp(24px, 4.5vh, 48px) 0 0;
+    min-height: 0;
+  }
+  .lux-blog-viewport { min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
+  .lux-academy-layout { min-height: calc(100dvh - 210px); }
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .lux-blog-page a.lux-reader-card { grid-template-columns: 72px minmax(0,1fr); padding-block: 12px; }
+}
+@media (min-width: 901px) and (max-height: 500px) {
+  .lux-academy-sidebar { overflow-y: auto; display: block; }
+}
+
+html[lang] body #lux-product-title .lux-quantity {
+  white-space: nowrap;
+  font: inherit !important;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+@media (max-width: 680px) {
+  html[lang] body .lux-page-hero-content h1.zh-display-title {
+    font-size: clamp(2rem, 11.6vw, 3rem) !important;
+    line-height: 1.17 !important;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    margin-bottom: 1rem !important;
+  }
+  html[lang^="en"] body .lux-page-hero-content h1.zh-display-title {
+    font-size: clamp(1.875rem, 10.2vw, 2.75rem) !important;
+  }
+  html[lang^="zh"] body .lux-page-hero-content h1.zh-display-title:not(:has(br)) {
+    font-size: clamp(1.75rem, 9.35vw, 2.75rem) !important;
+  }
+  html[lang] body :is(.lux-reader-hero-copy,.lux-brand-news-sheet,.lux-reader-body,.lux-reader-layout)
+    :is(#lux-article-title,#lux-reader-title) {
+    font-size: clamp(1.875rem, 9.4vw, 2.5rem) !important;
+    line-height: 1.17 !important;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    margin-bottom: .75rem !important;
+  }
+  html[lang] body .lux-brand-news-sheet > header { margin-bottom: 1.5rem; }
+  html[lang] body .lux-product-summary #lux-product-title {
+    font-size: clamp(1.75rem, 8.6vw, 2.25rem) !important;
+    line-height: 1.18 !important;
+    text-wrap: balance;
+  }
+  html[lang] body .lux-contact-select-wrap select,
+  html[lang] body .lux-footer button,
+  html[lang] body button[data-footer-modal] { min-height: 44px !important; }
+  html[lang] body .lux-contact-select-wrap select { padding-right: 28px !important; }
+}
+html[lang] body :is(#lux-article-title,#lux-reader-title,.lux-directory-profile) .lux-heading-word {
+  font: inherit !important;
+  color: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}

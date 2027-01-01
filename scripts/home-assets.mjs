@@ -31,7 +31,7 @@ function keepBlogSelector(selector) {
   if (/^#(?:selected-products|product-catalogue|inquiry|mission-objectives|private-label|core-services)\b/.test(selector)) return false;
   const match = /^(?:(?:html[^ ]*|body)\s+)*(?:body)?\.lux-([\w-]+)/.exec(selector);
   if (match && outsideBlog.test(match[1])) return false;
-  if (!match || /^(?:academy-|blog-|journal-|reader-)/.test(match[1])) return true;
+  if (!match || match[1] === 'contact-action' || /^(?:academy-|blog-|journal-|reader-)/.test(match[1])) return true;
   return !page.test(match[1]) && !component.test(match[1]);
 }
 
@@ -96,31 +96,40 @@ function select(root, keep) {
   return copy;
 }
 
-export async function buildHomeAssets(dir) {
+// In the source theme, imports work directly in the browser. At build
+// time each module moves up one directory into its containing stylesheet.
+function combineStyles(file, folder) {
+  const directory = path.join(path.dirname(file), folder);
+  const modules = new Set(fs.readdirSync(directory).filter(name => name.endsWith('.css')));
+  const css = fs.readFileSync(file, 'utf8').replace(/^@import "([\w-]+)\/([\w-]+\.css)";$/gm, (_, dir, name) => {
+    if (dir !== folder || !modules.delete(name)) throw Error('Missing or repeated CSS module: ' + name);
+    return fs.readFileSync(path.join(directory, name), 'utf8').replaceAll('url("../', 'url("');
+  });
+  if (modules.size) throw Error('Unlisted CSS modules: ' + [...modules].join(', '));
+  return postcss.parse(css, {from:file});
+}
+
+export async function buildHomeAssets(dir, source) {
   const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
   const write = (file, content) => fs.writeFileSync(path.join(dir, file), content);
-  const css = ['tailwind-home', 'home-watermarks-lock', 'newsletter', 'home-editorial', 'integration', 'buttons'];
-  let full = '';
-  for (const name of css) {
-    const file = name === 'integration' ? 'integration.css' : 'assets/css/' + name + '.css';
-    const original = read(file).replaceAll('url("../vendor/', 'url("assets/vendor/');
-    const parsed = postcss.parse(original, {from:file});
-    const home = name === 'integration' || name === 'buttons' ? select(parsed, keepHomeSelector) : parsed;
-    full += compact(home);
-  }
-  if (/<\/style|url\(["']?\.\.\//i.test(full)) throw Error('Invalid inline style or relative asset URL');
-  write('home.css', full.replaceAll('url("assets/', 'url("__THEME__/assets/'));
-  // Keep WordPress block styles between the base and integration layers.
-  for (const [file, names] of [['blog-base.css', ['tailwind-site', 'newsletter']],
-                               ['blog-reader.css', ['integration', 'buttons', 'reader-share', 'blog-welcome']]]) {
+  const integration = combineStyles(path.join(source, 'integration.css'), 'styles');
+  const editorial = 'assets/css/home-editorial.css';
+  write(editorial, compact(combineStyles(path.join(source, editorial), 'home')));
+
+  function bundleStyles(names, keep) {
     const styles = names.map(name => {
-      const source = name === 'integration' ? 'integration.css' : 'assets/css/' + name + '.css';
-      const root = postcss.parse(read(source), {from:source});
-      return compact(name === 'integration' ? select(root, keepBlogSelector) : root);
-    }).join('');
-    if (/<\/style|url\(["']?\.\.\//i.test(styles)) throw Error('Invalid blog style or relative asset URL');
-    write(file, styles.replaceAll('url("assets/', 'url("__THEME__/assets/'));
+      const file = 'assets/css/' + name + '.css';
+      const root = name === 'integration' ? integration : postcss.parse(read(file), {from:file});
+      return compact(name === 'integration' || name === 'buttons' ? select(root, keep) : root);
+    }).join('').replaceAll('url("../vendor/', 'url("assets/vendor/');
+    if (/<\/style|@import|url\(["']?\.\.\//i.test(styles)) throw Error('Invalid inline stylesheet or relative asset URL');
+    return styles.replaceAll('url("assets/', 'url("__THEME__/assets/');
   }
+
+  write('home.css', bundleStyles(['tailwind-home', 'home-watermarks-lock', 'newsletter', 'home-editorial', 'integration', 'buttons'], keepHomeSelector));
+  // Keep WordPress block styles between the base and integration layers.
+  write('blog-base.css', bundleStyles(['tailwind-site', 'newsletter'], keepBlogSelector));
+  write('blog-reader.css', bundleStyles(['integration', 'buttons', 'reader-share', 'blog-welcome'], keepBlogSelector));
 
   // The photo caption depends on the consent banner height. Mount it before
   // the first layout without waiting for core.js or starting any analytics.
@@ -148,12 +157,16 @@ export async function buildHomeAssets(dir) {
 
   // Inner pages share the full reader, gallery and product dialogs. Only
   // omit rules entirely anchored to the home or certification components.
-  const interior = select(postcss.parse(read('integration.css')), selector =>
+  const interior = select(integration, selector =>
+    !/^#selected-products(?![\w-])/.test(selector) &&
     !/^(?:(?:html[^ ]*|body)\s+)*(?:body)?\.lux-(?:home-|cert-(?!award-dialog))/.test(selector));
+  write('integration.css', compact(integration));
   write('inner.css', compact(interior));
   write('product-list.css', compact(select(interior, keepProductListSelector)));
   write('article.css', compact(select(interior, keepArticleSelector)));
-  for (const file of ['article.css', 'product-list.css', 'inner.css', 'integration.css', 'assets/css/market-services.css', 'assets/css/import-export-catalogues.css']) {
+  const withAssets = ['assets/css/market-services.css', 'assets/css/import-export-catalogues.css'];
+  for (const file of withAssets) write(file, compact(postcss.parse(read(file), {from:file})));
+  for (const file of ['article.css', 'product-list.css', 'inner.css', 'integration.css', ...withAssets]) {
     const styles = read(file);
     if (/<\/style|@import/i.test(styles)) throw Error('Invalid inline sheet: ' + file);
     for (const match of styles.matchAll(/url\(([^)]*)\)/gi)) {
@@ -163,11 +176,11 @@ export async function buildHomeAssets(dir) {
 
   // Keep every selector and its position for the complete fallback layer.
   // Local templates insert the small standalone sheets in their original order.
-  for (const name of ['integration', 'tailwind-site', 'newsletter', 'buttons', 'reader-share',
+  for (const name of ['tailwind-site', 'newsletter', 'buttons', 'reader-share',
                       'product-compare', 'product-3d', 'gallery-viewer', 'rituals', 'journal', 'certification', 'new-arrivals', 'our-vision']) {
-    const file = name === 'integration' ? 'integration.css' : 'assets/css/' + name + '.css';
+    const file = 'assets/css/' + name + '.css';
     const styles = compact(postcss.parse(read(file), {from:file}));
-    if (name !== 'integration' && /<\/style|@import|url\s*\(\s*(?!data:)/i.test(styles)) {
+    if (/<\/style|@import|url\s*\(\s*(?!data:)/i.test(styles)) {
       throw Error('Inline sheet cannot depend on relative URLs or external CSS: ' + file);
     }
     write(file, styles);

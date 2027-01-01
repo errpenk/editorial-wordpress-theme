@@ -14,13 +14,14 @@ if (themeOutput === themeSource || themeOutput.startsWith(themeSource + path.sep
 fs.mkdirSync(output, {recursive:true});
 fs.rmSync(themeOutput, {recursive:true,force:true});
 // Chinese uses system fonts. Keep local webfont archives out of the bundle.
+const moduleDirs = new Set([path.join(themeSource, 'styles'), path.join(themeSource, 'assets/css/home')]);
 const fontRoot = path.join(themeSource, 'assets/fonts');
 fs.cpSync(themeSource, themeOutput, {
   recursive: true,
-  filter: file => path.dirname(file) !== fontRoot ||
-    !/^(?:chinese$|ChineseTypography-|KingHwa|LuxurEatZhiSong|LXGWNeoZhiSong)/i.test(path.basename(file)),
+  filter: file => !moduleDirs.has(file) && (path.dirname(file) !== fontRoot ||
+    !/^(?:chinese$|ChineseTypography-|KingHwa|LuxurEatZhiSong|LXGWNeoZhiSong)/i.test(path.basename(file))),
 });
-await buildHomeAssets(themeOutput);
+await buildHomeAssets(themeOutput, themeSource);
 
 // Generate the PHP eligibility index from the renderer styles. No product
 // records, geometry or texture URLs are added to the HTML or catalogue JS.

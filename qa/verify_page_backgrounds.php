@@ -81,6 +81,10 @@ foreach (array('zh', 'en') as $lang) {
 }
 $sourceCss = file_get_contents(dirname(__DIR__) . '/theme/assets/css/market-services.css');
 $builtCss = file_get_contents(dirname(__DIR__) . '/.deploy/luxureat-static/assets/css/market-services.css');
-check($sourceCss === $builtCss, 'The builder preserves all native visual CSS bytes');
+// The native manifest reads these fallbacks directly from the installed CSS.
+$pattern = '/var\(--lux-bg-([a-z0-9-]+), none\)/';
+preg_match_all($pattern, $sourceCss, $sourceRoles);
+preg_match_all($pattern, $builtCss, $builtRoles);
+check(!empty($sourceRoles[1]) && $sourceRoles === $builtRoles, 'Preserve every editable background in the build');
 check(!preg_match('~url\(["\']?\.\./media/(?:market-services|brand)/~', $builtCss), 'No bundled photo URL fallback');
-echo "PASS native CSS role selection, independent mobile/desktop images, intentional empty values, editor validation and unchanged visual CSS.\n";
+echo "PASS native CSS role selection, independent mobile/desktop images, intentional empty values, editor validation and built background roles.\n";
