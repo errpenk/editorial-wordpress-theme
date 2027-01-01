@@ -1398,38 +1398,6 @@
         mask-composite: intersect;
       }
     }
-    .lux-exhibition-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin: 14px auto 0;
-      &[hidden], button[hidden] { display: none !important; }
-      &::before, &::after { content: ""; height: 1px; width: min(12vw, 110px); background: #d3dbd7; }
-      button {
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        padding: 0;
-        border: 0;
-        border-radius: 50%;
-        background: transparent;
-        color: #192d29;
-        cursor: pointer;
-        &:is(:hover, :focus-visible) { background: #eff6f4; }
-        &:focus-visible { outline: 2px solid currentColor; }
-        &::before { content: ""; }
-      }
-      [data-exhibition-prev], [data-exhibition-next] {
-        position: relative;
-        &::before { width: 20px; height: 1.5px; background: currentColor; }
-        &::after { content: ""; position: absolute; width: 9px; height: 9px; border: solid currentColor !important; border-width: 1.5px 1.5px 0 0 !important; transform: translateX(5px) rotate(45deg); }
-      }
-      [data-exhibition-prev] { transform: rotate(180deg); }
-      [data-exhibition-toggle]::before { box-sizing: content-box !important; width: 4px; height: 12px; border-inline: 2px solid currentColor !important; }
-      [data-exhibition-toggle][aria-pressed="true"]::before { width: 0; height: 0; border: 7px solid transparent !important; border-right: 0 !important; border-left: 10px solid currentColor !important; }
-    }
   }
 }
 
