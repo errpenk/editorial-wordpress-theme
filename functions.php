@@ -14,6 +14,7 @@ require_once __DIR__ . '/detail-view.php';
 require_once __DIR__ . '/content-runtime.php';
 require_once __DIR__ . '/blog-intros.php';
 require_once __DIR__ . '/product-detail.php';
+require_once __DIR__ . '/editor-hooks.php';
 require_once __DIR__ . '/product-editor.php';
 require_once __DIR__ . '/media-review.php';
 if (is_admin()) require_once __DIR__ . '/cover-editor.php';
@@ -60,5 +61,5 @@ add_action('init', function () { add_post_type_support('page', 'excerpt'); });
 
 // Let the publisher distinguish deployments even when JS and CSS are unchanged.
 add_action('wp_head', function () {
-    echo '<meta name="luxureat-build" content="3bb6bd6d13e15eb12b93aa2a61b379fa21ec3f8c">' . "\n";
+    echo '<meta name="luxureat-build" content="0861ff7bca182b1bed2f25de146f572ddc8245fa">' . "\n";
 }, 1);

@@ -1,6 +1,12 @@
 <?php
 defined('ABSPATH') || exit;
 
+// Keep translated text and paths readable without exposing HTML delimiters
+// inside an inline script. Use the same encoding for every WordPress index.
+function luxureat_inline_json($data) {
+    return wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+}
+
 function luxureat_shared_roles() {
     return array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'privacy', 'cookie', 'terms', 'shipping', 'wechat', 'product-wechat', 'cookie-banner', 'event-atlas', 'newsletter', 'seasonal-welcome', 'purchase-guide');
 }
@@ -156,7 +162,7 @@ function luxureat_shared_head() {
             }
         }
     }
-    $script = 'window.LUXUREAT_SHARED = ' . wp_json_encode($payload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';';
+    $script = 'window.LUXUREAT_SHARED = ' . luxureat_inline_json($payload) . ';';
     if ($guide || $payload['welcomeHtml'] !== '') {
         $script .= "\n" . file_get_contents(__DIR__ . '/assets/js/welcome.js');
     }

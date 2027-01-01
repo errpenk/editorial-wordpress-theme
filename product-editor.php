@@ -99,14 +99,6 @@ add_action('add_meta_boxes_post', function ($post) {
     }, 'post', 'normal');
 });
 
-add_action('admin_enqueue_scripts', function ($hook) {
-    if (!in_array($hook, array('post.php', 'post-new.php'), true)) return;
-    $post = get_post();
-    if (!$post || get_post_meta($post->ID, '_luxureat_kind', true) !== 'product') return;
-    wp_enqueue_media(array('post' => $post->ID));
-    wp_enqueue_script('luxureat-product-editor', get_template_directory_uri() . '/assets/js/product-editor.js', array('media-editor'), filemtime(__DIR__ . '/assets/js/product-editor.js'), true);
-});
-
 function luxureat_product_editor_data($post, $input) {
     $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
     if (!is_array($data) || !is_array($input)) return new WP_Error('luxureat_product_fields', 'Invalid product fields.');
@@ -217,21 +209,6 @@ function luxureat_product_editor_data($post, $input) {
     $data['mediaAttachmentIds'] = $ids;
     return $data;
 }
-
-add_action('save_post_post', function ($id, $post) {
-    if (get_post_meta($id, '_luxureat_kind', true) !== 'product' || wp_is_post_revision($id) || wp_is_post_autosave($id) || !current_user_can('edit_post', $id)) return;
-    $nonce = $_POST['luxureat_product_nonce'] ?? '';
-    if (!is_string($nonce) || !wp_verify_nonce(wp_unslash($nonce), 'luxureat-product-editor') || !isset($_POST['luxureat_product'])) return;
-    $input = wp_unslash($_POST['luxureat_product']);
-    $before = get_post_meta($id, '_luxureat_product_data', true);
-    $valid = is_array($input) && is_string($input['version'] ?? null) && hash_equals(hash('sha256', $before), $input['version']);
-    $data = $valid ? luxureat_product_editor_data($post, $input) : new WP_Error('luxureat_product_changed', 'Product changed while editing.');
-    if (!is_wp_error($data)) {
-        $after = wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($after === $before || update_post_meta($id, '_luxureat_product_data', wp_slash($after), $before)) return;
-    }
-    add_filter('redirect_post_location', function ($url) { return add_query_arg('luxureat_product_error', '1', $url); });
-}, 10, 2);
 
 add_action('admin_notices', function () {
     if (($_GET['luxureat_product_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>产品展示字段未保存：请检查媒体类型、规格、链接和顺序；也可能已被另一窗口修改。原有展示字段已保留，请重新载入后再编辑。</p></div>';

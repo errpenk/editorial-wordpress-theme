@@ -1,27 +1,2 @@
-<!DOCTYPE html><html class="dark" lang="zh-CN" style=""><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport">
-<!-- lux:seo:start -->
-<title><?php echo esc_html(luxureat_static_seo_value('title')); ?></title>
-<meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
-<!-- lux:seo:end -->
-<?php luxureat_page_image_hint(); luxureat_shared_head(); ?>
-<!-- lux:fonts:start -->
-<?php luxureat_chinese_font_head('product'); ?>
-<!-- lux:fonts:end -->
-<?php echo luxureat_inline_style('tailwind-site'); ?>
-
-<?php echo luxureat_inline_style('newsletter'); ?>
-<?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('zh')); ?>"><?php endif; ?>
-<link rel="ard" href="<?php echo esc_url(home_url('/.well-known/ard.json')); ?>">
-<?php wp_head(); ?>
-</head><body class="bg-background text-on-surface font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container flex flex-col min-h-screen">
-<!-- lux:header:start -->
-<?php luxureat_site_header('zh'); ?>
-<!-- lux:header:end -->
-
-<!-- lux:footer:start -->
-<?php luxureat_site_footer('zh'); ?>
-<!-- lux:footer:end -->
-<!-- lux:scripts:start -->
-
-<!-- lux:scripts:end --><?php wp_footer(); ?>
-</body></html>
+<?php
+luxureat_render_template('zh', 'product');
